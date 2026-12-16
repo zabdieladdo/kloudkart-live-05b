@@ -4,10 +4,13 @@ The oracle runs on the host (tools/ is not mounted in the container) and is pipe
     python3 -I tools/oracle.py ./landing --lines \\
         | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py
 
+Add --final-state to check only what the tables hold (sections 2 and 3) and skip the batch counters. Use
+it after a replay or a checkpoint reset, when lines are read more than once and the counters grow.
+
 Read-only. Prints every check and exits 1 if any differs. Run it while the job is stopped or idle: files
-that land between the oracle and the query show up as differences. The batch counts are compared as totals,
-so they assume each landed file was read once; after a checkpoint reset they will differ by design.
+that land between the oracle and the query show up as differences.
 """
+import argparse
 import csv
 import hashlib
 import sys
@@ -41,6 +44,9 @@ def same_rows(name, expected, actual):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--final-state", action="store_true", help="skip the batch counters")
+    final_state = ap.parse_args().final_state
     csv.field_size_limit(10_000_000)
     lines = list(csv.DictReader(sys.stdin))
     if not lines:
@@ -51,13 +57,15 @@ def main():
         conn.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ      # every check sees one state
         q = lambda sql: conn.execute(sql).fetchall()
 
-        print("1. Batch counts against the oracle")
-        cols = [COUNTS.get(o, o) for o in OUTCOMES]
-        got = dict(zip(OUTCOMES, q("SELECT " + ", ".join(f"coalesce(sum({c}), 0)" for c in cols) + " FROM processed_batches")[0]))
-        for o in OUTCOMES:
-            check(o, got[o] == want[o], f"oracle={want[o]} postgres={got[o]}")
-        n_batches, n_lines = q("SELECT count(*), coalesce(sum(lines), 0) FROM processed_batches")[0]
-        check("lines", n_lines == len(lines), f"oracle={len(lines)} postgres={n_lines} batches={n_batches}")
+        print("1. Batch counts against the oracle" + (": skipped (--final-state)" if final_state else ""))
+        if not final_state:
+            cols = [COUNTS.get(o, o) for o in OUTCOMES]
+            got = dict(zip(OUTCOMES, q("SELECT " + ", ".join(f"coalesce(sum({c}), 0)" for c in cols)
+                                       + " FROM processed_batches")[0]))
+            for o in OUTCOMES:
+                check(o, got[o] == want[o], f"oracle={want[o]} postgres={got[o]}")
+            n_batches, n_lines = q("SELECT count(*), coalesce(sum(lines), 0) FROM processed_batches")[0]
+            check("lines", n_lines == len(lines), f"oracle={len(lines)} postgres={n_lines} batches={n_batches}")
         bad = q("SELECT count(*) FROM batch_reconciliation WHERE unaccounted <> 0")[0][0]
         check("batches with unaccounted lines", bad == 0, str(bad))
 

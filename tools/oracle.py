@@ -4,7 +4,8 @@
 Usage:  python3 -I tools/oracle.py ./landing > evidence/findings/oracle_<UTC>.txt
         python3 -I tools/oracle.py ./landing --lines      (one CSV row per line, for jobs/reconcile.py)
 
-Lines are read in file-sequence then line order. The first rule that applies wins:
+Files are read in landing order (modification time to the millisecond, then the number in the name), and
+each file line by line. The first rule that applies wins:
   1 header_line                  the line is the header text
   2 truncated_row                not exactly 12 fields (no landed row has more than 12)
   3 bad_event_time               event_time cannot be read
@@ -41,8 +42,9 @@ OUTCOMES = ["header_line", "truncated_row", "bad_event_time", "unmapped_value", 
 
 
 def landed(folder):
-    """Every physical line in file-sequence then line order: (row, text without its line ending)."""
-    for seq, p in sorted((int(m.group(1)), p) for p in Path(folder).iterdir() if (m := NAME.match(p.name))):
+    """Every physical line in landing order: (row, text without its line ending)."""
+    for _, seq, p in sorted((p.stat().st_mtime_ns // 1_000_000, int(m.group(1)), p)
+                            for p in Path(folder).iterdir() if (m := NAME.match(p.name))):
         with p.open(encoding="utf-8", newline="") as fh:
             for n, line in enumerate(fh, 1):
                 yield Row(p.name, seq, n, next(csv.reader([line]), [])), line.rstrip("\r\n")

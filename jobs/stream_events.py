@@ -3,6 +3,8 @@
 Run inside the Spark container:
     spark-submit /opt/kloudkart/jobs/stream_events.py            # keeps running
     spark-submit /opt/kloudkart/jobs/stream_events.py --once     # takes what has landed, then stops
+Stop it cleanly (finishes the batch in progress first):
+    pkill -TERM -f '^python3 .*stream_events.py'
 
 Each micro-batch:
   1. Spark parses the lines and bulk-writes them to stg_events under (query_id, batch_id).
@@ -15,6 +17,7 @@ PGDATABASE, PGUSER and PGPASSWORD, and are never printed.
 """
 import argparse
 import os
+import signal
 import time
 
 import psycopg
@@ -151,7 +154,7 @@ CREATE TEMP TABLE routed ON COMMIT DROP AS
 SELECT s.*,
        coalesce(p.category, s.category_feed) AS category,
        CASE WHEN p.category IS NULL THEN 'feed' ELSE 'product' END AS category_source,
-       row_number() OVER (ORDER BY s.file_seq NULLS LAST, s.landed_at, s.source_file, s.line_no) AS ord,
+       row_number() OVER (ORDER BY s.landed_at, s.file_seq NULLS LAST, s.source_file, s.line_no) AS ord,
        CASE WHEN s.is_header THEN 'header_line'
             WHEN s.is_malformed THEN 'truncated_row'
             WHEN s.event_time IS NULL THEN 'bad_event_time'
@@ -308,6 +311,14 @@ def route_and_store(query_id, batch_id):
 
 # ---------------------------------------------------------------- streaming query
 
+def checkpoint_path():
+    """One checkpoint per database, so a job pointed at another database never skips files as already read.
+    The kloudkart checkpoint keeps the name it was created with."""
+    database = os.environ["PGDATABASE"]
+    name = "stream_events" if database == "kloudkart" else f"stream_events_{database}"
+    return os.path.join(os.environ["CHECKPOINT_DIR"], name)
+
+
 def make_batch_writer(spark):
     url = f"jdbc:postgresql://{os.environ['PGHOST']}:{os.environ['PGPORT']}/{os.environ['PGDATABASE']}"
     props = {"user": os.environ["PGUSER"], "password": os.environ["PGPASSWORD"],
@@ -332,6 +343,20 @@ def make_batch_writer(spark):
     return write_batch
 
 
+def run_until_stopped(query):
+    """Waits for the query to end. On SIGTERM or SIGINT, lets the current batch finish, then stops."""
+    asked = []
+    for s in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(s, lambda *_: asked.append(True))
+    while not query.awaitTermination(1):                       # raises if a batch failed
+        if asked:
+            print("stop requested", flush=True)
+            while query.status["isTriggerActive"]:
+                time.sleep(0.2)
+            query.stop()
+            return
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--once", action="store_true", help="process what has landed, then stop")
@@ -352,19 +377,19 @@ def main():
     writer = (
         read_landing(spark, os.environ["LANDING_DIR"], args.max_files).writeStream
         .queryName("stream_events")
-        .option("checkpointLocation", os.path.join(os.environ["CHECKPOINT_DIR"], "stream_events"))
+        .option("checkpointLocation", checkpoint_path())
         .foreachBatch(make_batch_writer(spark))
     )
     writer = (writer.trigger(availableNow=True) if args.once
               else writer.trigger(processingTime=f"{args.trigger_seconds} seconds"))
     query = writer.start()
     conf = spark.conf
-    print(f"started: query_id={query.id} mode={'once' if args.once else f'every {args.trigger_seconds} s'} "
+    print(f"started: database={os.environ['PGDATABASE']} checkpoint={checkpoint_path()} query_id={query.id} mode={'once' if args.once else f'every {args.trigger_seconds} s'} "
           f"max_files={args.max_files} spark={spark.version} master={spark.sparkContext.master} "
           f"shuffle_partitions={conf.get('spark.sql.shuffle.partitions')} timezone={conf.get('spark.sql.session.timeZone')} "
           f"ansi={conf.get('spark.sql.ansi.enabled')} "
           f"driver_memory={spark.sparkContext.getConf().get('spark.driver.memory', 'default')}", flush=True)
-    query.awaitTermination()                                   # raises if a batch failed
+    run_until_stopped(query)
     print("stopped", flush=True)
 
 
