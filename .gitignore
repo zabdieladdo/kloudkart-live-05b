@@ -3,3 +3,4 @@ landing/
 checkpoints/
 __pycache__/
 *.pyc
+*:Zone.Identifier
