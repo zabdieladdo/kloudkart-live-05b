@@ -19,6 +19,7 @@ import argparse
 import os
 import signal
 import time
+from datetime import datetime, timezone
 
 import psycopg
 from pyspark.sql import SparkSession, Window
@@ -290,7 +291,7 @@ CLEAR_STAGING = "DELETE FROM stg_events WHERE query_id = %(q)s AND batch_id = %(
 
 def route_and_store(query_id, batch_id):
     key = {"q": query_id, "b": batch_id}
-    with psycopg.connect() as conn, conn.cursor() as cur:      # commits on success, rolls back on any error
+    with psycopg.connect() as conn, conn.cursor() as cur:      # rolls back on any error
         cur.execute("SELECT pg_advisory_xact_lock(%s)", (WRITER_LOCK,))
         if cur.execute(CLAIM, key).fetchone() is None:
             cur.execute(CLEAR_STAGING, key)
@@ -306,7 +307,9 @@ def route_and_store(query_id, batch_id):
         cur.execute(LOG_LATE, {"log": LATE_LOG_SECONDS, "settled": SETTLED_SECONDS})
         counts = cur.execute(QUARANTINE_AND_COUNT, key).fetchone()
         cur.execute(CLEAR_STAGING, key)
-        return counts
+        routed = time.monotonic()
+        conn.commit()
+        return (*counts, time.monotonic() - routed)
 
 
 # ---------------------------------------------------------------- streaming query
@@ -325,30 +328,43 @@ def make_batch_writer(spark):
              "driver": "org.postgresql.Driver", "batchsize": "5000", "reWriteBatchedInserts": "true"}
 
     def write_batch(df, batch_id):
-        started = time.monotonic()
+        started, started_at = time.monotonic(), datetime.now(timezone.utc)
         query_id = df.sparkSession.sparkContext.getLocalProperty("sql.streaming.queryId")
         if not query_id:
             raise RuntimeError("no streaming query id; the batch cannot be keyed")
         with psycopg.connect() as conn:                        # a failed attempt may have left rows
             conn.execute(CLEAR_STAGING, {"q": query_id, "b": batch_id})
         parse(df, query_id, batch_id).write.jdbc(url, "stg_events", mode="append", properties=props)
+        staged = time.monotonic()
         counts = route_and_store(query_id, batch_id)
-        took = time.monotonic() - started
+        ended = time.monotonic()
         if counts is None:
             print(f"batch {batch_id}: already processed, skipped", flush=True)
         else:
             print(f"batch {batch_id}: lines={counts[0]} inserted={counts[1]} set_aside={counts[2]} "
-                  f"seconds={took:.2f}", flush=True)
+                  f"seconds={ended - started:.2f} began={started_at:%H:%M:%S.%f} parse_and_stage={staged - started:.3f} "
+                  f"route_and_store={ended - staged - counts[3]:.3f} commit={counts[3]:.3f}", flush=True)
 
     return write_batch
 
 
+def log_triggers(query, last):
+    """Prints Spark's own timing for each batch finished since `last`. Returns the newest batch id printed."""
+    for p in query.recentProgress:
+        if p.batchId > last and "addBatch" in p.durationMs:
+            last = p.batchId
+            print(f"trigger {last}: at={p.timestamp} " + " ".join(f"{k}={v}" for k, v in sorted(p.durationMs.items()))
+                  + " (ms)", flush=True)
+    return last
+
+
 def run_until_stopped(query):
     """Waits for the query to end. On SIGTERM or SIGINT, lets the current batch finish, then stops."""
-    asked = []
+    asked, last = [], -1
     for s in (signal.SIGTERM, signal.SIGINT):
         signal.signal(s, lambda *_: asked.append(True))
     while not query.awaitTermination(1):                       # raises if a batch failed
+        last = log_triggers(query, last)
         if asked:
             print("stop requested", flush=True)
             while query.status["isTriggerActive"]:
