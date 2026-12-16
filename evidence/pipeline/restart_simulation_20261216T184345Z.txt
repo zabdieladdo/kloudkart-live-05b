@@ -1,0 +1,5 @@
+Simulation in memory with tools/oracle.py: landing/ (run 1), then the first 60 files of landing_live/ (run 2, same cohort), into one state
+run 1: {'header_line': 58, 'inserted': 4632, 'suspected_content_duplicate': 26, 'dup_id': 26, 'truncated_row': 10, 'id_reused': 11, 'bad_event_time': 12, 'invalid_purchase_quantity': 1}
+run 2: {'header_line': 58, 'id_reused': 4643, 'inserted': 26, 'dup_quarantined': 38, 'truncated_row': 10, 'invalid_purchase_quantity': 1}
+run 2 newly stored events: 26  newly quarantined lines: 4654
+distinct event ids: run 1 4670 run 2 4670 shared 4670

@@ -1,0 +1,272 @@
+Live and replay run, functional, not a measurement. 2026-12-16T18:39:41Z
+$ LANDING_DIR=./landing_live PGDATABASE=kloudkart_live docker compose up -d --no-deps spark
+ Container kloudkart-live-05b-spark-1 Starting 
+ Container kloudkart-live-05b-spark-1 Started 
+container: PGDATABASE=kloudkart_live, landing files=0, checkpoints=stream_events
+limits: cpus=2000000000e-9 memory=4294967296 bytes
+== job: continuous, 5 s trigger
+$ docker compose exec -d spark bash -c 'spark-submit /opt/kloudkart/jobs/stream_events.py --trigger-seconds 5 > /tmp/live.log 2>&1'
+2026-12-16T18:39:53Z job started
+== feed
+$ python3 event_generator.py --cohort cohort_1 --out ./landing_live --minutes 3
+2026-12-16T18:39:53Z feed start
+cohort   : cohort_1
+landing  : /home/zabdieladdo/projects/kloudkart-live-05b/landing_live
+duration : 3 min, a batch every 3s
+Ctrl-C to stop.
+
+  events_000002_20261216T183953.csv  (106 rows)
+  events_000003_20261216T183956.csv  (95 rows)
+  events_000004_20261216T183959.csv  (62 rows)
+  events_000005_20261216T184002.csv  (81 rows)
+  events_000006_20261216T184005.csv  (70 rows)
+  events_000007_20261216T184008.csv  (87 rows)
+  events_000008_20261216T184011.csv  (53 rows)
+  events_000009_20261216T184014.csv  (83 rows)
+  events_000010_20261216T184017.csv  (112 rows)
+  events_000011_20261216T184020.csv  (102 rows)
+  events_000012_20261216T184023.csv  (40 rows)
+  events_000013_20261216T184026.csv  (46 rows)
+  events_000014_20261216T184029.csv  (47 rows)
+  events_000015_20261216T184032.csv  (96 rows)
+  events_000016_20261216T184035.csv  (112 rows)
+  events_000017_20261216T184038.csv  (104 rows)
+  events_000018_20261216T184041.csv  (118 rows)
+  events_000019_20261216T184044.csv  (66 rows)
+  events_000020_20261216T184047.csv  (40 rows)
+  events_000021_20261216T184050.csv  (102 rows)
+  events_000022_20261216T184053.csv  (42 rows)
+  events_000023_20261216T184056.csv  (40 rows)
+  events_000024_20261216T184059.csv  (115 rows)
+  events_000025_20261216T184102.csv  (60 rows)
+  events_000026_20261216T184105.csv  (92 rows)
+  events_000027_20261216T184108.csv  (80 rows)
+  events_000028_20261216T184111.csv  (88 rows)
+  events_000029_20261216T184114.csv  (77 rows)
+  events_000030_20261216T184117.csv  (103 rows)
+  events_000031_20261216T184120.csv  (108 rows)
+  events_000032_20261216T184123.csv  (86 rows)
+  events_000033_20261216T184126.csv  (120 rows)
+  events_000034_20261216T184129.csv  (104 rows)
+  events_000035_20261216T184132.csv  (41 rows)
+  events_000036_20261216T184135.csv  (71 rows)
+  events_000037_20261216T184138.csv  (62 rows)
+  events_000038_20261216T184141.csv  (79 rows)
+  events_000039_20261216T184144.csv  (70 rows)
+  events_000040_20261216T184147.csv  (115 rows)
+  events_000041_20261216T184150.csv  (44 rows)
+  events_000042_20261216T184153.csv  (61 rows)
+  events_000043_20261216T184156.csv  (112 rows)
+  events_000044_20261216T184159.csv  (82 rows)
+  events_000045_20261216T184202.csv  (43 rows)
+  events_000046_20261216T184205.csv  (46 rows)
+  events_000047_20261216T184208.csv  (86 rows)
+  events_000048_20261216T184211.csv  (105 rows)
+  events_000049_20261216T184214.csv  (64 rows)
+  events_000050_20261216T184217.csv  (117 rows)
+  events_000051_20261216T184220.csv  (57 rows)
+  events_000052_20261216T184223.csv  (86 rows)
+  events_000053_20261216T184226.csv  (86 rows)
+  events_000054_20261216T184229.csv  (61 rows)
+  events_000055_20261216T184232.csv  (50 rows)
+  events_000056_20261216T184235.csv  (47 rows)
+  events_000057_20261216T184238.csv  (98 rows)
+  events_000058_20261216T184241.csv  (105 rows)
+  events_000059_20261216T184244.csv  (87 rows)
+  events_000060_20261216T184247.csv  (56 rows)
+  events_000061_20261216T184250.csv  (50 rows)
+
+60 file(s), 4718 row(s) written.
+Row counts are per file as written. What reaches your tables is your problem to account for.
+exit=0 2026-12-16T18:42:53Z feed end
+2026-12-16T18:42:56Z idle: all 4776 landed lines processed, 60 files, 37 batches
+manifest: 60 files
+== reconcile after the feed
+$ python3 -I tools/oracle.py ./landing_live --lines | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py 
+1. Batch counts against the oracle
+  OK   header_line: oracle=58 postgres=58
+  OK   truncated_row: oracle=10 postgres=10
+  OK   bad_event_time: oracle=12 postgres=12
+  OK   unmapped_value: oracle=0 postgres=0
+  OK   invalid_purchase_quantity: oracle=1 postgres=1
+  OK   dup_id: oracle=26 postgres=26
+  OK   id_reused: oracle=11 postgres=11
+  OK   suspected_content_duplicate: oracle=26 postgres=26
+  OK   dup_quarantined: oracle=0 postgres=0
+  OK   inserted: oracle=4632 postgres=4632
+  OK   lines: oracle=4776 postgres=4776 batches=37
+  OK   batches with unaccounted lines: 0
+2. Stored rows against the oracle, line by line
+  OK   raw_events: id, file, line, time, type, category, source, price: expected=4632 actual=4632 missing=0 unexpected=0
+  OK   quarantine_events: reason, file, line, hash of the original text: expected=60 actual=60 missing=0 unexpected=0
+3. PostgreSQL against itself
+  OK   scoreboard = raw_events by minute, category, event_type: expected=169 actual=169 missing=0 unexpected=0
+  OK   late_arrivals = raw_events more than 300 s late: expected=157 actual=157 missing=0 unexpected=0
+  OK   staging is empty: 0
+Scoreboard totals
+  add_to_cart  582
+  checkout     21
+  purchase     104
+  view         3925
+  late_arrivals: logged=157 beyond_threshold=22
+RESULT: PASS
+exit=0
+1. Batch counts against the oracle: skipped (--final-state)
+RESULT: PASS
+exit=0
+== landed_at to ingested_at per file (informational; ingested_at is the start of the writing transaction)
+ files | min_s | median_s | max_s 
+-------+-------+----------+-------
+    60 |  1.02 |     3.15 |  6.78
+(1 row)
+
+== before the replay
+  raw_events rows=4632 sha256=7a1fa849691c8390c2747da04df42d0e512747ecfeb65c8c60f380a1785419d9
+  scoreboard rows=169 sha256=39012a313701ccb8550a486b8a9df7a2166233e6406efaa19cde1640ea163e32
+  quarantine_events rows=60 sha256=f6d6993106928b5d03d59481e46e75d18b238e3a7801bef2b279a74b2762a3ec
+  late_arrivals rows=157 sha256=e500725747b422472d38e3bec7ddfa404180f85e87be0bdf1e29f6d3d1c03a72
+  scoreboard total=4632
+== replay
+$ python3 event_generator.py --replay ./landing_live --out ./landing_live
+2026-12-16T18:42:59Z replay start
+re-uploading 30 file(s) that already landed once
+  events_000032_20261216T184123.csv  ->  events_000062_20261216T184259.csv
+  events_000033_20261216T184126.csv  ->  events_000063_20261216T184259.csv
+  events_000034_20261216T184129.csv  ->  events_000064_20261216T184259.csv
+  events_000035_20261216T184132.csv  ->  events_000065_20261216T184300.csv
+  events_000036_20261216T184135.csv  ->  events_000066_20261216T184300.csv
+  events_000037_20261216T184138.csv  ->  events_000067_20261216T184301.csv
+  events_000038_20261216T184141.csv  ->  events_000068_20261216T184301.csv
+  events_000039_20261216T184144.csv  ->  events_000069_20261216T184301.csv
+  events_000040_20261216T184147.csv  ->  events_000070_20261216T184302.csv
+  events_000041_20261216T184150.csv  ->  events_000071_20261216T184302.csv
+  events_000042_20261216T184153.csv  ->  events_000072_20261216T184303.csv
+  events_000043_20261216T184156.csv  ->  events_000073_20261216T184303.csv
+  events_000044_20261216T184159.csv  ->  events_000074_20261216T184303.csv
+  events_000045_20261216T184202.csv  ->  events_000075_20261216T184304.csv
+  events_000046_20261216T184205.csv  ->  events_000076_20261216T184304.csv
+  events_000047_20261216T184208.csv  ->  events_000077_20261216T184305.csv
+  events_000048_20261216T184211.csv  ->  events_000078_20261216T184305.csv
+  events_000049_20261216T184214.csv  ->  events_000079_20261216T184305.csv
+  events_000050_20261216T184217.csv  ->  events_000080_20261216T184306.csv
+  events_000051_20261216T184220.csv  ->  events_000081_20261216T184306.csv
+  events_000052_20261216T184223.csv  ->  events_000082_20261216T184307.csv
+  events_000053_20261216T184226.csv  ->  events_000083_20261216T184307.csv
+  events_000054_20261216T184229.csv  ->  events_000084_20261216T184307.csv
+  events_000055_20261216T184232.csv  ->  events_000085_20261216T184308.csv
+  events_000056_20261216T184235.csv  ->  events_000086_20261216T184308.csv
+  events_000057_20261216T184238.csv  ->  events_000087_20261216T184309.csv
+  events_000058_20261216T184241.csv  ->  events_000088_20261216T184309.csv
+  events_000059_20261216T184244.csv  ->  events_000089_20261216T184309.csv
+  events_000060_20261216T184247.csv  ->  events_000090_20261216T184310.csv
+  events_000061_20261216T184250.csv  ->  events_000091_20261216T184310.csv
+exit=0 2026-12-16T18:43:11Z replay end
+2026-12-16T18:43:16Z idle: all 7095 landed lines processed, 90 files, 41 batches
+2026-12-16T18:43:22Z idle: all 7095 landed lines processed, 90 files, 41 batches
+== after the replay
+  raw_events rows=4632 sha256=7a1fa849691c8390c2747da04df42d0e512747ecfeb65c8c60f380a1785419d9
+  scoreboard rows=169 sha256=39012a313701ccb8550a486b8a9df7a2166233e6406efaa19cde1640ea163e32
+  quarantine_events rows=60 sha256=f6d6993106928b5d03d59481e46e75d18b238e3a7801bef2b279a74b2762a3ec
+  late_arrivals rows=157 sha256=e500725747b422472d38e3bec7ddfa404180f85e87be0bdf1e29f6d3d1c03a72
+  scoreboard total=4632
+UNCHANGED: row counts and hashes are identical before and after
+the first files are unchanged
+== reconcile after the replay
+$ python3 -I tools/oracle.py ./landing_live --lines | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py --final-state
+1. Batch counts against the oracle: skipped (--final-state)
+  OK   batches with unaccounted lines: 0
+2. Stored rows against the oracle, line by line
+  OK   raw_events: id, file, line, time, type, category, source, price: expected=4632 actual=4632 missing=0 unexpected=0
+  OK   quarantine_events: reason, file, line, hash of the original text: expected=60 actual=60 missing=0 unexpected=0
+3. PostgreSQL against itself
+  OK   scoreboard = raw_events by minute, category, event_type: expected=169 actual=169 missing=0 unexpected=0
+  OK   late_arrivals = raw_events more than 300 s late: expected=157 actual=157 missing=0 unexpected=0
+  OK   staging is empty: 0
+Scoreboard totals
+  add_to_cart  582
+  checkout     21
+  purchase     104
+  view         3925
+  late_arrivals: logged=157 beyond_threshold=22
+RESULT: PASS
+exit=0
+$ python3 -I tools/oracle.py ./landing_live --lines | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py 
+  OK   header_line: oracle=86 postgres=86
+  OK   dup_id: oracle=2293 postgres=2293
+  OK   dup_quarantined: oracle=24 postgres=24
+  OK   inserted: oracle=4632 postgres=4632
+  OK   lines: oracle=7095 postgres=7095 batches=41
+  OK   batches with unaccounted lines: 0
+RESULT: PASS
+exit=0
+== stop
+$ docker compose exec -T spark pkill -TERM -f '^python3 .*stream_events.py'
+job processes left: 0
+== job log
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 18:39:48 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/16 18:39:52 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+started: database=kloudkart_live checkpoint=/opt/kloudkart/checkpoints/stream_events_kloudkart_live query_id=f04fb923-65e7-4043-84f7-0f2e0471fd68 mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+26/12/16 18:39:56 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+batch 0: lines=107 inserted=106 set_aside=0 seconds=4.17
+26/12/16 18:40:00 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5353 milliseconds
+batch 1: lines=159 inserted=154 set_aside=3 seconds=1.09
+batch 2: lines=82 inserted=78 set_aside=3 seconds=0.88
+batch 3: lines=159 inserted=154 set_aside=1 seconds=0.85
+batch 4: lines=138 inserted=132 set_aside=1 seconds=0.82
+batch 5: lines=113 inserted=111 set_aside=1 seconds=0.71
+batch 6: lines=144 inserted=138 set_aside=4 seconds=0.71
+batch 7: lines=95 inserted=87 set_aside=6 seconds=0.65
+batch 8: lines=97 inserted=95 set_aside=1 seconds=0.63
+batch 9: lines=218 inserted=212 set_aside=3 seconds=0.66
+batch 10: lines=186 inserted=183 set_aside=1 seconds=0.61
+batch 11: lines=41 inserted=39 set_aside=1 seconds=0.58
+batch 12: lines=146 inserted=143 set_aside=1 seconds=0.65
+batch 13: lines=157 inserted=150 set_aside=1 seconds=0.59
+batch 14: lines=61 inserted=57 set_aside=0 seconds=0.56
+batch 15: lines=174 inserted=167 set_aside=2 seconds=0.66
+batch 16: lines=167 inserted=163 set_aside=2 seconds=0.61
+batch 17: lines=104 inserted=100 set_aside=1 seconds=0.54
+batch 18: lines=196 inserted=186 set_aside=4 seconds=0.63
+batch 19: lines=224 inserted=223 set_aside=1 seconds=0.62
+batch 20: lines=42 inserted=40 set_aside=1 seconds=0.51
+batch 21: lines=135 inserted=133 set_aside=0 seconds=0.54
+batch 22: lines=151 inserted=149 set_aside=0 seconds=0.57
+batch 23: lines=116 inserted=114 set_aside=1 seconds=0.53
+batch 24: lines=107 inserted=104 set_aside=1 seconds=0.54
+batch 25: lines=196 inserted=192 set_aside=2 seconds=0.58
+batch 26: lines=44 inserted=43 set_aside=0 seconds=0.49
+batch 27: lines=134 inserted=129 set_aside=3 seconds=0.51
+batch 28: lines=171 inserted=166 set_aside=3 seconds=0.52
+batch 29: lines=118 inserted=113 set_aside=4 seconds=0.52
+batch 30: lines=145 inserted=142 set_aside=1 seconds=0.50
+batch 31: lines=149 inserted=147 set_aside=0 seconds=0.54
+batch 32: lines=51 inserted=50 set_aside=0 seconds=0.50
+batch 33: lines=147 inserted=138 set_aside=3 seconds=0.52
+batch 34: lines=194 inserted=190 set_aside=2 seconds=0.53
+batch 35: lines=57 inserted=56 set_aside=0 seconds=0.51
+batch 36: lines=51 inserted=48 set_aside=2 seconds=0.51
+batch 37: lines=311 inserted=0 set_aside=1 seconds=0.49
+batch 38: lines=838 inserted=0 set_aside=6 seconds=0.67
+batch 39: lines=1062 inserted=0 set_aside=15 seconds=1.29
+batch 40: lines=108 inserted=0 set_aside=2 seconds=0.50
+stop requested
+26/12/16 18:43:26 WARN DAGScheduler: Failed to cancel job group 5b6c3f4b-3a91-42c8-93f4-21731dfa506c. Cannot find active jobs for it.
+26/12/16 18:43:26 WARN DAGScheduler: Failed to cancel job group 5b6c3f4b-3a91-42c8-93f4-21731dfa506c. Cannot find active jobs for it.
+stopped
+exit=0
+== batches
+ batches | lines | headers | inserted | dup_id | id_reused | content_dup | dup_quarantined | other 
+---------+-------+---------+----------+--------+-----------+-------------+-----------------+-------
+      41 |  7095 |      86 |     4632 |   2293 |        11 |          26 |              24 |    23
+(1 row)
+
+== CPU and memory (docker stats; 100% = one core)
+  live    kloudkart-live-05b-spark-1   samples=91 cpu median=1% max=194%  memory median=1123 MiB max=1138 MiB
+  live    kloudkart_analytics          samples=91 cpu median=1% max=15%  memory median=81 MiB max=86 MiB
+  replay  kloudkart-live-05b-spark-1   samples=12 cpu median=1% max=172%  memory median=1147 MiB max=1151 MiB
+  replay  kloudkart_analytics          samples=12 cpu median=5% max=11%  memory median=81 MiB max=83 MiB
+
+== live oracle outcomes against the first 60 files
+sections 1 to 3 (outcomes, by type, by category) identical
