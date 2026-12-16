@@ -20,10 +20,11 @@ FAILED=0
 
 sql()   { docker compose exec -T db psql -U kloudkart -d "$DB" -v ON_ERROR_STOP=1 -qAt "$@"; }
 admin() { docker compose exec -T db psql -U kloudkart -d kloudkart -v ON_ERROR_STOP=1 -q "$@"; }
-spark() { docker compose exec -T -e PGDATABASE="$DB" -e LANDING_DIR="$BOX/landing" -e CHECKPOINT_DIR="$BOX/$CHECKPOINT" spark "$@"; }
+LAND=landing                                    # folder under $INPUT and $BOX that the job and the oracle read
+spark() { docker compose exec -T -e PGDATABASE="$DB" -e LANDING_DIR="$BOX/$LAND" -e CHECKPOINT_DIR="$BOX/$CHECKPOINT" spark "$@"; }
 job()   { spark spark-submit /opt/kloudkart/jobs/stream_events.py "$@" > "$INPUT/job.log" 2>&1; local rc=$?
           grep -E '^(started|batch|stop)|^psycopg\.errors' "$INPUT/job.log" | sed 's/^/    /'; return $rc; }
-reconcile() { python3 -I tools/oracle.py "$INPUT/landing" --lines | spark python3 /opt/kloudkart/jobs/reconcile.py "$@" > "$INPUT/rec.log"; local rc=$?
+reconcile() { python3 -I tools/oracle.py "$INPUT/$LAND" --lines | spark python3 /opt/kloudkart/jobs/reconcile.py "$@" > "$INPUT/rec.log"; local rc=$?
           grep -E 'DIFF|RESULT' "$INPUT/rec.log" | sed 's/^/    /'; return $rc; }
 expect() { if [ "$2" = "$3" ]; then echo "  PASS $1 ($3)"; else echo "  FAIL $1: expected '$2', got '$3'"; FAILED=$((FAILED + 1)); fi; }
 new_db() { admin -c "DROP DATABASE IF EXISTS $DB" -c "CREATE DATABASE $DB"; for f in sql/0*.sql; do sql -f - < "$f"; done; }
@@ -140,6 +141,22 @@ run_tests() {
     reconcile --final-state; expect "reconcile --final-state exit code" 0 $?
     reconcile; expect "reconcile exit code" 0 $?
     expect "contents equal to test 1" "$one" "$(contents)"
+
+    echo; echo "TEST 7: the first file to land wins a reused id, even with the higher sequence number"
+    LAND=reverse; mkdir "$INPUT/reverse"
+    local high=events_000009_20261216T100010.csv low=events_000003_20261216T100020.csv
+    echo 'e-reused,2026-12-16 10:00:05,s-one,c-1,9001,Phones and Accessories,view,1,10.00,GHS,ios,Accra' > "$INPUT/reverse/$high"
+    echo 'e-reused,2026-12-16 10:00:15,s-two,c-2,9015,Fashion,purchase,1,20.00,GHS,android,Tema' > "$INPUT/reverse/$low"
+    touch -d '2026-12-16T10:00:10Z' "$INPUT/reverse/$high"; touch -d '2026-12-16T10:00:20Z' "$INPUT/reverse/$low"
+    tar --format=posix -C "$INPUT" -cf - reverse | docker compose exec -T spark tar -C "$BOX" -xf -
+    expect "oracle: file that keeps the id" "$high" "$(python3 -I tools/oracle.py "$INPUT/reverse" --lines | awk -F, '$3 == "inserted" {print $1}')"
+    for files in 1000 1; do
+        CHECKPOINT=ck7_$files; new_db
+        job --once --max-files $files; expect "job exit code, up to $files files per batch" 0 $?
+        expect "job: file that keeps the id" "$high" "$(sql -c 'SELECT source_file FROM raw_events')"
+        expect "job: file quarantined" "id_reused $low" "$(sql -c "SELECT reason || ' ' || source_file FROM quarantine_events")"
+        reconcile; expect "reconcile exit code" 0 $?
+    done
 
     echo; (cd landing && sha256sum -c --quiet "../$MANIFEST") && echo "landing/: the 60 files still match the manifest"
     [ $FAILED = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL, $FAILED checks"
