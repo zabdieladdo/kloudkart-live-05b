@@ -1,0 +1,39 @@
+
+=== a. Rows whose category disagrees with the product: does the price fit the product? ===
+  equals product price: events_000002_20261216T151934.csv line 107 e-1d440ff857ecb view product=9007 written='fashion' usual='Phones and Accessories' price=1033.50 GHS product price=1033.50 products in the written category at this price=[]
+  equals product price: events_000003_20261216T151937.csv line 8 e-09fe456693ebb view product=9015 written='phones & accessories' usual='Fashion' price=332.13 GHS product price=332.13 products in the written category at this price=[]
+  equals product price: events_000008_20261216T151952.csv line 36 e-b3af0cca4ca7c view product=9014 written='Phones and accessories' usual='Appliances' price=2435.47 GHS product price=2435.47 products in the written category at this price=[]
+  equals product price: events_000018_20261216T152022.csv line 76 e-5b69ae45a543c add_to_cart product=9021 written='phones & accessories' usual='Groceries' price=115.93 GHS product price=115.93 products in the written category at this price=[]
+  equals product price: events_000021_20261216T152031.csv line 50 e-da70ceb40a660 view product=9015 written='Phones and accessories' usual='Fashion' price=332.13 GHS product price=332.13 products in the written category at this price=[]
+  equals product price: events_000024_20261216T152040.csv line 106 e-df05ff4c63aa4 view product=9022 written='fashion' usual='Groceries' price=42.09 GHS product price=42.09 products in the written category at this price=[]
+  equals product price: events_000024_20261216T152040.csv line 109 e-9bb58070d13e6 add_to_cart product=9011 written='Groceries ' usual='Appliances' price=5386.81 GHS product price=5386.81 products in the written category at this price=[]
+  equals product price: events_000026_20261216T152046.csv line 7 e-a2c90f621a160 view product=9017 written='PHONES AND ACCESSORIES' usual='Fashion' price=274.83 GHS product price=274.83 products in the written category at this price=[]
+  equals product price: events_000028_20261216T152052.csv line 51 e-0e2712ca56f12 view product=9009 written='fashion' usual='Appliances' price=2245.47 GHS product price=2245.47 products in the written category at this price=[]
+  equals product price: events_000028_20261216T152052.csv line 67 e-8619e28cafab5 view product=9010 written='phones & accessories' usual='Appliances' price=1987.63 GHS product price=1987.63 products in the written category at this price=[]
+  equals product price: events_000029_20261216T152055.csv line 4 e-d5d4ac3619fd9 view product=9021 written='phones & accessories' usual='Groceries' price=115.93 GHS product price=115.93 products in the written category at this price=[]
+  equals product price: events_000037_20261216T152119.csv line 5 e-2a025cfeb97e7 view product=9016 written='PHONES AND ACCESSORIES' usual='Fashion' price=293.61 GHS product price=293.61 products in the written category at this price=[]
+  equals product price: events_000038_20261216T152122.csv line 6 e-d41e13b5c36c3 view product=9023 written='phones & accessories' usual='Groceries' price=283.55 GHS product price=283.55 products in the written category at this price=[]
+  equals product price: events_000038_20261216T152122.csv line 13 e-9221c283dfe71 view product=9010 written='fashion' usual='Appliances' price=1987.63 GHS product price=1987.63 products in the written category at this price=[]
+  equals product price: events_000039_20261216T152125.csv line 67 e-7148a801d1f0c view product=9021 written='PHONES AND ACCESSORIES' usual='Groceries' price=115.93 GHS product price=115.93 products in the written category at this price=[]
+  equals product price: events_000045_20261216T152143.csv line 24 e-f864e609efe29 view product=9025 written='fashion' usual='Groceries' price=300.94 GHS product price=300.94 products in the written category at this price=[]
+  equals product price: events_000050_20261216T152158.csv line 2 e-c8f7a397175a4 view product=9001 written='fashion' usual='Phones and Accessories' price=2458.68 GHS product price=2458.68 products in the written category at this price=[]
+  equals product price: events_000051_20261216T152201.csv line 53 e-2992d5010e8c4 view product=9011 written='fashion' usual='Appliances' price=5386.81 GHS product price=5386.81 products in the written category at this price=[]
+  equals product price: events_000052_20261216T152204.csv line 66 e-edc05b9d3ef92 view product=9015 written='phones & accessories' usual='Fashion' price=332.13 GHS product price=332.13 products in the written category at this price=[]
+  equals product price: events_000053_20261216T152207.csv line 19 e-f5ed6ff1e5688 view product=9022 written='fashion' usual='Groceries' price=42.09 GHS product price=42.09 products in the written category at this price=[]
+  equals product price: events_000057_20261216T152219.csv line 88 e-6835e7760d634 view product=9009 written='phones & accessories' usual='Appliances' price=2245.47 GHS product price=2245.47 products in the written category at this price=[]
+  equals product price: events_000061_20261216T152231.csv line 32 e-eb3b97b76c40f view product=9012 written='Phones and accessories' usual='Appliances' price=5647.11 GHS product price=5647.11 products in the written category at this price=[]
+products with more than one GHS price=0
+rows=22 variant spelling=22: equals product price=22, differs=0, no usable price=0
+
+=== b. Identity-only signature against the full signature ===
+full      rows with a signature=4551 flagged=24 by event type: view=24, add_to_cart=0, checkout=0, purchase=0
+identity  rows with a signature=4551 flagged=26 by event type: view=26, add_to_cart=0, checkout=0, purchase=0
+rows reaching the content rule=4658
+extra pairs under identity=2; flagged by full but not identity=0
+flagged rows with a blank product_id=0
+  earlier events_000003_20261216T151937.csv line 77: ['e-32d02d281ffbb', '2026-12-16 15:19:15', 's-cbe22909d5', 'c-174296', '9024', 'Groceries', 'View', '-1', '254.35', 'GHS', 'desktop', 'Ho']
+  later   events_000004_20261216T151940.csv line 55: ['e-4308905579ad8', '2026-12-16T15:19:15+00:00', 's-cbe22909d5', 'c-174296', '9024', 'Groceries', 'View', '1', '254.35', 'GHS', 'desktop', 'Ho']
+  columns that differ: ['event_time', 'quantity']
+  earlier events_000010_20261216T151958.csv line 10: ['e-38d9bd1ef7885', '2026-12-16 15:19:50', 's-1c4e16d65f', 'c-196911', '9007', 'Phones and Accessories', 'view', '1', '1033.50', 'GHS', 'mobile_web', 'Ho']
+  later   events_000013_20261216T152007.csv line 38: ['e-50f6db88c8768', '2026-12-16 15:19:50', 's-1c4e16d65f', 'c-196911', '9007', 'Phones and Accessories', 'view', '1', '103350', 'GHp', 'mobile_web', 'Ho']
+  columns that differ: ['unit_price', 'currency']

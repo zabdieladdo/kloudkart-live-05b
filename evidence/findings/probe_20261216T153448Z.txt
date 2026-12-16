@@ -1,0 +1,402 @@
+
+=== 0. Base ===
+files=60 rows=4718 rows with 12 fields=4708 other=10
+event_type after mapping: view=3993, add_to_cart=587, checkout=21, purchase=107
+
+=== 1. Repeated event_id, and identical content under different event_id ===
+repeated ids=37 different content=12 identical content=25
+occurrences per repeated id: {2: 36, 3: 1}
+-- 1a. ids with different content
+  e-31b3c2c3aff53: occurrences=2 differing columns=['event_time', 'session_id', 'customer_id', 'product_id', 'category', 'unit_price', 'device', 'city']
+    events_000005_20261216T151943.csv line 12: ['e-31b3c2c3aff53', '2026-12-16 15:19:41', 's-6fb94c7212', 'c-121842', '9009', 'Appliances', 'view', '1', '2245.47', 'GHS', 'ios', 'Takoradi']
+    events_000014_20261216T152010.csv line 4: ['e-31b3c2c3aff53', '2026-12-16T15:20:03+00:00', 's-9c14a3da8c', 'c-166807', '9023', 'Groceries', 'view', '1', '283.55', 'GHS', 'android', 'Accra']
+  e-58d7410309841: occurrences=2 differing columns=['event_time', 'session_id', 'customer_id', 'product_id', 'category', 'unit_price', 'device', 'city']
+    events_000026_20261216T152046.csv line 83: ['e-58d7410309841', '2026-12-16 15:20:26', 's-b724f2653f', '', '9015', 'Fashion', 'view', '1', '332.13', 'GHS', 'android', 'Sunyani']
+    events_000043_20261216T152137.csv line 24: ['e-58d7410309841', '2026-12-16 15:21:19', 's-38cc58fc29', 'c-131482', '9002', 'Phones and Accessories', 'view', '1', '176.73', 'GHS', 'desktop', 'Cape Coast']
+  e-7b6b803e2c180: occurrences=2 differing columns=['event_time', 'session_id', 'customer_id', 'product_id', 'category', 'unit_price']
+    events_000044_20261216T152140.csv line 24: ['e-7b6b803e2c180', '2026-12-16 15:21:33', 's-d0b3a8a9c3', 'c-110549', '9002', 'Phones and Accessories', 'view', '1', '176.73', 'GHS', 'android', 'Ho']
+    events_000050_20261216T152158.csv line 105: ['e-7b6b803e2c180', '2026-12-16 15:21:54', '', 'c-141223', '9022', 'Groceries', 'view', '1', '42.09', 'GHS', 'android', 'Ho']
+  e-880fb5a2eeb8b: occurrences=2 differing columns=['event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'unit_price', 'device', 'city']
+    events_000010_20261216T151958.csv line 19: ['e-880fb5a2eeb8b', '2026-12-16 15:19:52', 's-31bf65d7c4', 'c-118809', '9014', 'Appliances', 'view', '1', '2435.47', 'GHS', 'desktop', 'Tema']
+    events_000031_20261216T152101.csv line 86: ['e-880fb5a2eeb8b', '2026-12-16T15:20:50+00:00', 's-1c8084eee7', 'c-195383', '9026', 'Groceries', 'product_view', '1', '193.45', 'GHS', 'android', 'Takoradi']
+  e-a46572dea6d9e: occurrences=2 differing columns=['event_time', 'session_id', 'customer_id', 'product_id', 'event_type', 'unit_price', 'device']
+    events_000011_20261216T152001.csv line 98: ['e-a46572dea6d9e', '2026-12-16 15:19:52', 's-9b295b66eb', 'c-102214', '9001', 'Phones and Accessories', 'add_to_cart', '1', '2458.68', 'GHS', 'android', 'Accra']
+    events_000031_20261216T152101.csv line 21: ['e-a46572dea6d9e', '2026-12-16T15:21:01+00:00', 's-279c938a2b', 'c-176168', '9006', 'Phones and Accessories', 'view', '1', '1756.71', 'GHS', 'mobile_web', 'Accra']
+  e-a8267ad8ad56c: occurrences=2 differing columns=['event_time', 'session_id', 'customer_id', 'product_id', 'category', 'unit_price', 'device', 'city']
+    events_000014_20261216T152010.csv line 32: ['e-a8267ad8ad56c', '2026-12-16 15:19:49', 's-fcd892cdfe', 'c-114581', '9017', 'Fashion', 'View', '1', '274.83', 'GHS', 'mobile_web', 'Takoradi']
+    events_000031_20261216T152101.csv line 77: ['e-a8267ad8ad56c', '2026-12-16 15:20:45', 's-a199be0964', '', '9021', 'Groceries', 'View', '1', '115.93', 'GHS', 'android', 'Accra']
+  e-a86171160dac1: occurrences=2 differing columns=['event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'unit_price', 'city']
+    events_000029_20261216T152055.csv line 10: ['e-a86171160dac1', '2026-12-16 15:20:34', 's-940257b5a2', 'c-155306', '9023', 'Groceries', 'view', '1', '283.55', 'GHS', 'android', 'Takoradi']
+    events_000046_20261216T152146.csv line 44: ['e-a86171160dac1', '2026-12-16 15:21:28', 's-97da833184', '', '9008', 'Phones and Accessories', 'purchase', '1', '2702.68', 'GHS', 'android', 'Accra']
+  e-acb3cde9d7d40: occurrences=2 differing columns=['event_time', 'session_id', 'customer_id', 'product_id', 'category', 'unit_price', 'device', 'city']
+    events_000018_20261216T152022.csv line 19: ['e-acb3cde9d7d40', '1797434412619', 's-5d8d111c2d', 'c-125677', '9021', 'Groceries', 'product_view', '1', '115.93', 'GHS', 'android', 'Cape Coast']
+    events_000061_20261216T152231.csv line 51: ['e-acb3cde9d7d40', '0000-00-00 00:00:00', 's-9861b14c81', 'c-160387', '9012', 'Appliances', 'product_view', '1', '5647.11', 'GHS', 'mobile_web', 'Tema']
+  e-af6aa40d30c66: occurrences=2 differing columns=['event_time', 'session_id', 'product_id', 'category', 'event_type', 'unit_price', 'device', 'city']
+    events_000037_20261216T152119.csv line 45: ['e-af6aa40d30c66', '2026-12-16 15:20:55', 's-f7ea9351bc', '', '9019', 'Fashion', 'product_view', '1', '299.11', 'GHS', 'desktop', 'Tema']
+    events_000043_20261216T152137.csv line 83: ['e-af6aa40d30c66', '1797434474659', 's-e059711dc1', '', '9009', 'Appliances', 'view', '1', '2245.47', 'GHS', 'android', 'Accra']
+  e-d2a624282fcc7: occurrences=2 differing columns=['event_time', 'session_id', 'product_id', 'unit_price', 'city']
+    events_000002_20261216T151934.csv line 66: ['e-d2a624282fcc7', '2026-12-16 15:19:18', 's-eef99a8d21', '', '9001', 'Phones and Accessories', 'view', '1', '2458.68', 'GHS', 'mobile_web', 'Kumasi']
+    events_000010_20261216T151958.csv line 36: ['e-d2a624282fcc7', '2026-12-16 15:19:50', 's-a32c966729', '', '9007', 'Phones and Accessories', 'view', '1', '1033.50', 'GHS', 'mobile_web', 'Cape Coast']
+  e-eec9a5ac151de: occurrences=2 differing columns=['event_time', 'session_id', 'customer_id', 'product_id', 'category', 'unit_price', 'device', 'city']
+    events_000006_20261216T151946.csv line 25: ['e-eec9a5ac151de', '2026-12-16 15:19:36', 's-6ed86c0409', 'c-151152', '9008', 'Phones and Accessories', 'View', '1', '2702.68', 'GHS', 'desktop', 'Accra']
+    events_000014_20261216T152010.csv line 2: ['e-eec9a5ac151de', '2026-12-16 15:19:49', 's-fcd892cdfe', 'c-114581', '9017', 'Fashion', 'View', '1', '274.83', 'GHS', 'mobile_web', 'Takoradi']
+  e-f3b1603d29b9a: occurrences=2 differing columns=['event_time', 'session_id', 'product_id', 'unit_price']
+    events_000002_20261216T151934.csv line 51: ['e-f3b1603d29b9a', '2026-12-16 15:19:28', 's-50200f49ea', '', '9007', 'Phones and Accessories', 'view', '1', '1033.50', 'GHS', 'desktop', 'Accra']
+    events_000014_20261216T152010.csv line 36: ['e-f3b1603d29b9a', '16/12/2026 15:19', 's-310303021c', '', '9003', 'Phones and Accessories', 'view', '1', '680.72', 'GHS', 'desktop', 'Accra']
+  columns differing, count of ids: {'event_time': 12, 'session_id': 12, 'customer_id': 9, 'product_id': 12, 'category': 9, 'unit_price': 12, 'device': 8, 'city': 9, 'event_type': 4}
+  mapped event types in arrival order, count of ids: {('view', 'view'): 10, ('add_to_cart', 'view'): 1, ('view', 'purchase'): 1}
+-- 1b. ids with identical content
+  all occurrences in one file=25; across files=0
+  extra rows=26; ids by mapped event type: view=21, add_to_cart=4, checkout=0, purchase=0
+  repeats on adjacent lines=0
+      2 ids  events_000006_20261216T151946.csv
+      3 ids  events_000009_20261216T151955.csv
+      1 ids  events_000016_20261216T152016.csv
+      4 ids  events_000024_20261216T152040.csv
+      3 ids  events_000025_20261216T152043.csv
+      3 ids  events_000027_20261216T152049.csv
+      2 ids  events_000030_20261216T152058.csv
+      4 ids  events_000031_20261216T152101.csv
+      3 ids  events_000056_20261216T152216.csv
+  example e-842260138d032: lines [('events_000006_20261216T151946.csv', 10), ('events_000006_20261216T151946.csv', 57)] ['e-842260138d032', '2026-12-16 15:19:31', 's-6146e1f1eb', '', '9017', 'Fashion', 'PAGE_VIEW', '1', '274.83', 'GHS', 'mobile_web', 'Sunyani']
+  example e-ee5d5930e2dc9: lines [('events_000006_20261216T151946.csv', 48), ('events_000006_20261216T151946.csv', 55)] ['e-ee5d5930e2dc9', '2026-12-16 15:19:37', 's-6ed86c0409', 'c-151152', '9008', 'Phones and Accessories', 'add_to_cart', '1', '2702.68', 'GHS', 'desktop', 'Accra']
+  example e-999ca282582b7: lines [('events_000009_20261216T151955.csv', 2), ('events_000009_20261216T151955.csv', 32)] ['e-999ca282582b7', '1797434372605', 's-c7cfdbced2', 'c-181694', '9020', 'Fashion', 'add_to_cart', '1', '171.18', 'GHS', 'desktop', 'Cape Coast']
+-- 1c. identical columns 2-12 under different event_id
+  groups=18 distinct ids in them=35 rows in them=37
+  groups with an id in the 12 different-content ids: 12; ids shared: ['e-31b3c2c3aff53', 'e-58d7410309841', 'e-7b6b803e2c180', 'e-880fb5a2eeb8b', 'e-a46572dea6d9e', 'e-a8267ad8ad56c', 'e-a86171160dac1', 'e-acb3cde9d7d40', 'e-af6aa40d30c66', 'e-d2a624282fcc7', 'e-eec9a5ac151de', 'e-f3b1603d29b9a']
+  groups with an id in the 25 identical-content ids: 1; ids shared: ['e-dc6d63e14f122']
+  groups in one file=13; by mapped event type: view=17, add_to_cart=0, checkout=0, purchase=1
+  (first file, last file), count of groups: {(2, 5): 1, (5, 7): 1, (7, 11): 1, (10, 10): 1, (10, 11): 1, (14, 14): 3, (24, 26): 1, (31, 31): 3, (43, 43): 2, (46, 46): 1, (50, 50): 1, (58, 58): 1, (61, 61): 1}
+    [('e-328d3a3fa8826', 'events_000002_20261216T151934.csv', 82), ('e-776d64dc6084f', 'events_000005_20261216T151943.csv', 70)] ['2026-12-16 15:19:18', 's-c709aa74eb', 'c-153323', '9015', 'Fashion', 'view', '1', '332.13', 'GHS', 'android', 'Cape Coast']
+    [('e-db53cf5cd5fd8', 'events_000005_20261216T151943.csv', 41), ('e-1d6996fc902a6', 'events_000007_20261216T151949.csv', 84)] ['2026-12-16 15:19:39', 's-01d6ef25fa', '', '9006', 'Phones and Accessories', 'view', '1', '1756.71', 'GHS', 'mobile_web', 'Ho']
+    [('e-f025ea35f76b4', 'events_000007_20261216T151949.csv', 71), ('e-78a1a4941fcb1', 'events_000011_20261216T152001.csv', 96)] ['2026-12-16 15:19:39', 's-837aa3b93c', '', '9007', 'Phones and Accessories', 'view', '1', '1033.50', 'GHS', 'android', 'Accra']
+    [('e-5730caab113bd', 'events_000010_20261216T151958.csv', 31), ('e-d2a624282fcc7', 'events_000010_20261216T151958.csv', 36)] ['2026-12-16 15:19:50', 's-a32c966729', '', '9007', 'Phones and Accessories', 'view', '1', '1033.50', 'GHS', 'mobile_web', 'Cape Coast']
+    [('e-49b3c850e61ff', 'events_000010_20261216T151958.csv', 73), ('e-b4a2a982bb345', 'events_000011_20261216T152001.csv', 39)] ['2026-12-16 15:19:53', 's-cf7af2e1bb', 'c-145443', '9004', 'Phones and Accessories', 'view', '1', '1221.25', 'GHS', 'android', 'Takoradi']
+    [('e-eec9a5ac151de', 'events_000014_20261216T152010.csv', 2), ('e-a8267ad8ad56c', 'events_000014_20261216T152010.csv', 32)] ['2026-12-16 15:19:49', 's-fcd892cdfe', 'c-114581', '9017', 'Fashion', 'View', '1', '274.83', 'GHS', 'mobile_web', 'Takoradi']
+    [('e-31b3c2c3aff53', 'events_000014_20261216T152010.csv', 4), ('e-501b005893005', 'events_000014_20261216T152010.csv', 41)] ['2026-12-16T15:20:03+00:00', 's-9c14a3da8c', 'c-166807', '9023', 'Groceries', 'view', '1', '283.55', 'GHS', 'android', 'Accra']
+    [('e-f3b1603d29b9a', 'events_000014_20261216T152010.csv', 36), ('e-03fc432eb3683', 'events_000014_20261216T152010.csv', 42)] ['16/12/2026 15:19', 's-310303021c', '', '9003', 'Phones and Accessories', 'view', '1', '680.72', 'GHS', 'desktop', 'Accra']
+    [('e-dc6d63e14f122', 'events_000024_20261216T152040.csv', 38), ('e-dc6d63e14f122', 'events_000024_20261216T152040.csv', 107), ('e-a45fd04df146b', 'events_000026_20261216T152046.csv', 81)] ['2026-12-16 15:20:36', 's-31fe60aef4', 'c-143531', '9002', 'Phones and Accessories', 'view', '1', '176.73', 'GHS', 'android', 'Takoradi']
+    [('e-624e8f15508ac', 'events_000031_20261216T152101.csv', 13), ('e-880fb5a2eeb8b', 'events_000031_20261216T152101.csv', 86)] ['2026-12-16T15:20:50+00:00', 's-1c8084eee7', 'c-195383', '9026', 'Groceries', 'product_view', '1', '193.45', 'GHS', 'android', 'Takoradi']
+    [('e-a46572dea6d9e', 'events_000031_20261216T152101.csv', 21), ('e-dc7b6f4b05b71', 'events_000031_20261216T152101.csv', 27)] ['2026-12-16T15:21:01+00:00', 's-279c938a2b', 'c-176168', '9006', 'Phones and Accessories', 'view', '1', '1756.71', 'GHS', 'mobile_web', 'Accra']
+    [('e-e6b3dbbd2d504', 'events_000031_20261216T152101.csv', 26), ('e-a8267ad8ad56c', 'events_000031_20261216T152101.csv', 77)] ['2026-12-16 15:20:45', 's-a199be0964', '', '9021', 'Groceries', 'View', '1', '115.93', 'GHS', 'android', 'Accra']
+    [('e-58d7410309841', 'events_000043_20261216T152137.csv', 24), ('e-a342f7109441a', 'events_000043_20261216T152137.csv', 50)] ['2026-12-16 15:21:19', 's-38cc58fc29', 'c-131482', '9002', 'Phones and Accessories', 'view', '1', '176.73', 'GHS', 'desktop', 'Cape Coast']
+    [('e-af6aa40d30c66', 'events_000043_20261216T152137.csv', 83), ('e-0940bff56d50f', 'events_000043_20261216T152137.csv', 86)] ['1797434474659', 's-e059711dc1', '', '9009', 'Appliances', 'view', '1', '2245.47', 'GHS', 'android', 'Accra']
+    [('e-0e51fc503585f', 'events_000046_20261216T152146.csv', 29), ('e-a86171160dac1', 'events_000046_20261216T152146.csv', 44)] ['2026-12-16 15:21:28', 's-97da833184', '', '9008', 'Phones and Accessories', 'purchase', '1', '2702.68', 'GHS', 'android', 'Accra']
+    [('e-8cd154a3d8569', 'events_000050_20261216T152158.csv', 98), ('e-7b6b803e2c180', 'events_000050_20261216T152158.csv', 105)] ['2026-12-16 15:21:54', '', 'c-141223', '9022', 'Groceries', 'view', '1', '42.09', 'GHS', 'android', 'Ho']
+    [('e-e95a8d4f7294e', 'events_000058_20261216T152222.csv', 33), ('e-4ae35e3d27f91', 'events_000058_20261216T152222.csv', 95)] ['2026-12-16 15:22:21', 's-680569eb7b', '', '9025', 'Groceries', 'PAGE_VIEW', '1', '300.94', 'GHS', 'android', 'Ho']
+    [('e-fbc7188dbd924', 'events_000061_20261216T152231.csv', 35), ('e-acb3cde9d7d40', 'events_000061_20261216T152231.csv', 51)] ['0000-00-00 00:00:00', 's-9861b14c81', 'c-160387', '9012', 'Appliances', 'product_view', '1', '5647.11', 'GHS', 'mobile_web', 'Tema']
+
+=== 2. checkout vs purchase per session_id ===
+distinct non-blank session_id=1818; rows with blank session_id, excluded=32 (view=29, add_to_cart=3, checkout=0, purchase=0)
+sessions: both=0 only checkout=21 only purchase=106 neither=1691
+sessions with a checkout, rows sorted by event_time (file and line break ties; '?' = unparsable time, last):
+  s-0b6a4ac3b8: rows=4 distinct ids=4
+    2026-12-16 15:20:34 raw_time='2026-12-16 15:20:34' type='product_view' product='9006' qty='1' price='1756.71' GHS id=e-c7ebe61c0bfb2 events_000027_20261216T152049.csv line 30
+    2026-12-16 15:20:42 raw_time='2026-12-16 15:20:42' type='view' product='9024' qty='1' price='254.35' GHS id=e-819ce427449ec events_000033_20261216T152107.csv line 108
+    2026-12-16 15:20:44 raw_time='2026-12-16 15:20:44' type='cart_add' product='9006' qty='3' price='1756.71' GHS id=e-d56225b4b9fd2 events_000028_20261216T152052.csv line 11
+    2026-12-16 15:21:05.644000 raw_time='1797434465644' type='checkout' product='9006' qty='1' price='1756.71' GHS id=e-a122b537f8b7c events_000033_20261216T152107.csv line 45
+  s-0d3eea4b0b: rows=4 distinct ids=4
+    2026-12-16 15:19:24 raw_time='2026-12-16 15:19:24' type='checkout' product='9007' qty='1' price='1033.50' GHS id=e-4c32fd213b5ff events_000007_20261216T151949.csv line 59
+    2026-12-16 15:19:29 raw_time='2026-12-16T15:19:29+00:00' type='add_to_cart' product='9007' qty='1' price='1033.50' GHS id=e-109337b7c399d events_000007_20261216T151949.csv line 37
+    2026-12-16 15:19:31 raw_time='2026-12-16 15:19:31' type='view' product='9007' qty='1' price='1033.50' GHS id=e-aad761c7e44fa events_000007_20261216T151949.csv line 8
+    2026-12-16 15:20:00 raw_time='2026-12-16 15:20:00' type='view' product='9011' qty='1' price='538681' GHp id=e-57eae52d9e98f events_000017_20261216T152019.csv line 6
+  s-24a55f7287: rows=6 distinct ids=6
+    2026-12-16 15:19:26 raw_time='2026-12-16 15:19:26' type='view' product='9009' qty='1' price='2245.47' GHS id=e-3f94457d7cf38 events_000005_20261216T151943.csv line 56
+    2026-12-16 15:19:30 raw_time='2026-12-16 15:19:30' type='add_to_cart' product='9009' qty='1' price='2245.47' GHS id=e-cd82651288a81 events_000008_20261216T151952.csv line 24
+    2026-12-16 15:19:50 raw_time='2026-12-16 15:19:50' type='checkout' product='9009' qty='1' price='2245.47' GHS id=e-1e007d597c314 events_000008_20261216T151952.csv line 45
+    2026-12-16 15:19:52 raw_time='2026-12-16 15:19:52' type='product_view' product='9015' qty='1' price='332.13' GHS id=e-183bac59581d6 events_000012_20261216T152004.csv line 8
+    2026-12-16 15:19:55 raw_time='2026-12-16 15:19:55' type='product_view' product='9024' qty='1' price='254.35' GHS id=e-6424400928bff events_000010_20261216T151958.csv line 92
+    2026-12-16 15:20:31 raw_time='2026-12-16 15:20:31' type='product_view' product='9003' qty='1' price='680.72' GHS id=e-2ee5d847c9a10 events_000026_20261216T152046.csv line 63
+  s-25c720d457: rows=6 distinct ids=6
+    2026-12-16 15:21:40 raw_time='2026-12-16T15:21:40+00:00' type='view' product='9001' qty='1' price='2458.68' GHS id=e-6a0c0f7108d20 events_000047_20261216T152149.csv line 22
+    2026-12-16 15:21:47 raw_time='2026-12-16 15:21:47' type='add_to_cart' product='9001' qty='1' price='2458.68' GHS id=e-1068471a9388c events_000047_20261216T152149.csv line 66
+    2026-12-16 15:21:52 raw_time='2026-12-16 15:21:52' type='checkout' product='9001' qty='1' price='2458.68' GHS id=e-255a85fbf894d events_000052_20261216T152204.csv line 82
+    2026-12-16 15:22:09 raw_time='2026-12-16 15:22:09' type='view' product='9025' qty='1' price='300.94' GHS id=e-2649ab5bf7c93 events_000055_20261216T152213.csv line 35
+    2026-12-16 15:22:09 raw_time='2026-12-16 15:22:09' type='view' product='9006' qty='1' price='1756.71' GHS id=e-c1734810c286d events_000059_20261216T152225.csv line 44
+    2026-12-16 15:22:10 raw_time='2026-12-16 15:22:10' type='View' product='9020' qty='1' price='171.18' GHS id=e-020036796f622 events_000055_20261216T152213.csv line 8
+  s-30c7068d2d: rows=4 distinct ids=4
+    2026-12-16 15:19:34 raw_time='2026-12-16 15:19:34' type='View' product='9011' qty='1' price='5386.81' GHS id=e-9290823ef1a8e events_000009_20261216T151955.csv line 64
+    2026-12-16 15:19:41 raw_time='2026-12-16 15:19:41' type='PAGE_VIEW' product='9011' qty='1' price='5386.81' GHS id=e-0b09360f653c3 events_000009_20261216T151955.csv line 55
+    2026-12-16 15:19:57 raw_time='2026-12-16 15:19:57' type='add_to_cart' product='9011' qty='1' price='5386.81' GHS id=e-f2072f8d0b8ba events_000010_20261216T151958.csv line 28
+    2026-12-16 15:20:36 raw_time='2026-12-16 15:20:36' type='checkout' product='9011' qty='1' price='5386.81' GHS id=e-cd181ff4e7691 events_000031_20261216T152101.csv line 64
+  s-42b31e156d: rows=4 distinct ids=4
+    2026-12-16 15:20:40 raw_time='2026-12-16 15:20:40' type='product_view' product='9020' qty='1' price='171.18' GHS id=e-8ba6a92d3005b events_000029_20261216T152055.csv line 19
+    2026-12-16 15:20:58 raw_time='2026-12-16 15:20:58' type='cart_add' product='9020' qty='3' price='171.18' GHS id=e-9a85f0e1cec46 events_000036_20261216T152116.csv line 6
+    2026-12-16 15:21:20 raw_time='2026-12-16 15:21:20' type='checkout' product='9020' qty='2' price='171.18' GHS id=e-a55ef583906f6 events_000040_20261216T152128.csv line 79
+    ? raw_time='2026-13-45 99:99:99' type='PAGE_VIEW' product='9020' qty='1' price='171.18' GHS id=e-141d2df0f3ace events_000029_20261216T152055.csv line 26
+  s-4d7ef06f3c: rows=4 distinct ids=4
+    2026-12-16 15:19:31.603000 raw_time='1797434371603' type='view' product='9024' qty='1' price='254.35' GHS id=e-6ecb0c3cd0c71 events_000007_20261216T151949.csv line 3
+    2026-12-16 15:19:45 raw_time='2026-12-16 15:19:45' type='add_to_cart' product='9024' qty='1' price='254.35' GHS id=e-b35851bd0435b events_000009_20261216T151955.csv line 30
+    2026-12-16 15:20:29 raw_time='2026-12-16 15:20:29' type='checkout' product='9024' qty='1' price='254.35' GHS id=e-712e1e2fb5c34 events_000024_20261216T152040.csv line 60
+    2026-12-16 15:20:37 raw_time='2026-12-16 15:20:37' type='PAGE_VIEW' product='9023' qty='1' price='283.55' GHS id=e-5895ef7a8d35b events_000028_20261216T152052.csv line 53
+  s-56a441f56e: rows=4 distinct ids=4
+    2026-12-16 15:21:00 raw_time='16/12/2026 15:21' type='view' product='9026' qty='1' price='193.45' GHS id=e-9d3792a234c9f events_000035_20261216T152113.csv line 33
+    2026-12-16 15:21:00 raw_time='2026-12-16 15:21:00' type='view' product='9026' qty='1' price='193.45' GHS id=e-b9c73d3ca434d events_000039_20261216T152125.csv line 37
+    2026-12-16 15:21:15 raw_time='2026-12-16T15:21:15+00:00' type='checkout' product='9026' qty='2' price='193.45' GHS id=e-dc2626182198e events_000043_20261216T152137.csv line 21
+    2026-12-16 15:21:29 raw_time='2026-12-16 15:21:29' type='AddToCart' product='9026' qty='1' price='193.45' GHS id=e-14958ecdae39e events_000042_20261216T152134.csv line 4
+  s-5a925ea63e: rows=3 distinct ids=3
+    2026-12-16 15:20:38.639000 raw_time='1797434438639' type='view' product='9022' qty='1' price='42.09' GHS id=e-3f6371f1f3224 events_000031_20261216T152101.csv line 87
+    2026-12-16 15:20:58 raw_time='2026-12-16 15:20:58' type='add_to_cart' product='9022' qty='1' price='42.09' GHS id=e-44683474177c1 events_000034_20261216T152110.csv line 22
+    2026-12-16 15:21:45 raw_time='2026-12-16 15:21:45' type='checkout' product='9022' qty='1' price='42.09' GHS id=e-da33c16c92da4 events_000052_20261216T152204.csv line 62
+  s-5c360a05be: rows=4 distinct ids=4
+    2026-12-16 15:19:36 raw_time='2026-12-16T15:19:36+00:00' type='view' product='9010' qty='1' price='1987.63' GHS id=e-20dfc27b18039 events_000006_20261216T151946.csv line 39
+    2026-12-16 15:19:50 raw_time='2026-12-16 15:19:50' type='cart_add' product='9010' qty='1' price='1987.63' GHS id=e-ddc5757de1663 events_000009_20261216T151955.csv line 43
+    2026-12-16 15:20:20 raw_time='2026-12-16 15:20:20' type='checkout' product='9010' qty='2' price='1987.63' GHS id=e-33c451002815e events_000019_20261216T152025.csv line 23
+    2026-12-16 15:20:49 raw_time='2026-12-16 15:20:49' type='PAGE_VIEW' product='9021' qty='1' price='115.93' GHS id=e-55b544d72dd25 events_000029_20261216T152055.csv line 76
+  s-6a0362055c: rows=4 distinct ids=4
+    2026-12-16 15:13:37 raw_time='2026-12-16T15:13:37+00:00' type='view' product='9016' qty='1' price='293.61' GHS id=e-95fd942b0af76 events_000003_20261216T151937.csv line 4
+    2026-12-16 15:19:31 raw_time='2026-12-16 15:19:31' type='view' product='9016' qty='1' price='293.61' GHS id=e-47aa9bec967fe events_000004_20261216T151940.csv line 7
+    2026-12-16 15:19:42 raw_time='2026-12-16 15:19:42' type='add_to_cart' product='9016' qty='1' price='293.61' GHS id=e-895edcb355bfb events_000008_20261216T151952.csv line 33
+    2026-12-16 15:20:35 raw_time='2026-12-16 15:20:35' type='checkout' product='9016' qty='1' price='293.61' GHS id=e-a138fae66ba8c events_000028_20261216T152052.csv line 22
+  s-6ed86c0409: rows=4 distinct ids=3
+    2026-12-16 15:19:36 raw_time='2026-12-16 15:19:36' type='View' product='9008' qty='1' price='2702.68' GHS id=e-eec9a5ac151de events_000006_20261216T151946.csv line 25
+    2026-12-16 15:19:37 raw_time='2026-12-16 15:19:37' type='add_to_cart' product='9008' qty='1' price='2702.68' GHS id=e-ee5d5930e2dc9 events_000006_20261216T151946.csv line 48
+    2026-12-16 15:19:37 raw_time='2026-12-16 15:19:37' type='add_to_cart' product='9008' qty='1' price='2702.68' GHS id=e-ee5d5930e2dc9 events_000006_20261216T151946.csv line 55
+    2026-12-16 15:19:40 raw_time='2026-12-16 15:19:40' type='checkout' product='9008' qty='1' price='null' GHS id=e-81fd003386e75 events_000010_20261216T151958.csv line 33
+  s-b9f59289f2: rows=5 distinct ids=5
+    2026-12-16 15:19:44 raw_time='2026-12-16 15:19:44' type='PAGE_VIEW' product='9025' qty='1' price='300.94' GHS id=e-bddaefd79f041 events_000010_20261216T151958.csv line 102
+    2026-12-16 15:19:44 raw_time='2026-12-16 15:19:44' type='cart_add' product='9025' qty='2' price='300.94' GHS id=e-c06a3752cb1f4 events_000011_20261216T152001.csv line 79
+    2026-12-16 15:19:47 raw_time='2026-12-16 15:19:47' type='view' product='9025' qty='1' price='300.94' GHS id=e-88bfe061fb174 events_000008_20261216T151952.csv line 8
+    2026-12-16 15:20:29 raw_time='2026-12-16 15:20:29' type='view' product='9011' qty='1' price='5386.81' GHS id=e-c3b169677d7c5 events_000028_20261216T152052.csv line 18
+    2026-12-16 15:20:33 raw_time='2026-12-16T15:20:33+00:00' type='checkout' product='9025' qty='1' price='300.94' GHS id=e-2380b4df7386a events_000027_20261216T152049.csv line 78
+  s-bb12ed4ba3: rows=4 distinct ids=4
+    2026-12-16 15:20:02 raw_time='2026-12-16 15:20:02' type='view' product='9026' qty='1' price='193.45' GHS id=e-3faf71927f8a3 events_000012_20261216T152004.csv line 4
+    2026-12-16 15:20:16 raw_time='2026-12-16 15:20:16' type='AddToCart' product='9026' qty='1' price='193.45' GHS id=e-8ad852602a36c events_000016_20261216T152016.csv line 95
+    2026-12-16 15:20:34.629000 raw_time='1797434434629' type='checkout' product='9026' qty='1' price='193.45' GHS id=e-3e9e1750fec39 events_000024_20261216T152040.csv line 10
+    2026-12-16 15:20:45 raw_time='2026-12-16 15:20:45' type='view' product='9003' qty='1' price='680.72' GHS id=e-29c708e54a960 events_000026_20261216T152046.csv line 42
+  s-c135e852b7: rows=3 distinct ids=3
+    2026-12-16 15:20:15 raw_time='2026-12-16 15:20:15' type='View' product='9010' qty='1' price='1987.63' GHS id=e-7af23207ca4b9 events_000022_20261216T152034.csv line 21
+    2026-12-16 15:20:44 raw_time='2026-12-16 15:20:44' type='AddToCart' product='9010' qty='1' price='1987.63' GHS id=e-79741002679a0 events_000031_20261216T152101.csv line 79
+    2026-12-16 15:21:13 raw_time='2026-12-16 15:21:13' type='checkout' product='9010' qty='1' price='1987.63' GHS id=e-88521cb0cf508 events_000040_20261216T152128.csv line 51
+  s-c43f0454b8: rows=4 distinct ids=4
+    2026-12-16 15:19:18 raw_time='2026-12-16 15:19:18' type='View' product='9010' qty='1' price='1987.63' GHS id=e-9f9f2aaebdf21 events_000005_20261216T151943.csv line 27
+    2026-12-16 15:19:27.603000 raw_time='1797434367603' type='cart_add' product='9010' qty='1' price='1987.63' GHS id=e-50173ecec826c events_000007_20261216T151949.csv line 79
+    2026-12-16 15:19:39 raw_time='2026-12-16 15:19:39' type='checkout' product='9010' qty='1' price='1987.63' GHS id=e-fed1ae3942ef8 events_000009_20261216T151955.csv line 17
+    2026-12-16 15:19:53 raw_time='2026-12-16 15:19:53' type='view' product='9001' qty='1' price='2458.68' GHS id=e-904684ca1e2fd events_000014_20261216T152010.csv line 13
+  s-c7217fb081: rows=5 distinct ids=5
+    2026-12-16 15:19:44 raw_time='2026-12-16 15:19:44' type='PAGE_VIEW' product='9013' qty='1' price='6083.35' GHS id=e-4438d63451778 events_000012_20261216T152004.csv line 18
+    2026-12-16 15:19:53 raw_time='2026-12-16 15:19:53' type='add_to_cart' product='9013' qty='1' price='6083.35' GHS id=e-5cdee490bbda4 events_000012_20261216T152004.csv line 28
+    2026-12-16 15:19:56 raw_time='2026-12-16 15:19:56' type='View' product='9013' qty='1' price='6083.35' GHS id=e-3a79ff6f96fc7 events_000010_20261216T151958.csv line 79
+    2026-12-16 15:20:01 raw_time='2026-12-16 15:20:01' type='view' product='9016' qty='1' price='293.61' GHS id=e-a4f51c5272351 events_000019_20261216T152025.csv line 29
+    2026-12-16 15:20:02.619000 raw_time='1797434402619' type='checkout' product='9013' qty='1' price='6083.35' GHS id=e-eb963f7479586 events_000018_20261216T152022.csv line 61
+  s-ccbc3b1fdb: rows=3 distinct ids=3
+    2026-12-16 15:21:22 raw_time='2026-12-16 15:21:22' type='PAGE_VIEW' product='9021' qty='1' price='115.93' GHS id=e-1369bd1b53a50 events_000044_20261216T152140.csv line 49
+    2026-12-16 15:21:32 raw_time='2026-12-16 15:21:32' type='add_to_cart' product='9021' qty='1' price='115.93' GHS id=e-bd1880af95d03 events_000045_20261216T152143.csv line 29
+    2026-12-16 15:21:52 raw_time='2026-12-16 15:21:52' type='checkout' product='9021' qty='1' price='115.93' GHS id=e-735f34ae7793b events_000050_20261216T152158.csv line 26
+  s-e652af63f2: rows=3 distinct ids=3
+    2026-12-16 15:20:44 raw_time='2026-12-16 15:20:44' type='product_view' product='9005' qty='1' price='2215.37' GHS id=e-0c83aa6024f74 events_000032_20261216T152104.csv line 58
+    2026-12-16 15:21:37 raw_time='2026-12-16 15:21:37' type='add_to_cart' product='9005' qty='1' price='2215.37' GHS id=e-4566e0a1b74d5 events_000043_20261216T152137.csv line 103
+    2026-12-16 15:21:45 raw_time='2026-12-16 15:21:45' type='checkout' product='9005' qty='1' price='2215.37' GHS id=e-52566d412965f events_000048_20261216T152152.csv line 55
+  s-ec8a9737e0: rows=5 distinct ids=5
+    2026-12-16 15:19:34 raw_time='2026-12-16T15:19:34+00:00' type='view' product='9003' qty='1' price='680.72' GHS id=e-50547a3a9e692 events_000006_20261216T151946.csv line 71
+    2026-12-16 15:19:45 raw_time='2026-12-16 15:19:45' type='PAGE_VIEW' product='9003' qty='1' price='680.72' GHS id=e-62e7be888650e events_000008_20261216T151952.csv line 32
+    2026-12-16 15:19:48.609000 raw_time='1797434388609' type='PAGE_VIEW' product='9003' qty='1' price='680.72' GHS id=e-eef8503a0f99e events_000011_20261216T152001.csv line 85
+    2026-12-16 15:20:18 raw_time='2026-12-16 15:20:18' type='add_to_cart' product='9003' qty='1' price='680.72' GHS id=e-db92f83d703ac events_000021_20261216T152031.csv line 21
+    2026-12-16 15:20:40 raw_time='2026-12-16 15:20:40' type='checkout' product='9003' qty='1' price='680.72' GHS id=e-677114cfa3b59 events_000031_20261216T152101.csv line 106
+  s-f647dac233: rows=6 distinct ids=5
+    2026-12-16 15:06:49 raw_time='2026-12-16T15:06:49+00:00' type='view' product='9014' qty='1' price='2435.47' GHS id=e-44b0cfd7fe42a events_000007_20261216T151949.csv line 25
+    2026-12-16 15:19:00 raw_time='16/12/2026 15:19' type='PAGE_VIEW' product='9014' qty='1' price='2435.47' GHS id=e-a56b29e7de36a events_000009_20261216T151955.csv line 38
+    2026-12-16 15:19:00 raw_time='16/12/2026 15:19' type='PAGE_VIEW' product='9014' qty='1' price='2435.47' GHS id=e-a56b29e7de36a events_000009_20261216T151955.csv line 51
+    2026-12-16 15:19:51 raw_time='2026-12-16 15:19:51' type='checkout' product='9014' qty='1' price='2435.47' GHS id=e-06737a3bc2a4c events_000010_20261216T151958.csv line 42
+    2026-12-16 15:19:52 raw_time='2026-12-16 15:19:52' type='add_to_cart' product='9014' qty='1' price='2435.47' GHS id=e-e5c43de92869b events_000009_20261216T151955.csv line 22
+    2026-12-16 15:20:43 raw_time='2026-12-16 15:20:43' type='view' product='9024' qty='1' price='254.35' GHS id=e-b4049a84d587f events_000026_20261216T152046.csv line 15
+order patterns, count of sessions:
+    5  view > add_to_cart > checkout > view
+    4  view > add_to_cart > checkout
+    3  view > view > add_to_cart > checkout
+    2  view > add_to_cart > checkout > view > view > view
+    2  view > add_to_cart > view > view > checkout
+    1  checkout > add_to_cart > view > view
+    1  view > view > checkout > add_to_cart
+    1  view > add_to_cart > add_to_cart > checkout
+    1  view > view > view > add_to_cart > checkout
+    1  view > view > view > checkout > add_to_cart > view
+
+=== 3. GHp rows against GHS prices for the same product_id ===
+products with a GHS reference=35; with more than one distinct GHS price=0
+GHp rows=51: match=48, no match=0, no reference price=3, unit_price not numeric=0
+GHp rows by mapped event type: view=44, add_to_cart=6, checkout=0, purchase=1
+  no reference price, examples:
+    events_000002_20261216T151934.csv line 69 product='' GHp=4209 GHS seen=[]
+    events_000015_20261216T152013.csv line 71 product='' GHp=564711 GHS seen=[]
+    events_000037_20261216T152119.csv line 32 product='52239' GHp=243547 GHS seen=[]
+  match, examples:
+    events_000006_20261216T151946.csv line 18 product='9002' GHp=17673 GHS seen=['176.73']
+    events_000007_20261216T151949.csv line 60 product='9016' GHp=29361 GHS seen=['293.61']
+    events_000009_20261216T151955.csv line 74 product='9026' GHp=19345 GHS seen=['193.45']
+
+=== 4. quantity <= 0 by mapped event type ===
+quantity not numeric=0; quantity <= 0: 31
+  view         quantity<=0:   25 of  3993 rows  by value {'-1': 8, '0': 8, '-2': 9}
+  add_to_cart  quantity<=0:    5 of   587 rows  by value {'-2': 2, '-1': 2, '0': 1}
+  checkout     quantity<=0:    0 of    21 rows  by value {}
+  purchase     quantity<=0:    1 of   107 rows  by value {'-1': 1}
+  example events_000003_20261216T151937.csv line 77: ['e-32d02d281ffbb', '2026-12-16 15:19:15', 's-cbe22909d5', 'c-174296', '9024', 'Groceries', 'View', '-1', '254.35', 'GHS', 'desktop', 'Ho']
+  example events_000007_20261216T151949.csv line 42: ['e-0e3966c9dfd37', '2026-12-16 15:19:46', 's-386ee79716', '', '9016', 'Fashion', 'product_view', '0', '293.61', 'GHS', 'ios', 'Cape Coast']
+  example events_000007_20261216T151949.csv line 62: ['e-0b740192a00d2', '2026-12-16 15:19:24', 's-7c0ced6c55', '', '', 'Groceries', 'View', '-2', '115.93', 'GHS', 'mobile_web', 'Tema']
+  example events_000008_20261216T151952.csv line 15: ['e-c6199e39a5524', '2026-12-16 15:03:52', 's-1ad70cd83b', 'c-148562', '9010', 'Appliances', 'view', '0', '1987.63', 'GHS', 'android', 'Lagos']
+  example events_000014_20261216T152010.csv line 5: ['e-46379a92d7148', '2026-12-16 15:19:45', 's-1231a1a7d1', '', '9015', 'Fashion', 'view', '-1', '332.13', 'GHS', 'ios', 'Kumasi']
+
+=== 5. Rows without 12 fields ===
+  events_000009_20261216T151955.csv line 60 of 84: fields=9
+    present: {'event_id': 'e-d401764b4ad9f', 'event_time': '2026-12-16 15:19:53', 'session_id': 's-9b3f3e5d55', 'customer_id': '', 'product_id': '9026', 'category': 'Groceries', 'event_type': 'view', 'quantity': '1', 'unit_price': '193.45'}
+    event_id also on a 12-field row: False
+  events_000013_20261216T152007.csv line 11 of 47: fields=9
+    present: {'event_id': 'e-0c944ad320f1c', 'event_time': '2026-12-16 15:19:54', 'session_id': 's-73d7ca2e59', 'customer_id': '', 'product_id': '55670', 'category': 'Fashion', 'event_type': 'view', 'quantity': '1', 'unit_price': '466.18'}
+    event_id also on a 12-field row: False
+  events_000013_20261216T152007.csv line 25 of 47: fields=11
+    present: {'event_id': 'e-5c859ec108b39', 'event_time': '2026-12-16 15:19:50', 'session_id': 's-bb64e2fc8b', 'customer_id': '', 'product_id': '9008', 'category': 'Phones and Accessories', 'event_type': 'product_view', 'quantity': '1', 'unit_price': '2702.68', 'currency': 'GHS', 'device': 'android'}
+    event_id also on a 12-field row: False
+  events_000015_20261216T152013.csv line 53 of 97: fields=7
+    present: {'event_id': 'e-efd51e02c343c', 'event_time': '2026-12-16T15:19:50+00:00', 'session_id': 's-479967b981', 'customer_id': '', 'product_id': '9020', 'category': 'Fashion', 'event_type': 'view'}
+    event_id also on a 12-field row: False
+  events_000017_20261216T152019.csv line 59 of 105: fields=5
+    present: {'event_id': 'e-ac48e96eea087', 'event_time': '2026-12-16 15:20:08', 'session_id': 's-8b7c0a2de9', 'customer_id': '', 'product_id': '9016'}
+    event_id also on a 12-field row: False
+  events_000020_20261216T152028.csv line 28 of 41: fields=5
+    present: {'event_id': 'e-852fcf1eb486c', 'event_time': '2026-12-16 15:20:27', 'session_id': 's-401e5183cb', 'customer_id': '', 'product_id': '9016'}
+    event_id also on a 12-field row: False
+  events_000026_20261216T152046.csv line 54 of 93: fields=8
+    present: {'event_id': 'e-67a4edad070ea', 'event_time': '2026-12-16 15:20:46', 'session_id': 's-1052ae6704', 'customer_id': 'c-183142', 'product_id': '9023', 'category': 'Groceries', 'event_type': 'View', 'quantity': '1'}
+    event_id also on a 12-field row: False
+  events_000031_20261216T152101.csv line 47 of 109: fields=7
+    present: {'event_id': 'e-1094598fc43d2', 'event_time': '2026-12-16 15:20:52', 'session_id': 's-e95e289cde', 'customer_id': 'c-112192', 'product_id': '9017', 'category': 'Fashion', 'event_type': 'view'}
+    event_id also on a 12-field row: False
+  events_000040_20261216T152128.csv line 25 of 116: fields=6
+    present: {'event_id': 'e-47c6e9e81de3e', 'event_time': '2026-12-16 15:21:07', 'session_id': 's-4137dac542', 'customer_id': '', 'product_id': '9007', 'category': 'Phones and Accessories'}
+    event_id also on a 12-field row: False
+  events_000057_20261216T152219.csv line 25 of 99: fields=4
+    present: {'event_id': 'e-08f39f421ebdb', 'event_time': '2026-12-16 15:22:02', 'session_id': 's-aaa4a6ba62', 'customer_id': 'c-154119'}
+    event_id also on a 12-field row: False
+
+=== 6. event_time formats ===
+unparsable=12; by value: {'': 2, '2026-13-45 99:99:99': 3, 'not_a_date': 4, '0000-00-00 00:00:00': 3}
+  '' view events_000016_20261216T152016.csv line 62
+  '2026-13-45 99:99:99' view events_000029_20261216T152055.csv line 26
+  'not_a_date' purchase events_000029_20261216T152055.csv line 42
+  '0000-00-00 00:00:00' view events_000034_20261216T152110.csv line 81
+  'not_a_date' view events_000042_20261216T152134.csv line 7
+  '2026-13-45 99:99:99' view events_000047_20261216T152149.csv line 48
+  'not_a_date' view events_000048_20261216T152152.csv line 106
+  '2026-13-45 99:99:99' view events_000049_20261216T152155.csv line 46
+  '' view events_000050_20261216T152158.csv line 46
+  'not_a_date' view events_000050_20261216T152158.csv line 65
+  '0000-00-00 00:00:00' view events_000061_20261216T152231.csv line 35
+  '0000-00-00 00:00:00' view events_000061_20261216T152231.csv line 51
+ISO values with an offset=617; distinct offsets: {'+00:00': 617}
+dd/mm/yyyy rows=79; first number <= 12=0; distinct dates: {'16/12/2026': 79}
+epoch rows=253 by digits: {13: 253}
+  min=1797416476648 (2026-12-16 10:21:16.648000 UTC) max=1797434544691 (2026-12-16 15:22:24.691000 UTC) outside 2026=0
+
+=== 7. customer_id blank vs filled inside a session ===
+sessions=1818 with one row=556 with more than one row=1262
+of those with more than one row: mixed=0 all blank=542 all filled=720
+sessions with more than one distinct non-blank customer_id=0
+  example s-101da20cf6: [('c-108686', 'view', 'events_000002_20261216T151934.csv', 2), ('c-108686', 'view', 'events_000003_20261216T151937.csv', 45), ('c-108686', 'view', 'events_000005_20261216T151943.csv', 20), ('c-108686', 'add_to_cart', 'events_000005_20261216T151943.csv', 59), ('c-108686', 'view', 'events_000006_20261216T151946.csv', 49), ('c-108686', 'view', 'events_000006_20261216T151946.csv', 69), ('c-108686', 'view', 'events_000012_20261216T152004.csv', 22), ('c-108686', 'view', 'events_000012_20261216T152004.csv', 35), ('c-108686', 'view', 'events_000016_20261216T152016.csv', 99), ('c-108686', 'view', 'events_000024_20261216T152040.csv', 9)]
+  example s-e54ba67a23: [('', 'view', 'events_000002_20261216T151934.csv', 3), ('', 'add_to_cart', 'events_000002_20261216T151934.csv', 35), ('', 'view', 'events_000002_20261216T151934.csv', 39), ('', 'view', 'events_000002_20261216T151934.csv', 59), ('', 'view', 'events_000002_20261216T151934.csv', 104), ('', 'view', 'events_000005_20261216T151943.csv', 61), ('', 'view', 'events_000007_20261216T151949.csv', 9), ('', 'view', 'events_000007_20261216T151949.csv', 69), ('', 'view', 'events_000008_20261216T151952.csv', 37), ('', 'view', 'events_000021_20261216T152031.csv', 23), ('', 'view', 'events_000024_20261216T152040.csv', 55), ('', 'view', 'events_000027_20261216T152049.csv', 40)]
+  example s-19e15afe0f: [('', 'view', 'events_000002_20261216T151934.csv', 4), ('', 'add_to_cart', 'events_000002_20261216T151934.csv', 5), ('', 'view', 'events_000002_20261216T151934.csv', 6), ('', 'view', 'events_000002_20261216T151934.csv', 55), ('', 'view', 'events_000002_20261216T151934.csv', 62), ('', 'purchase', 'events_000002_20261216T151934.csv', 71), ('', 'view', 'events_000002_20261216T151934.csv', 74), ('', 'view', 'events_000005_20261216T151943.csv', 52), ('', 'view', 'events_000009_20261216T151955.csv', 31), ('', 'view', 'events_000024_20261216T152040.csv', 84)]
+
+=== 8. Delay (file name time minus event_time) by bucket and mapped event type ===
+rows with a parsed time=4696; delay <= 30 s=4466; later than 30 s=230
+  >   30 to   <=60 s:   43  view=40, add_to_cart=2, checkout=0, purchase=1  files=22
+      by time format: {'dd/mm (no seconds)': 43}
+      example delay=34 '16/12/2026 15:19' e-6df374799b855 events_000002_20261216T151934.csv line 46
+      example delay=34 '16/12/2026 15:19' e-7bcb938937669 events_000002_20261216T151934.csv line 83
+  >   60 to  <=300 s:   32  view=24, add_to_cart=7, checkout=0, purchase=1  files=24
+      by time format: {'other': 18, 'dd/mm (no seconds)': 14}
+      example delay=300 '2026-12-16 15:14:34' e-2c8383cb5589c events_000002_20261216T151934.csv line 43
+      example delay=240 '2026-12-16 15:15:34' e-801c8980741da events_000002_20261216T151934.csv line 68
+  >  300 to  <=600 s:   29  view=23, add_to_cart=6, checkout=0, purchase=0  files=25
+      by time format: {'other': 29}
+      example delay=360 '2026-12-16T15:13:37+00:00' e-95fd942b0af76 events_000003_20261216T151937.csv line 4
+      example delay=360 '2026-12-16 15:13:40' e-69a3282d33205 events_000004_20261216T151940.csv line 32
+  >  600 to <=1800 s:  103  view=84, add_to_cart=16, checkout=0, purchase=3  files=46
+      by time format: {'other': 103}
+      example delay=1020 '2026-12-16 15:02:34' e-1eefad85733a2 events_000002_20261216T151934.csv line 36
+      example delay=960 '2026-12-16 15:03:34' e-75ce5e3a124a1 events_000002_20261216T151934.csv line 78
+  > 1800 to <=7200 s:    0  view=0, add_to_cart=0, checkout=0, purchase=0  files=0
+      by time format: {}
+  > 7200 to    max s:   23  view=21, add_to_cart=2, checkout=0, purchase=0  files=19
+      by time format: {'other': 23}
+      example delay=68400 '2026-12-15 20:19:40' e-692343b9d013a events_000004_20261216T151940.csv line 22
+      example delay=39600 '2026-12-16 04:19:55' e-71a2deca29bbf events_000009_20261216T151955.csv line 81
+rows over 7200 s=23: event_id in an earlier file=0; event_id on any other row=2; columns 2-12 also under another event_id=0
+    delay=68400 events_000004_20261216T151940.csv line 22: ['e-692343b9d013a', '2026-12-15 20:19:40', 's-a3ff078aea', '', '9013', 'Appliances', 'View', '1', '6083.35', 'GHS', 'mobile_web', 'Sunyani']
+    delay=39600 events_000009_20261216T151955.csv line 81: ['e-71a2deca29bbf', '2026-12-16 04:19:55', 's-92f9220071', '', '9007', 'Phones and Accessories', 'view', '1', '1033.50', 'GHS', 'desktop', 'Tema']
+    delay=108000 events_000010_20261216T151958.csv line 57: ['e-544d7c76636e2', '2026-12-15 09:19:58', 's-9c14a3da8c', 'c-166807', '9023', 'Groceries', 'product_view', '1', '283.55', 'GHS', 'android', 'Accra']
+    delay=104400 events_000016_20261216T152016.csv line 73: ['e-5980ee9f04841', '2026-12-15 10:20:16', 's-4528990772', 'c-197381', '9010', 'Appliances', 'product_view', '1', '1987.63', 'GHS', 'ios', 'Tema']
+    delay=39600 events_000017_20261216T152019.csv line 33: ['e-45c2c5f0506e4', '2026-12-16T04:20:19+00:00', 's-457feec8ab', 'c-101984', '9006', 'Phones and Accessories', 'view', '1', '1756.71', 'GHS', 'android', 'Ho']
+    delay=10800 events_000017_20261216T152019.csv line 35: ['e-cd757208ae80f', '2026-12-16 12:20:19', 's-361092442e', 'c-179963', '9007', 'Phones and Accessories', 'product_view', '1', '1033.50', 'GHS', 'android', 'Sunyani']
+    delay=72000 events_000019_20261216T152025.csv line 47: ['e-b243632d50db6', '2026-12-15 19:20:25', 's-9f62bd3d10', '', '9007', 'Phones and Accessories', 'View', '1', '1033.50', 'GHS', 'desktop', 'Ho']
+    delay=61200 events_000024_20261216T152040.csv line 97: ['e-41770fb1f9a13', '2026-12-15 22:20:40', 's-e811d0de06', 'c-129438', '9014', 'Appliances', 'View', '1', '2435.47', 'GHS', 'android', 'Accra']
+    delay=104400 events_000026_20261216T152046.csv line 73: ['e-7d1ed7204fe58', '2026-12-15 10:20:46', 's-3ea39acf00', 'c-107947', '9010', 'Appliances', 'view', '1', '1987.63', 'GHS', 'android', 'Ho']
+    delay=39600 events_000031_20261216T152101.csv line 9: ['e-d4cbd0d7cedde', '2026-12-16 04:21:01', 's-3aef62dc23', 'c-156163', '9010', 'Appliances', 'view', '1', '1987.63', 'GHS', 'desktop', 'Takoradi']
+    delay=39600 events_000031_20261216T152101.csv line 60: ['e-d4cbd0d7cedde', '2026-12-16 04:21:01', 's-3aef62dc23', 'c-156163', '9010', 'Appliances', 'view', '1', '1987.63', 'GHS', 'desktop', 'Takoradi']
+    delay=100800 events_000032_20261216T152104.csv line 85: ['e-55a0839ff7be7', '2026-12-15 11:21:04', 's-ead16cb467', 'c-107243', '9011', 'Appliances', 'PAGE_VIEW', '1', '5386.81', 'GHS', 'android', 'Sunyani']
+    delay=14400 events_000033_20261216T152107.csv line 53: ['e-3e83e182db508', '2026-12-16 11:21:07', 's-3a34ffe299', 'c-199561', '9015', 'Fashion', 'PAGE_VIEW', '1', '332.13', 'GHS', 'android', 'Cape Coast']
+    delay=50400 events_000033_20261216T152107.csv line 105: ['e-2bdddef7dec15', '2026-12-16 01:21:07', 's-c1bc94eea3', 'c-183407', '9020', 'Fashion', 'PAGE_VIEW', '1', '171.18', 'GHS', 'android', 'Accra']
+    delay=17999 events_000036_20261216T152116.csv line 17: ['e-88d6b3620d3c3', '1797416476648', 's-cf8560f1fd', '', '9009', 'Appliances', 'product_view', '1', '2245.47', 'GHS', 'android', 'Takoradi']
+    delay=43200 events_000037_20261216T152119.csv line 20: ['e-afdfe7a3674c5', '2026-12-16 03:21:19', 's-3982c0eb43', '', '9002', 'Phones and Accessories', 'product_view', '1', '176.73', 'GHS', 'android', 'Kumasi']
+    delay=50400 events_000037_20261216T152119.csv line 51: ['e-befd5e6b66e5b', '2026-12-16T01:21:19+00:00', 's-c069e71287', '', '9021', 'Groceries', 'view', '1', '115.93', 'GHS', 'desktop', 'Lagos']
+    delay=36000 events_000045_20261216T152143.csv line 44: ['e-199086d2d4ceb', '2026-12-16 05:21:43', 's-0b4024bed7', '', '9005', 'Phones and Accessories', 'PAGE_VIEW', '1', '2215.37', 'GHS', 'mobile_web', 'Tamale']
+    delay=61200 events_000047_20261216T152149.csv line 11: ['e-c08feb022e377', '2026-12-15 22:21:49', 's-931bc056c7', 'c-113077', '9019', 'Fashion', 'add_to_cart', '1', '299.11', 'GHS', 'desktop', 'Tema']
+    delay=68400 events_000052_20261216T152204.csv line 78: ['e-c8e6c735ef358', '2026-12-15T20:22:04+00:00', 's-de71e4007c', 'c-174451', '9012', 'Appliances', 'view', '1', '5647.11', 'GHS', 'desktop', 'Takoradi']
+    delay=68400 events_000053_20261216T152207.csv line 65: ['e-02606bacb706d', '2026-12-15 20:22:07', 's-666ad9f467', '', '9018', 'Fashion', 'cart_add', '1', '466.18', 'GHS', 'android', 'Takoradi']
+    delay=50400 events_000057_20261216T152219.csv line 48: ['e-34bcfc0b95a57', '2026-12-16 01:22:19', 's-9accf48029', 'c-143997', '9018', 'Fashion', 'view', '1', '466.18', 'GHS', 'android', 'Accra']
+    delay=68400 events_000060_20261216T152228.csv line 15: ['e-586170da6249b', '2026-12-15 20:22:28', 's-0fbf344c0b', 'c-126637', '9002', 'Phones and Accessories', 'PAGE_VIEW', '1', '176.73', 'GHS', 'mobile_web', 'Sunyani']
+
+=== 9. product_id ===
+distinct values, blank included=37
+  '': rows=24 categories={'Phones and Accessories': 9, 'Appliances': 8, 'Fashion': 5, 'Groceries': 2}
+  '9001': rows=167 categories={'Phones and Accessories': 166, 'fashion': 1}
+  '9002': rows=176 categories={'Phones and Accessories': 176}
+  '9003': rows=223 categories={'Phones and Accessories': 223}
+  '9004': rows=165 categories={'Phones and Accessories': 165}
+  '9005': rows=203 categories={'Phones and Accessories': 202, 'phones & accessories': 1}
+  '9006': rows=173 categories={'Phones and Accessories': 173}
+  '9007': rows=216 categories={'Phones and Accessories': 214, 'fashion': 1, 'PHONES AND ACCESSORIES': 1}
+  '9008': rows=181 categories={'Phones and Accessories': 181}
+  '9009': rows=205 categories={'Appliances': 203, 'fashion': 1, 'phones & accessories': 1}
+  '9010': rows=171 categories={'Appliances': 169, 'phones & accessories': 1, 'fashion': 1}
+  '9011': rows=180 categories={'Appliances': 178, 'Groceries ': 1, 'fashion': 1}
+  '9012': rows=180 categories={'Appliances': 179, 'Phones and accessories': 1}
+  '9013': rows=167 categories={'Appliances': 167}
+  '9014': rows=181 categories={'Appliances': 180, 'Phones and accessories': 1}
+  '9015': rows=164 categories={'Fashion': 161, 'phones & accessories': 2, 'Phones and accessories': 1}
+  '9016': rows=173 categories={'Fashion': 172, 'PHONES AND ACCESSORIES': 1}
+  '9017': rows=182 categories={'Fashion': 181, 'PHONES AND ACCESSORIES': 1}
+  '9018': rows=146 categories={'Fashion': 146}
+  '9019': rows=197 categories={'Fashion': 196, 'fashion': 1}
+  '9020': rows=182 categories={'Fashion': 182}
+  '9021': rows=217 categories={'Groceries': 213, 'phones & accessories': 2, 'PHONES AND ACCESSORIES': 1, 'Groceries ': 1}
+  '9022': rows=140 categories={'Groceries': 138, 'fashion': 2}
+  '9023': rows=195 categories={'Groceries': 194, 'phones & accessories': 1}
+  '9024': rows=179 categories={'Groceries': 179}
+  '9025': rows=146 categories={'Groceries': 145, 'fashion': 1}
+  '9026': rows=165 categories={'Groceries': 165}
+  '50741': rows=1 categories={'Fashion': 1}
+  '51532': rows=1 categories={'Appliances': 1}
+  '52239': rows=1 categories={'Appliances': 1}
+  '53809': rows=1 categories={'Phones and Accessories': 1}
+  '53839': rows=1 categories={'Groceries': 1}
+  '55467': rows=1 categories={'Appliances': 1}
+  '56574': rows=1 categories={'Phones and Accessories': 1}
+  '56661': rows=1 categories={'Fashion': 1}
+  '59204': rows=1 categories={'Fashion': 1}
+  '59660': rows=1 categories={'Groceries': 1}
+five-digit rows=10 distinct=10
+    events_000014_20261216T152010.csv line 14: ['e-62c2896fe84ea', '2026-12-16T15:19:47+00:00', 's-d150baa30e', 'c-138316', '51532', 'Appliances', 'View', '1', '6083.35', 'GHS', 'ios', 'Tema']
+    events_000019_20261216T152025.csv line 15: ['e-bfd33aa021d33', '2026-12-16 15:20:13', 's-728a81a8f3', 'c-113313', '53809', 'Phones and Accessories', 'View', '1', '1033.50', 'GHS', 'android', 'Kumasi']
+    events_000021_20261216T152031.csv line 99: ['e-e48c5b8a52514', '2026-12-16 15:20:07', 's-1962c072cd', 'c-168414', '59660', 'Groceries', 'view', '1', '42.09', 'GHS', 'android', 'Tema']
+    events_000024_20261216T152040.csv line 63: ['e-92033bd7d01e9', '2026-12-16 15:20:31', 's-c709aa74eb', 'c-153323', '55467', 'Appliances', 'product_view', '1', '5647.11', 'GHS', 'android', 'Cape Coast']
+    events_000037_20261216T152119.csv line 32: ['e-b509ccf609bf4', '2026-12-16 15:21:00', 's-03d63de261', 'c-115261', '52239', 'Appliances', 'product_view', '1', '243547', 'GHp', 'ios', 'Lagos']
+    events_000040_20261216T152128.csv line 105: ['e-87724b55d30f7', '2026-12-16 15:16:28', 's-9b2976c2f7', '', '59204', 'Fashion', 'view', '1', '293.61', 'GHS', 'mobile_web', 'Cape Coast']
+    events_000048_20261216T152152.csv line 64: ['e-d4a50b59a8822', '2026-12-16T15:21:49+00:00', 's-fae60a85c3', 'c-190136', '56574', 'Phones and Accessories', 'cart_add', '1', '680.72', 'GHS', 'ios', 'Tema']
+    events_000050_20261216T152158.csv line 61: ['e-848e5ad304285', '2026-12-16 15:21:42', 's-ed17b257bd', 'c-186426', '53839', 'Groceries', 'view', '1', '193.45', 'GHS', 'desktop', 'Lagos']
+    events_000054_20261216T152210.csv line 24: ['e-f3036a9f6cb3a', '2026-12-16 15:21:49', 's-0bdcfb42ff', '', '50741', 'Fashion', 'view', '1', '293.61', 'GHS', 'mobile_web', 'Tamale']
+    events_000059_20261216T152225.csv line 13: ['e-0b23c7ed60379', '2026-12-16 15:22:21', 's-4a1dd6f940', 'c-104654', '56661', 'Fashion', 'View', '1', '274.83', 'GHS', 'android', 'Tema']
+
+=== 10. Files without a header line ===
+count=2; sequence numbers=[33, 34]
+  events_000033_20261216T152107.csv first line: 'e-3f7b506b1f764,2026-12-16 15:20:56,s-6850973566,,9002,Phones and Accessories,view,1,176.73,GHS,android,Accra\r\n'
+  events_000034_20261216T152110.csv first line: 'e-2db130d987b45,2026-12-16 15:20:48,s-89b4082640,,9016,Fashion,add_to_cart,1,293.61,GHS,desktop,Takoradi\r\n'

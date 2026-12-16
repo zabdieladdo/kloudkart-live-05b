@@ -1,0 +1,105 @@
+
+=== 0. Base ===
+rows with 12 fields=4708 with a four-digit product_id=4674 other=34
+variant-spelling rows=26, with a four-digit product_id=26
+category values that map to no standard name=0
+
+=== 1. Canonical categories per four-digit product_id, after mapping spellings ===
+  9001: rows=167 usual='Phones and Accessories' all={'Phones and Accessories': 166, 'Fashion': 1}
+  9002: rows=176 usual='Phones and Accessories' all={'Phones and Accessories': 176}
+  9003: rows=223 usual='Phones and Accessories' all={'Phones and Accessories': 223}
+  9004: rows=165 usual='Phones and Accessories' all={'Phones and Accessories': 165}
+  9005: rows=203 usual='Phones and Accessories' all={'Phones and Accessories': 203}
+  9006: rows=173 usual='Phones and Accessories' all={'Phones and Accessories': 173}
+  9007: rows=216 usual='Phones and Accessories' all={'Phones and Accessories': 215, 'Fashion': 1}
+  9008: rows=181 usual='Phones and Accessories' all={'Phones and Accessories': 181}
+  9009: rows=205 usual='Appliances' all={'Appliances': 203, 'Fashion': 1, 'Phones and Accessories': 1}
+  9010: rows=171 usual='Appliances' all={'Appliances': 169, 'Phones and Accessories': 1, 'Fashion': 1}
+  9011: rows=180 usual='Appliances' all={'Appliances': 178, 'Groceries': 1, 'Fashion': 1}
+  9012: rows=180 usual='Appliances' all={'Appliances': 179, 'Phones and Accessories': 1}
+  9013: rows=167 usual='Appliances' all={'Appliances': 167}
+  9014: rows=181 usual='Appliances' all={'Appliances': 180, 'Phones and Accessories': 1}
+  9015: rows=164 usual='Fashion' all={'Fashion': 161, 'Phones and Accessories': 3}
+  9016: rows=173 usual='Fashion' all={'Fashion': 172, 'Phones and Accessories': 1}
+  9017: rows=182 usual='Fashion' all={'Fashion': 181, 'Phones and Accessories': 1}
+  9018: rows=146 usual='Fashion' all={'Fashion': 146}
+  9019: rows=197 usual='Fashion' all={'Fashion': 197}
+  9020: rows=182 usual='Fashion' all={'Fashion': 182}
+  9021: rows=217 usual='Groceries' all={'Groceries': 214, 'Phones and Accessories': 3}
+  9022: rows=140 usual='Groceries' all={'Groceries': 138, 'Fashion': 2}
+  9023: rows=195 usual='Groceries' all={'Groceries': 194, 'Phones and Accessories': 1}
+  9024: rows=179 usual='Groceries' all={'Groceries': 179}
+  9025: rows=146 usual='Groceries' all={'Groceries': 145, 'Fashion': 1}
+  9026: rows=165 usual='Groceries' all={'Groceries': 165}
+products=26; with more than one canonical category=14; with exactly one=12
+
+=== 2. Agreement with the product's usual category, by spelling ===
+variant spelling: rows=26 agree=4 disagree=22  disagreeing by event type: view=20, add_to_cart=2, checkout=0, purchase=0
+standard spelling: rows=4648 agree=4648 disagree=0  disagreeing by event type: view=0, add_to_cart=0, checkout=0, purchase=0
+-- every variant-spelling row
+  disagree events_000002_20261216T151934.csv line 107 e-1d440ff857ecb view product='9007' written='fashion' usual='Phones and Accessories'
+  disagree events_000003_20261216T151937.csv line 8 e-09fe456693ebb view product='9015' written='phones & accessories' usual='Fashion'
+  disagree events_000008_20261216T151952.csv line 36 e-b3af0cca4ca7c view product='9014' written='Phones and accessories' usual='Appliances'
+  agree    events_000013_20261216T152007.csv line 9 e-1dc759e00285f add_to_cart product='9005' written='phones & accessories' usual='Phones and Accessories'
+  agree    events_000015_20261216T152013.csv line 55 e-d134c719759b7 view product='9007' written='PHONES AND ACCESSORIES' usual='Phones and Accessories'
+  disagree events_000018_20261216T152022.csv line 76 e-5b69ae45a543c add_to_cart product='9021' written='phones & accessories' usual='Groceries'
+  disagree events_000021_20261216T152031.csv line 50 e-da70ceb40a660 view product='9015' written='Phones and accessories' usual='Fashion'
+  disagree events_000024_20261216T152040.csv line 106 e-df05ff4c63aa4 view product='9022' written='fashion' usual='Groceries'
+  disagree events_000024_20261216T152040.csv line 109 e-9bb58070d13e6 add_to_cart product='9011' written='Groceries ' usual='Appliances'
+  disagree events_000026_20261216T152046.csv line 7 e-a2c90f621a160 view product='9017' written='PHONES AND ACCESSORIES' usual='Fashion'
+  disagree events_000028_20261216T152052.csv line 51 e-0e2712ca56f12 view product='9009' written='fashion' usual='Appliances'
+  disagree events_000028_20261216T152052.csv line 67 e-8619e28cafab5 view product='9010' written='phones & accessories' usual='Appliances'
+  disagree events_000029_20261216T152055.csv line 4 e-d5d4ac3619fd9 view product='9021' written='phones & accessories' usual='Groceries'
+  agree    events_000031_20261216T152101.csv line 105 e-8d06b31b478e1 view product='9019' written='fashion' usual='Fashion'
+  disagree events_000037_20261216T152119.csv line 5 e-2a025cfeb97e7 view product='9016' written='PHONES AND ACCESSORIES' usual='Fashion'
+  disagree events_000038_20261216T152122.csv line 6 e-d41e13b5c36c3 view product='9023' written='phones & accessories' usual='Groceries'
+  disagree events_000038_20261216T152122.csv line 13 e-9221c283dfe71 view product='9010' written='fashion' usual='Appliances'
+  disagree events_000039_20261216T152125.csv line 67 e-7148a801d1f0c view product='9021' written='PHONES AND ACCESSORIES' usual='Groceries'
+  agree    events_000040_20261216T152128.csv line 41 e-2cece80eaffa4 view product='9021' written='Groceries ' usual='Groceries'
+  disagree events_000045_20261216T152143.csv line 24 e-f864e609efe29 view product='9025' written='fashion' usual='Groceries'
+  disagree events_000050_20261216T152158.csv line 2 e-c8f7a397175a4 view product='9001' written='fashion' usual='Phones and Accessories'
+  disagree events_000051_20261216T152201.csv line 53 e-2992d5010e8c4 view product='9011' written='fashion' usual='Appliances'
+  disagree events_000052_20261216T152204.csv line 66 e-edc05b9d3ef92 view product='9015' written='phones & accessories' usual='Fashion'
+  disagree events_000053_20261216T152207.csv line 19 e-f5ed6ff1e5688 view product='9022' written='fashion' usual='Groceries'
+  disagree events_000057_20261216T152219.csv line 88 e-6835e7760d634 view product='9009' written='phones & accessories' usual='Appliances'
+  disagree events_000061_20261216T152231.csv line 32 e-eb3b97b76c40f view product='9012' written='Phones and accessories' usual='Appliances'
+
+=== 3. Rows without a four-digit product_id ===
+blank: rows=24 distinct ids=1 by event type: view=19, add_to_cart=4, checkout=0, purchase=1
+  price in cedis equals the price of a four-digit product=24; and the category equals that product's usual category=24
+    events_000002_20261216T151934.csv line 69 view product='' category='Groceries' price=4209 GHp same price as=['9022']
+    events_000004_20261216T151940.csv line 35 add_to_cart product='' category='Phones and Accessories' price=2458.68 GHS same price as=['9001']
+    events_000007_20261216T151949.csv line 62 view product='' category='Groceries' price=115.93 GHS same price as=['9021']
+    events_000007_20261216T151949.csv line 65 view product='' category='Phones and Accessories' price=176.73 GHS same price as=['9002']
+    events_000012_20261216T152004.csv line 19 view product='' category='Fashion' price=274.83 GHS same price as=['9017']
+    events_000015_20261216T152013.csv line 28 view product='' category='Fashion' price=171.18 GHS same price as=['9020']
+    events_000015_20261216T152013.csv line 42 view product='' category='Fashion' price=171.18 GHS same price as=['9020']
+    events_000015_20261216T152013.csv line 71 view product='' category='Appliances' price=564711 GHp same price as=['9012']
+    events_000019_20261216T152025.csv line 33 view product='' category='Appliances' price=6083.35 GHS same price as=['9013']
+    events_000019_20261216T152025.csv line 52 add_to_cart product='' category='Appliances' price=6083.35 GHS same price as=['9013']
+    events_000020_20261216T152028.csv line 19 view product='' category='Phones and Accessories' price=2215.37 GHS same price as=['9005']
+    events_000021_20261216T152031.csv line 34 view product='' category='Appliances' price=6083.35 GHS same price as=['9013']
+    events_000032_20261216T152104.csv line 45 view product='' category='Appliances' price=2435.47 GHS same price as=['9014']
+    events_000035_20261216T152113.csv line 19 view product='' category='Phones and Accessories' price=1033.50 GHS same price as=['9007']
+    events_000036_20261216T152116.csv line 39 view product='' category='Appliances' price=6083.35 GHS same price as=['9013']
+    events_000036_20261216T152116.csv line 61 view product='' category='Phones and Accessories' price=1033.50 GHS same price as=['9007']
+    events_000042_20261216T152134.csv line 52 view product='' category='Phones and Accessories' price=2458.68 GHS same price as=['9001']
+    events_000045_20261216T152143.csv line 43 view product='' category='Appliances' price=2435.47 GHS same price as=['9014']
+    events_000046_20261216T152146.csv line 27 view product='' category='Phones and Accessories' price=1756.71 GHS same price as=['9006']
+    events_000048_20261216T152152.csv line 86 view product='' category='Appliances' price=5386.81 GHS same price as=['9011']
+    events_000049_20261216T152155.csv line 22 purchase product='' category='Fashion' price=299.11 GHS same price as=['9019']
+    events_000053_20261216T152207.csv line 87 add_to_cart product='' category='Phones and Accessories' price=2458.68 GHS same price as=['9001']
+    events_000054_20261216T152210.csv line 6 add_to_cart product='' category='Phones and Accessories' price=1033.50 GHS same price as=['9007']
+    events_000059_20261216T152225.csv line 51 view product='' category='Fashion' price=274.83 GHS same price as=['9017']
+five-digit: rows=10 distinct ids=10 by event type: view=9, add_to_cart=1, checkout=0, purchase=0
+  price in cedis equals the price of a four-digit product=10; and the category equals that product's usual category=10
+    events_000014_20261216T152010.csv line 14 view product='51532' category='Appliances' price=6083.35 GHS same price as=['9013']
+    events_000019_20261216T152025.csv line 15 view product='53809' category='Phones and Accessories' price=1033.50 GHS same price as=['9007']
+    events_000021_20261216T152031.csv line 99 view product='59660' category='Groceries' price=42.09 GHS same price as=['9022']
+    events_000024_20261216T152040.csv line 63 view product='55467' category='Appliances' price=5647.11 GHS same price as=['9012']
+    events_000037_20261216T152119.csv line 32 view product='52239' category='Appliances' price=243547 GHp same price as=['9014']
+    events_000040_20261216T152128.csv line 105 view product='59204' category='Fashion' price=293.61 GHS same price as=['9016']
+    events_000048_20261216T152152.csv line 64 add_to_cart product='56574' category='Phones and Accessories' price=680.72 GHS same price as=['9003']
+    events_000050_20261216T152158.csv line 61 view product='53839' category='Groceries' price=193.45 GHS same price as=['9026']
+    events_000054_20261216T152210.csv line 24 view product='50741' category='Fashion' price=293.61 GHS same price as=['9016']
+    events_000059_20261216T152225.csv line 13 view product='56661' category='Fashion' price=274.83 GHS same price as=['9017']

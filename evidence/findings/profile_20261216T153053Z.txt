@@ -1,0 +1,225 @@
+
+=== 0. Folder inventory ===
+files matching events_<seq>_<time>.csv : 60
+other files (names): []
+
+=== 1. Sequence numbers ===
+first=2 last=61 count=60 distinct=60
+gaps inside the range: []
+duplicate sequence numbers: []
+
+=== 2. File-level checks ===
+total lines in all files        : 4776
+header lines                    : 58
+data lines (lines - headers)    : 4718
+data rows parsed by csv module  : 4718   (differs from data lines => quoted newlines)
+files WITHOUT a header line     : 2 ['events_000033_20261216T152107.csv', 'events_000034_20261216T152110.csv']
+distinct header lines:
+     58 files  12 cols  documented 12 columns
+files with BOM=[] CRLF=60 non-UTF8=[] empty=[]
+
+=== 3. Fields per row (documented = 12) ===
+     4708  12
+        2  9
+        2  7
+        2  5
+        1  11
+        1  8
+        1  6
+        1  4
+rows with fewer than 12 fields: 10; first 3:
+  events_000009_20261216T151955.csv line 59: ['e-d401764b4ad9f', '2026-12-16 15:19:53', 's-9b3f3e5d55', '', '9026', 'Groceries', 'view', '1', '193.45']
+  events_000013_20261216T152007.csv line 10: ['e-0c944ad320f1c', '2026-12-16 15:19:54', 's-73d7ca2e59', '', '55670', 'Fashion', 'view', '1', '466.18']
+  events_000013_20261216T152007.csv line 24: ['e-5c859ec108b39', '2026-12-16 15:19:50', 's-bb64e2fc8b', '', '9008', 'Phones and Accessories', 'product_view', '1', '2702.68', 'GHS', 'android']
+rows with more than 12 fields: 0; files involved: []
+
+=== 4. Blank values per column (rows with >=12 fields) ===
+  event_id     blank=     0
+  event_time   blank=     2
+  session_id   blank=    32
+  customer_id  blank=  2005
+  product_id   blank=    24
+  category     blank=     0
+  event_type   blank=     0
+  quantity     blank=     0
+  unit_price   blank=     6
+  currency     blank=     0
+  device       blank=     0
+  city         blank=     0
+
+=== 5. Categorical columns: distinct values ===
+-- category: 9 distinct
+     1511  'Phones and Accessories'
+     1087  'Appliances'
+     1046  'Fashion'
+     1038  'Groceries'
+        9  'fashion'
+        8  'phones & accessories'
+        4  'PHONES AND ACCESSORIES'
+        3  'Phones and accessories'
+        2  'Groceries '
+-- event_type: 11 distinct
+     2010  'view'
+      684  'product_view'
+      662  'View'
+      637  'PAGE_VIEW'
+      354  'add_to_cart'
+      126  'cart_add'
+      107  'AddToCart'
+       64  'purchase'
+       23  'PURCHASE'
+       21  'checkout'
+       20  'Purchase'
+-- currency: 2 distinct
+     4657  'GHS'
+       51  'GHp'
+-- device: 4 distinct
+     2346  'android'
+      802  'ios'
+      790  'mobile_web'
+      770  'desktop'
+-- city: 12 distinct
+      889  'Accra'
+      545  'Cape Coast'
+      501  'Tema'
+      501  'Ho'
+      483  'Takoradi'
+      456  'Kumasi'
+      456  'Lagos'
+      443  'Tamale'
+      430  'Sunyani'
+        2  'Tema, Greater Accra'
+        1  'Accra, Greater Accra'
+        1  'Sunyani, Greater Accra'
+
+=== 6. Shapes (digits=9, lower=a, upper=A): format variants ===
+-- event_id
+       12  'a-99a9999999999'
+       11  'a-9999999999999'
+       10  'a-999999999a999'
+        9  'a-a999999999999'
+        9  'a-99999a9a99999'
+        8  'a-9999a9a999999'
+        8  'a-9a9a99999999a'
+        8  'a-9999a99999999'
+        7  'a-9999999a9a999'
+        7  'a-9999a99a99999'
+  ... 3011 more distinct values
+-- event_time
+     3753  '9999-99-99 99:99:99'
+      617  '9999-99-99A99:99:99+99:99'
+      253  '9999999999999'
+       79  '99/99/9999 99:99'
+        4  'aaa_a_aaaa'
+        2  ''
+-- product_id
+     4674  '9999'
+       24  ''
+       10  '99999'
+-- quantity
+     4686  '9'
+       22  '-9'
+-- unit_price
+     2316  '999.99'
+     2168  '9999.99'
+      139  '99.99'
+       25  '999999'
+       23  '99999'
+        9  'aaaa'
+        8  '9,999.99'
+        6  'AAA 999.99'
+        6  ''
+        5  'A/A'
+  ... 1 more distinct values
+
+=== 7. event_id: identity and duplicates ===
+rows=4708 distinct event_id=4670 repeated ids=37 extra rows=38
+repeated ids with identical content: 25; with different content: 12
+repeated ids inside one file: 25; across files: 12
+  differing example e-58d7410309841:
+    events_000026_20261216T152046.csv: ['e-58d7410309841', '2026-12-16 15:20:26', 's-b724f2653f', '', '9015', 'Fashion', 'view', '1', '332.13', 'GHS', 'android', 'Sunyani']
+    events_000043_20261216T152137.csv: ['e-58d7410309841', '2026-12-16 15:21:19', 's-38cc58fc29', 'c-131482', '9002', 'Phones and Accessories', 'view', '1', '176.73', 'GHS', 'desktop', 'Cape Coast']
+  differing example e-880fb5a2eeb8b:
+    events_000010_20261216T151958.csv: ['e-880fb5a2eeb8b', '2026-12-16 15:19:52', 's-31bf65d7c4', 'c-118809', '9014', 'Appliances', 'view', '1', '2435.47', 'GHS', 'desktop', 'Tema']
+    events_000031_20261216T152101.csv: ['e-880fb5a2eeb8b', '2026-12-16T15:20:50+00:00', 's-1c8084eee7', 'c-195383', '9026', 'Groceries', 'product_view', '1', '193.45', 'GHS', 'android', 'Takoradi']
+  differing example e-af6aa40d30c66:
+    events_000037_20261216T152119.csv: ['e-af6aa40d30c66', '2026-12-16 15:20:55', 's-f7ea9351bc', '', '9019', 'Fashion', 'product_view', '1', '299.11', 'GHS', 'desktop', 'Tema']
+    events_000043_20261216T152137.csv: ['e-af6aa40d30c66', '1797434474659', 's-e059711dc1', '', '9009', 'Appliances', 'view', '1', '2245.47', 'GHS', 'android', 'Accra']
+
+=== 8. Same content under different event_id ===
+content groups (cols 2-12) carrying more than one event_id: 18
+  ids=['e-328d3a3fa8826', 'e-776d64dc6084f'] content=('2026-12-16 15:19:18', 's-c709aa74eb', 'c-153323', '9015')...
+  ids=['e-1d6996fc902a6', 'e-db53cf5cd5fd8'] content=('2026-12-16 15:19:39', 's-01d6ef25fa', '', '9006')...
+  ids=['e-78a1a4941fcb1', 'e-f025ea35f76b4'] content=('2026-12-16 15:19:39', 's-837aa3b93c', '', '9007')...
+
+=== 9. event_time: arrival delay vs the file's own wall-clock name ===
+unparsable event_time: 12; examples: ['', '0000-00-00 00:00:00', '2026-13-45 99:99:99', 'not_a_date']
+parsed=4696  delay seconds (file name time minus event_time; assumes same clock/zone)
+  min=-1 p50=13 p90=24 p95=28 p99=1260 max=108000
+  negative (event after the file was written): 9
+  later than    30s:    230
+  later than    60s:    187
+  later than   120s:    170
+  later than   300s:    155
+  later than   600s:    126
+  later than  1800s:     23
+  later than  3600s:     23
+  later than  7200s:     23
+
+=== 10. Numbers ===
+quantity not a positive whole number: 31
+       11  '-1'
+       11  '-2'
+        9  '0'
+unit_price not a positive number: 34
+        9  'null'
+        8  '1,240.00'
+        6  'GHS 240.00'
+        6  ''
+        5  'N/A'
+per (product_id, currency): count / min / median / max   (first 40 keys)
+  ('', 'GHS'): 22 / 115.93 / 1986.04 / 6083.35
+  ('', 'GHp'): 2 / 4209.00 / 284460.00 / 564711.00
+  ('50741', 'GHS'): 1 / 293.61 / 293.61 / 293.61
+  ('51532', 'GHS'): 1 / 6083.35 / 6083.35 / 6083.35
+  ('52239', 'GHp'): 1 / 243547.00 / 243547.00 / 243547.00
+  ('53809', 'GHS'): 1 / 1033.50 / 1033.50 / 1033.50
+  ('53839', 'GHS'): 1 / 193.45 / 193.45 / 193.45
+  ('55467', 'GHS'): 1 / 5647.11 / 5647.11 / 5647.11
+  ('56574', 'GHS'): 1 / 680.72 / 680.72 / 680.72
+  ('56661', 'GHS'): 1 / 274.83 / 274.83 / 274.83
+  ('59204', 'GHS'): 1 / 293.61 / 293.61 / 293.61
+  ('59660', 'GHS'): 1 / 42.09 / 42.09 / 42.09
+  ('9001', 'GHS'): 165 / 2458.68 / 2458.68 / 2458.68
+  ('9001', 'GHp'): 2 / 245868.00 / 245868.00 / 245868.00
+  ('9002', 'GHS'): 172 / 176.73 / 176.73 / 176.73
+  ('9002', 'GHp'): 3 / 17673.00 / 17673.00 / 17673.00
+  ('9003', 'GHS'): 221 / 680.72 / 680.72 / 680.72
+  ('9003', 'GHp'): 1 / 68072.00 / 68072.00 / 68072.00
+  ('9004', 'GHS'): 161 / 1221.25 / 1221.25 / 1221.25
+  ('9004', 'GHp'): 2 / 122125.00 / 122125.00 / 122125.00
+  ('9005', 'GHS'): 198 / 2215.37 / 2215.37 / 2215.37
+  ('9006', 'GHS'): 172 / 1756.71 / 1756.71 / 1756.71
+  ('9006', 'GHp'): 1 / 175671.00 / 175671.00 / 175671.00
+  ('9007', 'GHS'): 212 / 1033.50 / 1033.50 / 1033.50
+  ('9007', 'GHp'): 3 / 103350.00 / 103350.00 / 103350.00
+  ('9008', 'GHS'): 177 / 2702.68 / 2702.68 / 2702.68
+  ('9008', 'GHp'): 3 / 270268.00 / 270268.00 / 270268.00
+  ('9009', 'GHS'): 201 / 2245.47 / 2245.47 / 2245.47
+  ('9009', 'GHp'): 2 / 224547.00 / 224547.00 / 224547.00
+  ('9010', 'GHS'): 169 / 1987.63 / 1987.63 / 1987.63
+  ('9010', 'GHp'): 2 / 198763.00 / 198763.00 / 198763.00
+  ('9011', 'GHS'): 177 / 5386.81 / 5386.81 / 5386.81
+  ('9011', 'GHp'): 2 / 538681.00 / 538681.00 / 538681.00
+  ('9012', 'GHS'): 177 / 5647.11 / 5647.11 / 5647.11
+  ('9012', 'GHp'): 2 / 564711.00 / 564711.00 / 564711.00
+  ('9013', 'GHS'): 162 / 6083.35 / 6083.35 / 6083.35
+  ('9013', 'GHp'): 3 / 608335.00 / 608335.00 / 608335.00
+  ('9014', 'GHS'): 179 / 2435.47 / 2435.47 / 2435.47
+  ('9014', 'GHp'): 1 / 243547.00 / 243547.00 / 243547.00
+  ('9015', 'GHS'): 160 / 332.13 / 332.13 / 332.13
+
+=== 11. Rows per file ===
+files=60 rows min=40 median=81.5 max=120 total=4718
+
+RECONCILIATION: lines - header lines = data lines = rows parsed = 4718 = 4718
