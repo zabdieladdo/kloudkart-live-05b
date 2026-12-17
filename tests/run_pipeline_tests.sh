@@ -65,6 +65,7 @@ run_tests() {
     job --once; expect "job exit code" 0 $?
     reconcile; expect "reconcile exit code" 0 $?
     local one; one=$(contents); echo "    $(counts); contents $one"
+    expect "ingested_files: files, lines" "60 4776" "$(sql -c "SELECT count(*) || ' ' || sum(lines) FROM ingested_files")"
 
     echo; echo "TEST 2: batches of 7 files store the same as one batch"
     CHECKPOINT=ck2; new_db
@@ -190,6 +191,23 @@ print(','.join(f'{n} {o}' for o, n in sorted(collections.Counter(r['outcome'] fo
     reconcile; expect "reconcile exit code" 0 $?
     for f in sql/0*.sql; do sql -f - < "$f" 2> /dev/null; done
     reconcile; expect "reconcile exit code after running sql/ again" 0 $?
+
+    echo; echo "TEST 9: tools/single_process_ingest.py stores the same as the Spark job"
+    LAND=landing; new_db; local single=$BOX/single_process_ingest.py
+    docker compose exec -T spark bash -c "cat > $single" < tools/single_process_ingest.py
+    sql -c "ALTER TABLE product_category RENAME TO product_category_hidden"
+    spark python3 $single --once --max-files 7 > /dev/null 2>&1 < /dev/null; expect "a failure after staging: exit code" 1 $?
+    expect "stored by the failed batch" "0 raw, 0 quarantined, 0 on scoreboard, 0 batches" "$(counts)"
+    sql -c "ALTER TABLE product_category_hidden RENAME TO product_category"
+    spark python3 $single --once --max-files 7 > /dev/null < /dev/null; expect "exit code after the cause is removed" 0 $?
+    reconcile; expect "reconcile exit code" 0 $?
+    expect "contents equal to test 1" "$one" "$(contents)"
+    spark python3 $single --once > /dev/null < /dev/null
+    expect "a second start reads nothing" "9" "$(sql -c 'SELECT count(*) FROM processed_batches')"
+    sql -c "TRUNCATE ingested_files"; spark python3 $single --once > /dev/null < /dev/null
+    reconcile --final-state; expect "file list lost, every file read again: reconcile --final-state exit code" 0 $?
+    expect "contents still equal to test 1" "$one" "$(contents)"
+    LAND=wide; new_db; spark python3 $single --once > /dev/null < /dev/null; reconcile; expect "lines with more than 12 fields: reconcile exit code" 0 $?
 
     echo; (cd landing && sha256sum -c --quiet "../$MANIFEST") && echo "landing/: the 60 files still match the manifest"
     [ $FAILED = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL, $FAILED checks"
