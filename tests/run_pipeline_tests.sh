@@ -209,6 +209,28 @@ print(','.join(f'{n} {o}' for o, n in sorted(collections.Counter(r['outcome'] fo
     expect "contents still equal to test 1" "$one" "$(contents)"
     LAND=wide; new_db; spark python3 $single --once > /dev/null < /dev/null; reconcile; expect "lines with more than 12 fields: reconcile exit code" 0 $?
 
+    echo; echo "TEST 10: an event type or category not on the list goes to quarantine as unmapped_value, and the batch is not stopped"
+    LAND=unmapped; mkdir "$INPUT/unmapped"
+    # u1: unknown event type, known product. u2: unknown product and unknown category. u3: a normal view.
+    { echo "$names"; line u1 1 Accra refund
+      echo "u2,2026-12-16 10:00:02,s-u2,c-1,99999,Toys,view,1,10.00,GHS,ios,Accra"; line u3 3 Accra; } > "$INPUT/unmapped/events_000001_20261216T100010.csv"
+    touch -d "2026-12-16T10:00:10Z" "$INPUT"/unmapped/events_000001_*
+    tar --format=posix -C "$INPUT" -cf - unmapped | docker compose exec -T spark tar -C "$BOX" -xf -
+    expect "oracle: outcomes" "1 header_line,1 inserted,2 unmapped_value" \
+        "$(python3 -I tools/oracle.py "$INPUT/unmapped" --lines | python3 -c "import csv, sys, collections
+print(','.join(f'{n} {o}' for o, n in sorted(collections.Counter(r['outcome'] for r in csv.DictReader(sys.stdin)).items())))")"
+    CHECKPOINT=ck10; new_db
+    job --once; expect "job exit code" 0 $?
+    expect "quarantined as unmapped_value, with the original line" "u1 unmapped_value 1:2,u2 unmapped_value 1:3" \
+        "$(sql -c "SELECT string_agg(split_part(raw_line, ',', 1) || ' ' || reason || ' ' || substr(source_file, 13, 1) || ':' || line_no, ',' ORDER BY line_no) FROM quarantine_events")"
+    expect "nothing stored for u1 and u2; u3 stored" "u3" "$(sql -c "SELECT string_agg(event_id, ',') FROM raw_events")"
+    expect "scoreboard moved by u3 only" "1 raw, 2 quarantined, 1 on scoreboard, 1 batches" "$(counts)"
+    expect "batch counted 2 unmapped_value" "2" "$(sql -c "SELECT sum(unmapped_value) FROM processed_batches")"
+    reconcile; expect "reconcile exit code" 0 $?
+    new_db; spark python3 $single --once > /dev/null < /dev/null; expect "single process: exit code" 0 $?
+    expect "single process: same outcome" "1 raw, 2 quarantined, 1 on scoreboard, 1 batches" "$(counts)"
+    reconcile; expect "single process: reconcile exit code" 0 $?
+
     echo; (cd landing && sha256sum -c --quiet "../$MANIFEST") && echo "landing/: the 60 files still match the manifest"
     [ $FAILED = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL, $FAILED checks"
     return $((FAILED > 0))
