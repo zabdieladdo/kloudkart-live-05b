@@ -1,0 +1,149 @@
+# Kloud Kart live scoreboard (Lab 5B)
+
+A streaming job reads the shop's event files as they land, sets bad lines aside with a reason, stores each event once in PostgreSQL, and keeps a per-minute scoreboard of views, cart adds, checkouts and purchases by category. A freshness alert emails when the scoreboard falls behind.
+
+## Versions and limits
+
+| Part | Version | Limit |
+|---|---|---|
+| Spark (`spark/Dockerfile`, image `apache/spark:4.1.3-scala2.13-java17-python3-ubuntu`) | 4.1.3, Scala 2.13, Java 17 | container 2 CPU / 4 GB, driver 2 GB (`SPARK_CPUS`, `SPARK_MEM_LIMIT`, `SPARK_DRIVER_MEMORY`) |
+| PostgreSQL JDBC driver | 42.7.13 | |
+| PostgreSQL (`postgres:16`) | 16 | none set by the supplied compose |
+| Mail catcher (alerts profile, `axllent/mailpit:v1.31.3`) | 1.31.3 | 0.5 CPU / 256 MB |
+
+The supplied compose also defines a Redpanda service (`redpandadata/redpanda:v26.2.3`, 1 CPU / 1.5 GB) under the `kafka` profile, for the stretch task. It is not started and nothing here uses it.
+
+The limits are the supplied ones. Changing one needs an ADR and a note in `latency_report.md`.
+
+Documentation is pinned to these versions:
+
+- [Spark 4.1.3 Structured Streaming](https://spark.apache.org/docs/4.1.3/structured-streaming-programming-guide.html)
+- [PostgreSQL 16](https://www.postgresql.org/docs/16/index.html)
+
+## What you need
+
+- Linux or WSL, with the repository on the Linux filesystem (not `/mnt/c`).
+- Docker with Compose.
+- `python3` on the host, for the feed generator and the checking tools. Host tools use the standard library only.
+- Port 4040 free for the Spark UI. Stop any other stack that uses it first.
+
+## Reproduce from a fresh clone
+
+### 1. Settings
+
+```bash
+cd kloudkart-live-05b          # the repository folder, from git clone or the submitted archive
+cp .env.example .env
+```
+
+Open `.env` in an editor and set `POSTGRES_PASSWORD` and `PGPASSWORD` to the same value of your choice. `.env` is ignored by Git (`git check-ignore -v .env` shows the rule). Never commit it, paste it, or put the value in code. The code reads credentials from the `PG*` environment variables only.
+
+### 2. Start the stack
+
+```bash
+docker compose up -d --build
+docker compose ps            # db and spark running
+```
+
+### 3. Create the tables, in order
+
+`sql/001` to `sql/005` are re-runnable:
+
+| File | Creates |
+|---|---|
+| `sql/001_schema.sql` | Events, quarantine, batch ledger, scoreboard, late-arrival log |
+| `sql/002_product_category.sql` | The product list |
+| `sql/003_staging.sql` | The staging table |
+| `sql/004_extra_column.sql` | The 13th-column field |
+| `sql/005_ingested_files.sql` | The file ledger that the alert reads |
+
+```bash
+for f in sql/0*.sql; do docker compose exec -T db psql -U kloudkart -d kloudkart -v ON_ERROR_STOP=1 -q -f - < "$f"; done
+```
+
+### 4. Start the job, then the feed
+
+```bash
+LOG=evidence/job_logs/job_$(date -u +%Y%m%dT%H%M%SZ).log; mkdir -p evidence/job_logs
+nohup docker compose exec -T spark bash -c 'spark-submit /opt/kloudkart/jobs/stream_events.py; echo "exit=$?"' > "$LOG" 2>&1 < /dev/null &
+python3 event_generator.py --cohort cohort_1 --out ./landing --minutes 3
+grep -E '^(started|batch)' "$LOG" | tail -3
+```
+
+This is the same as runbook blocks A1 to A4. The job reads `./landing` every 5 s. Landed files are read-only evidence: never edit, rename or delete them.
+
+### 5. Prove the numbers
+
+Run this with the job idle (no file landing). It compares every stored row with an independent reading of the files and exits 1 on any difference:
+
+```bash
+python3 -I tools/oracle.py ./landing --lines | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py
+```
+
+### 6. Stop the job
+
+```bash
+docker compose exec -T spark pkill -TERM -f '^python3 .*stream_events.py'
+```
+
+### 7. Tests
+
+```bash
+bash tests/run_pipeline_tests.sh
+```
+
+The suite runs 10 tests on a throwaway database and copies of the files, then removes them:
+
+- one batch against the oracle;
+- batches of 7;
+- a failure after staging;
+- reconcile catching wrong rows;
+- a clean stop and a hard kill;
+- the first file to land winning a reused id;
+- the column-width rule;
+- the single-process engine;
+- an unknown event type.
+
+Output: `evidence/pipeline/tests_<UTC>.txt`. Exit code 1 if any check fails.
+
+**Input:** the 60 sample files ship with the repository in `tests/fixtures/landing_60/`, with their checksums in `tests/fixtures/landing_60.sha256`. They are the same files as the diagnosis sample (`evidence/findings/landing_manifest_20261216T153053Z.sha256`).
+
+The suite checks them against the manifest and copies them to a temporary folder. It then sets each copy's modification time from the clock in its file name (`events_<seq>_<yyyymmddThhmmss>.csv`, UTC), so landing order and lateness are the same on every machine. It never reads `landing/`.
+
+Figures that depend on arrival times are compared job against oracle under those same times, not against a fixed count. With file-name times the oracle expects 151 late rows; the original arrival times gave 157 (`data_findings.md` F-05).
+
+Checked from a simulated fresh clone: the tracked and new files only, `.env` made from `.env.example`, no `landing/`. Result: `evidence/pipeline/tests_clean_checkout_20261217T075521Z.txt`: RESULT PASS, 69 checks, 0 failures.
+
+### 8. Measurements (optional, a few minutes each)
+
+| Command | What it measures | Evidence |
+|---|---|---|
+| `bash tools/run_latency.sh <name>` | Landed-to-queryable time, cold and warm, in a fresh pair `landing_<name>` / `kloudkart_<name>` | `evidence/latency/` |
+| `bash tools/run_load.sh spark\|single <rows per second>` | One 3-minute load step | `evidence/load/` |
+| `python3 tools/load_summary.py --brief evidence/load` | The load table | |
+| `bash evidence/alert/run_demo2.sh <name>` | Freshness alert fire, reminder and clear | `evidence/alert/` |
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Streaming job | `jobs/stream_events.py` |
+| Routing rules, one transaction per batch | `jobs/routing.py` |
+| Shared line-width rule | `jobs/feed_format.py` |
+| Reconcile | `jobs/reconcile.py` |
+| Status checks used by the runbook | `sql/verify_status.sql` |
+| Independent oracle | `tools/oracle.py` |
+| Freshness alert | `tools/freshness_check.py`; start it with runbook block H1 |
+| Single-process engine (comparison only) | `tools/single_process_ingest.py` |
+| On-call guide: start, stop, check, alert, both drills, when a checkpoint may be deleted | `runbook.md` |
+| Drill 2 SQL (kept out of `sql/` so the table setup never runs it) | `drills/` |
+| Data diagnosis | `data_findings.md` |
+| Latency report | `latency_report.md` |
+| Decisions | `decisions/ADR-001` to `ADR-004` |
+| Improvement beyond the brief | `improvement.md` |
+| Memo to the client | `client_memo.md` |
+| Raw evidence, UTC-stamped | `evidence/<topic>/` |
+
+## Fresh pairs
+
+Every measurement runs in its own pair: a landing folder and a database of the same name (`landing_<name>` and `kloudkart_<name>`), with a checkpoint per database. Runbook block A1 sets the pair. Always change both together. The default pair is `./landing` with `kloudkart`.
