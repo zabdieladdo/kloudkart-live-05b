@@ -1,0 +1,22 @@
+batch of 15832 lines, 3 rounds, 0.85 s in all; rolled back
+     0.069 s   8.1%  ROUTE_BY_LINE
+     0.005 s   0.6%  PREPARE: CREATE UNIQUE INDEX ON routed (ord)
+     0.021 s   2.5%  PREPARE: CREATE INDEX ON routed (event_id) WHERE outco
+     0.206 s  24.3%  PREPARE: ANALYZE routed
+     0.001 s   0.1%  PREPARE: CREATE TEMP TABLE stored (event_id text, even
+     0.002 s   0.2%  round 1 ROUTE_KNOWN_IDS
+     0.007 s   0.8%  round 1 ROUTE_KNOWN_CONTENT
+     0.275 s  32.6%  round 1 STORE_NEW
+     0.094 s  11.1%  round 1 MARK_STORED
+     0.016 s   1.8%  round 2 ROUTE_KNOWN_IDS
+     0.023 s   2.7%  round 2 ROUTE_KNOWN_CONTENT
+     0.007 s   0.8%  round 2 STORE_NEW
+     0.031 s   3.7%  round 2 MARK_STORED
+     0.015 s   1.8%  round 3 ROUTE_KNOWN_IDS
+     0.023 s   2.7%  round 3 ROUTE_KNOWN_CONTENT
+     0.007 s   0.8%  round 3 STORE_NEW
+     0.005 s   0.6%  round 3 MARK_STORED
+     0.008 s   0.9%  MOVE_SCOREBOARD
+     0.007 s   0.8%  LOG_LATE
+     0.018 s   2.1%  QUARANTINE_AND_COUNT
+     0.007 s   0.8%  CLEAR_STAGING

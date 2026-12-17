@@ -1,0 +1,82 @@
+batch of 15832 lines, 3 rounds, 44.97 s in all; rolled back
+     0.068 s   0.2%  ROUTE_BY_LINE
+     0.006 s   0.0%  PREPARE: CREATE UNIQUE INDEX ON routed (ord)
+     0.020 s   0.0%  PREPARE: CREATE INDEX ON routed (event_id) WHERE outco
+     0.210 s   0.5%  PREPARE: ANALYZE routed
+     0.001 s   0.0%  PREPARE: CREATE TEMP TABLE stored (event_id text, even
+     0.001 s   0.0%  round 1 ROUTE_KNOWN_IDS
+     0.005 s   0.0%  round 1 ROUTE_KNOWN_CONTENT
+    44.469 s  98.9%  round 1 STORE_NEW
+     0.027 s   0.1%  round 2 ROUTE_KNOWN_IDS
+     0.042 s   0.1%  round 2 ROUTE_KNOWN_CONTENT
+     0.011 s   0.0%  round 2 STORE_NEW
+     0.022 s   0.0%  round 3 ROUTE_KNOWN_IDS
+     0.039 s   0.1%  round 3 ROUTE_KNOWN_CONTENT
+     0.007 s   0.0%  round 3 STORE_NEW
+     0.008 s   0.0%  MOVE_SCOREBOARD
+     0.008 s   0.0%  LOG_LATE
+     0.019 s   0.0%  QUARANTINE_AND_COUNT
+     0.006 s   0.0%  CLEAR_STAGING
+
+== round 1 STORE_NEW, 44.47 s
+  Update on routed r  (cost=10188.58..10213.46 rows=0 width=0) (actual time=44458.974..44458.983 rows=0 loops=1)
+    Buffers: shared hit=122442 dirtied=847 written=847, local hit=137213 read=3397 dirtied=4371 written=5256, temp read=14645569 written=3559
+    CTE ready
+      ->  Hash Anti Join  (cost=9682.70..10188.11 rows=3 width=443) (actual time=63.961..84.126 rows=15270 loops=1)
+            Hash Cond: (o.content_sig = e.content_sig)
+            Buffers: local hit=960, temp read=1728 written=1730
+            ->  Subquery Scan on o  (cost=9670.22..10175.60 rows=3 width=443) (actual time=63.939..81.083 rows=15270 loops=1)
+                  Filter: (((o.content_sig IS NULL) OR (o.ord = o.first_for_sig)) AND (o.ord = o.first_for_id))
+                  Rows Removed by Filter: 280
+                  Buffers: local hit=960, temp read=1728 written=1730
+                  ->  WindowAgg  (cost=9670.22..9942.35 rows=15550 width=443) (actual time=63.936..79.659 rows=15550 loops=1)
+                        Buffers: local hit=960, temp read=1728 written=1730
+                        ->  Sort  (cost=9670.22..9709.10 rows=15550 width=435) (actual time=63.923..68.143 rows=15550 loops=1)
+                              Sort Key: routed.event_id
+                              Sort Method: external merge  Disk: 6976kB
+                              Buffers: local hit=960, temp read=1728 written=1730
+                              ->  WindowAgg  (cost=5231.96..5504.08 rows=15550 width=435) (actual time=25.251..37.862 rows=15550 loops=1)
+                                    Buffers: local hit=960, temp read=856 written=857
+                                    ->  Sort  (cost=5231.96..5270.83 rows=15550 width=427) (actual time=25.237..28.612 rows=15550 loops=1)
+                                          Sort Key: routed.content_sig
+                                          Sort Method: external merge  Disk: 6848kB
+                                          Buffers: local hit=960, temp read=856 written=857
+                                          ->  Seq Scan on routed  (cost=0.00..1118.32 rows=15550 width=427) (actual time=0.004..4.317 rows=15550 loops=1)
+                                                Filter: (outcome IS NULL)
+                                                Rows Removed by Filter: 282
+                                                Buffers: local hit=960
+            ->  Hash  (cost=11.10..11.10 rows=110 width=32) (actual time=0.008..0.008 rows=0 loops=1)
+                  Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                  ->  Seq Scan on raw_events e  (cost=0.00..11.10 rows=110 width=32) (actual time=0.007..0.008 rows=0 loops=1)
+    CTE ins
+      ->  Insert on raw_events  (cost=0.00..0.12 rows=3 width=667) (actual time=64.195..649.477 rows=15270 loops=1)
+            Conflict Resolution: NOTHING
+            Conflict Arbiter Indexes: raw_events_pkey
+            Tuples Inserted: 15270
+            Conflicting Tuples: 0
+            Buffers: shared hit=122442 dirtied=847 written=847, local hit=960, temp read=2220 written=1731
+            ->  CTE Scan on ready ready_1  (cost=0.00..0.12 rows=3 width=667) (actual time=63.968..108.983 rows=15270 loops=1)
+                  Buffers: local hit=960, temp read=2220 written=1731
+    CTE keep
+      ->  Insert on stored  (cost=0.00..0.06 rows=0 width=0) (actual time=4.942..4.942 rows=0 loops=1)
+            Buffers: local hit=15576 dirtied=156 written=316
+            ->  CTE Scan on ins ins_1  (cost=0.00..0.06 rows=3 width=112) (actual time=0.001..1.050 rows=15270 loops=1)
+    ->  Nested Loop  (cost=0.29..25.17 rows=3 width=158) (actual time=64.238..44045.312 rows=15270 loops=1)
+          Join Filter: (ready.event_id = ins.event_id)
+          Rows Removed by Join Filter: 233157630
+          Buffers: shared hit=122442 dirtied=847 written=847, local hit=46725 read=45, temp read=14645569 written=3559
+          ->  CTE Scan on ins  (cost=0.00..0.06 rows=3 width=88) (actual time=64.203..691.464 rows=15270 loops=1)
+                Buffers: shared hit=122442 dirtied=847 written=847, local hit=960, temp read=2220 written=1731
+          ->  Materialize  (cost=0.29..24.98 rows=3 width=102) (actual time=0.002..1.864 rows=15270 loops=15270)
+                Buffers: local hit=45765 read=45, temp read=14643349 written=1828
+                ->  Nested Loop  (cost=0.29..24.97 rows=3 width=102) (actual time=0.030..74.492 rows=15270 loops=1)
+                      Buffers: local hit=45765 read=45, temp read=378 written=869
+                      ->  CTE Scan on ready  (cost=0.00..0.06 rows=3 width=104) (actual time=0.009..52.092 rows=15270 loops=1)
+                            Buffers: temp read=378 written=869
+                      ->  Index Scan using routed_ord_idx on routed r  (cost=0.29..8.30 rows=1 width=14) (actual time=0.001..0.001 rows=1 loops=15270)
+                            Index Cond: (ord = ready.ord)
+                            Buffers: local hit=45765 read=45
+  Planning:
+    Buffers: shared hit=60
+  Planning Time: 0.284 ms
+  Execution Time: 44467.360 ms
