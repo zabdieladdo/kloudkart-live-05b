@@ -4,6 +4,15 @@ through the oracle's outcomes, jobs/reconcile.py. Standard library only."""
 FIELDS = ["event_id", "event_time", "session_id", "customer_id", "product_id", "category",
           "event_type", "quantity", "unit_price", "currency", "device", "city"]
 
+# Accepted spellings, compared in lower case.
+EVENT_TYPES = {
+    "view": ["view", "product_view", "page_view"],
+    "add_to_cart": ["add_to_cart", "cart_add", "addtocart"],
+    "checkout": ["checkout"],
+    "purchase": ["purchase"],
+}
+CATEGORIES = ["Phones and Accessories", "Appliances", "Fashion", "Groceries"]
+
 # The most fields in a data line that are used: the 12 documented ones and one extra, kept as extra_value.
 EXTRA_FIELDS = 1
 MAX_FIELDS = len(FIELDS) + EXTRA_FIELDS
