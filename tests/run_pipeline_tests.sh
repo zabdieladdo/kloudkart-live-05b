@@ -158,6 +158,39 @@ run_tests() {
         reconcile; expect "reconcile exit code" 0 $?
     done
 
+    echo; echo "TEST 8: a line is used only if it has as many fields as its file's header (13 at most)"
+    LAND=wide; mkdir "$INPUT/wide"
+    local names=event_id,event_time,session_id,customer_id,product_id,category,event_type,quantity,unit_price,currency,device,city
+    line() { echo "$1,2026-12-16 10:00:0$2,s-$1,c-1,9001,Phones and Accessories,${4:-view},1,10.00,GHS,ios,$3"; }
+    # File 1 (a): a header of 13 names. Lines with 13 fields are used; one with 12 is short, one with 14 is long.
+    { echo "$names,ab_variant"; line a1 1 Accra,B; line a2 2 Accra, purchase; line a3 3 '"Accra, North",A'; line a4 4 Accra
+      line a1 1 Accra,A; line a5 5 Accra,B,x; echo 'a6,2026-12-16 10:00:06,s-a6,c-1'; } > "$INPUT/wide/events_000001_20261216T100010.csv"
+    # File 2 (c): no header. 12 fields are used, 13 are not.
+    { line b1 1 Accra,B; line b2 2 Accra; } > "$INPUT/wide/events_000002_20261216T100013.csv"
+    # File 3 (b): a header of 12 names. A line with 13 fields is not used.
+    { echo "$names"; line c1 1 Accra; line c2 2 Accra,B; } > "$INPUT/wide/events_000003_20261216T100016.csv"
+    # File 4: 13 names, but the first 12 are not the documented ones, so it is not a header.
+    { echo "ab_variant,$names"; line d1 1 Accra,B; } > "$INPUT/wide/events_000004_20261216T100019.csv"
+    for f in 1:10 2:13 3:16 4:19; do touch -d "2026-12-16T10:00:${f#*:}Z" "$INPUT"/wide/events_00000${f%:*}_*; done
+    tar --format=posix -C "$INPUT" -cf - wide | docker compose exec -T spark tar -C "$BOX" -xf -
+    expect "oracle: outcomes" "1 dup_id,2 header_line,5 inserted,2 truncated_row,5 unexpected_columns" \
+        "$(python3 -I tools/oracle.py "$INPUT/wide" --lines | python3 -c "import csv, sys, collections
+print(','.join(f'{n} {o}' for o, n in sorted(collections.Counter(r['outcome'] for r in csv.DictReader(sys.stdin)).items())))")"
+    CHECKPOINT=ck8; new_db
+    job --once; expect "job exit code" 0 $?
+    expect "(a) 13 names, 13 fields: used; 12-field line in headerless and 12-name files used" "a1=B a2=- a3=A b2=- c1=-" \
+        "$(sql -c "SELECT string_agg(event_id || '=' || coalesce(extra_value, '-'), ' ' ORDER BY event_id) FROM raw_events")"
+    expect "(a) quoted comma kept in its own field" "Accra, North" "$(sql -c "SELECT city FROM raw_events WHERE event_id = 'a3'")"
+    expect "(b) 12 names, 13 fields: quarantined, nothing stored" "unexpected_columns 3:3 0" \
+        "$(sql -c "SELECT reason || ' ' || substr(source_file, 13, 1) || ':' || line_no FROM quarantine_events WHERE raw_line LIKE 'c2,%'") $(sql -c "SELECT count(*) FROM raw_events WHERE event_id = 'c2'")"
+    expect "(c) no header, 13 fields: quarantined, nothing stored" "unexpected_columns 2:1 0" \
+        "$(sql -c "SELECT reason || ' ' || substr(source_file, 13, 1) || ':' || line_no FROM quarantine_events WHERE raw_line LIKE 'b1,%'") $(sql -c "SELECT count(*) FROM raw_events WHERE event_id = 'b1'")"
+    expect "all lines set aside" "truncated_row 1:5,truncated_row 1:8,unexpected_columns 1:7,unexpected_columns 2:1,unexpected_columns 3:3,unexpected_columns 4:1,unexpected_columns 4:2" \
+        "$(sql -c "SELECT string_agg(reason || ' ' || substr(source_file, 13, 1) || ':' || line_no, ',' ORDER BY reason, source_file, line_no) FROM quarantine_events")"
+    reconcile; expect "reconcile exit code" 0 $?
+    for f in sql/0*.sql; do sql -f - < "$f" 2> /dev/null; done
+    reconcile; expect "reconcile exit code after running sql/ again" 0 $?
+
     echo; (cd landing && sha256sum -c --quiet "../$MANIFEST") && echo "landing/: the 60 files still match the manifest"
     [ $FAILED = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL, $FAILED checks"
     return $((FAILED > 0))
