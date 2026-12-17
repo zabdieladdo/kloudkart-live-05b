@@ -1,0 +1,5 @@
+ Container kloudkart-live-05b-spark-run-bfe28e9dfc4b Creating 
+ Container kloudkart-live-05b-spark-run-bfe28e9dfc4b Created 
+spark_6656 run 1: rows=20 raw=31.54s board=31.54s
+spark_6656 run 2: rows=20 raw=70.55s board=70.55s
+spark_6656 run 3: events_900003_20261217T050943.csv not visible after 120 s

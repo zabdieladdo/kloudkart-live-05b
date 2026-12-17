@@ -1,0 +1,40 @@
+started: database=kloudkart_load_single_416 files_already_ingested=0 next_batch=0 mode=every 5.0 s max_files=1000 python=3.10.12
+batch 0: lines=758 inserted=730 set_aside=14 seconds=0.09 began=04:51:50.000814 parse_and_stage=0.029 route_and_store=0.053 commit=0.004
+batch 1: lines=2124 inserted=2029 set_aside=54 seconds=0.16 began=04:51:55.000908 parse_and_stage=0.051 route_and_store=0.107 commit=0.005
+batch 2: lines=2081 inserted=2008 set_aside=43 seconds=0.17 began=04:52:00.000543 parse_and_stage=0.051 route_and_store=0.112 commit=0.005
+batch 3: lines=2148 inserted=2030 set_aside=70 seconds=0.17 began=04:52:05.000553 parse_and_stage=0.046 route_and_store=0.120 commit=0.006
+batch 4: lines=2119 inserted=2012 set_aside=66 seconds=0.18 began=04:52:10.000632 parse_and_stage=0.052 route_and_store=0.123 commit=0.005
+batch 5: lines=2126 inserted=2040 set_aside=49 seconds=0.23 began=04:52:15.000723 parse_and_stage=0.054 route_and_store=0.173 commit=0.003
+batch 6: lines=2109 inserted=1997 set_aside=59 seconds=0.19 began=04:52:20.000998 parse_and_stage=0.053 route_and_store=0.132 commit=0.005
+batch 7: lines=2174 inserted=2064 set_aside=51 seconds=0.19 began=04:52:25.000703 parse_and_stage=0.045 route_and_store=0.143 commit=0.005
+batch 8: lines=2032 inserted=1949 set_aside=43 seconds=0.19 began=04:52:30.001348 parse_and_stage=0.048 route_and_store=0.140 commit=0.005
+batch 9: lines=2133 inserted=2028 set_aside=60 seconds=0.24 began=04:52:35.000960 parse_and_stage=0.045 route_and_store=0.188 commit=0.004
+batch 10: lines=2112 inserted=2028 set_aside=51 seconds=0.20 began=04:52:40.000830 parse_and_stage=0.045 route_and_store=0.149 commit=0.005
+batch 11: lines=2103 inserted=1998 set_aside=62 seconds=0.19 began=04:52:45.000925 parse_and_stage=0.047 route_and_store=0.139 commit=0.004
+batch 12: lines=2119 inserted=2041 set_aside=45 seconds=0.20 began=04:52:50.000923 parse_and_stage=0.045 route_and_store=0.148 commit=0.004
+batch 13: lines=2089 inserted=1982 set_aside=65 seconds=0.20 began=04:52:55.000863 parse_and_stage=0.044 route_and_store=0.152 commit=0.003
+batch 14: lines=2153 inserted=2060 set_aside=63 seconds=0.25 began=04:53:00.001073 parse_and_stage=0.065 route_and_store=0.179 commit=0.004
+batch 15: lines=2117 inserted=2038 set_aside=41 seconds=0.21 began=04:53:05.000730 parse_and_stage=0.046 route_and_store=0.158 commit=0.003
+batch 16: lines=2123 inserted=2021 set_aside=48 seconds=0.21 began=04:53:10.001622 parse_and_stage=0.047 route_and_store=0.161 commit=0.004
+batch 17: lines=2119 inserted=2026 set_aside=54 seconds=0.22 began=04:53:15.000719 parse_and_stage=0.047 route_and_store=0.169 commit=0.004
+batch 18: lines=2062 inserted=1962 set_aside=59 seconds=0.21 began=04:53:20.001120 parse_and_stage=0.045 route_and_store=0.165 commit=0.005
+batch 19: lines=2130 inserted=2039 set_aside=50 seconds=0.22 began=04:53:25.001444 parse_and_stage=0.051 route_and_store=0.167 commit=0.005
+batch 20: lines=2134 inserted=2062 set_aside=43 seconds=0.26 began=04:53:30.000913 parse_and_stage=0.043 route_and_store=0.210 commit=0.009
+batch 21: lines=2043 inserted=1946 set_aside=65 seconds=0.27 began=04:53:35.000803 parse_and_stage=0.044 route_and_store=0.223 commit=0.006
+batch 22: lines=2112 inserted=2011 set_aside=61 seconds=0.28 began=04:53:40.001585 parse_and_stage=0.050 route_and_store=0.224 commit=0.005
+batch 23: lines=2119 inserted=2026 set_aside=60 seconds=0.23 began=04:53:45.000849 parse_and_stage=0.046 route_and_store=0.181 commit=0.005
+batch 24: lines=2143 inserted=2038 set_aside=66 seconds=0.28 began=04:53:50.001210 parse_and_stage=0.052 route_and_store=0.224 commit=0.006
+batch 25: lines=2074 inserted=1990 set_aside=46 seconds=0.25 began=04:53:55.002144 parse_and_stage=0.048 route_and_store=0.193 commit=0.005
+batch 26: lines=2130 inserted=2042 set_aside=52 seconds=0.25 began=04:54:00.002026 parse_and_stage=0.065 route_and_store=0.178 commit=0.005
+batch 27: lines=2149 inserted=2042 set_aside=64 seconds=0.24 began=04:54:05.000997 parse_and_stage=0.044 route_and_store=0.189 commit=0.005
+batch 28: lines=2060 inserted=1966 set_aside=52 seconds=0.23 began=04:54:10.001813 parse_and_stage=0.047 route_and_store=0.182 commit=0.004
+batch 29: lines=2108 inserted=2018 set_aside=49 seconds=0.24 began=04:54:15.002412 parse_and_stage=0.049 route_and_store=0.190 commit=0.004
+batch 30: lines=2170 inserted=2061 set_aside=77 seconds=0.24 began=04:54:20.002105 parse_and_stage=0.047 route_and_store=0.191 commit=0.004
+batch 31: lines=2078 inserted=2003 set_aside=39 seconds=0.28 began=04:54:25.000810 parse_and_stage=0.045 route_and_store=0.235 commit=0.003
+batch 32: lines=2142 inserted=2041 set_aside=57 seconds=0.26 began=04:54:30.003045 parse_and_stage=0.049 route_and_store=0.210 commit=0.003
+batch 33: lines=2059 inserted=1957 set_aside=70 seconds=0.30 began=04:54:35.001829 parse_and_stage=0.045 route_and_store=0.248 commit=0.004
+batch 34: lines=2101 inserted=2004 set_aside=61 seconds=0.31 began=04:54:40.002113 parse_and_stage=0.045 route_and_store=0.263 commit=0.003
+batch 35: lines=2175 inserted=2058 set_aside=77 seconds=0.32 began=04:54:45.000907 parse_and_stage=0.049 route_and_store=0.264 commit=0.003
+batch 36: lines=1342 inserted=1292 set_aside=29 seconds=0.19 began=04:54:50.001936 parse_and_stage=0.033 route_and_store=0.149 commit=0.006
+stopped
+exit=0

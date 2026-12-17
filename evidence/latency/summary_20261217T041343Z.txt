@@ -1,0 +1,74 @@
+ Container kloudkart-live-05b-spark-1 Started 
+host: 8 CPUs, 15 GiB, 6.18.58.1-microsoft-standard-WSL2
+/kloudkart-live-05b-spark-1 image=kloudkart-spark:4.1.3 cpus=2000000000e-9 (0 = no limit) memory=4294967296 bytes (0 = no limit)
+/kloudkart_analytics image=postgres:16 cpus=0e-9 (0 = no limit) memory=0 bytes (0 = no limit)
+spark container: PGDATABASE=kloudkart_lat3, files in landing=0, checkpoints: stream_events stream_events_kloudkart_alert1 stream_events_kloudkart_lat1 stream_events_kloudkart_lat2 stream_events_kloudkart_live stream_events_kloudkart_rb1
+2026-12-17T04:13:49.291Z job_start
+2026-12-17T04:13:57.247Z job reports started
+2026-12-17T04:13:57.251Z cold
+  cold run 1: rows=20 raw=8.75s board=8.75s
+2026-12-17T04:14:07.832Z settle
+2026-12-17T04:14:22.929Z warm_20
+  warm_20 run 1: rows=20 raw=6.00s board=6.00s
+  warm_20 run 2: rows=20 raw=5.00s board=5.00s
+  warm_20 run 3: rows=20 raw=4.50s board=4.50s
+  warm_20 run 4: rows=20 raw=2.75s board=2.75s
+  warm_20 run 5: rows=20 raw=1.50s board=1.50s
+2026-12-17T04:16:31.481Z warm_500
+  warm_500 run 1: rows=500 raw=5.75s board=5.75s
+  warm_500 run 2: rows=500 raw=4.01s board=4.01s
+  warm_500 run 3: rows=500 raw=2.25s board=2.25s
+2026-12-17T04:17:41.565Z settle
+2026-12-17T04:17:51.572Z load_20
+  load_20 run 1: rows=20 raw=5.50s board=5.50s
+  load_20 run 2: rows=20 raw=3.50s board=3.50s
+  load_20 run 3: rows=20 raw=1.51s board=1.51s
+  load_20 run 4: rows=20 raw=4.25s board=4.25s
+  load_20 run 5: rows=20 raw=2.25s board=2.25s
+2026-12-17T04:20:51.752Z feed ended, exit 0: 60 file(s), 4718 row(s) written.
+Row counts are per file as written. What reaches your tables is your problem to account for.
+2026-12-17T04:20:51.937Z end
+job exit=0
+== reconcile
+  OK   inserted: oracle=6352 postgres=6352
+  OK   lines: oracle=6510 postgres=6510 batches=45
+  OK   batches with unaccounted lines: 0
+RESULT: PASS
+== Landed to queryable, seconds
+  case           rows runs    raw p50    p95    max   board p50    p95    max
+  cold               20  1       8.75   8.75   8.75        8.75   8.75   8.75
+  warm_20            20  5       4.50   6.00   6.00        4.50   6.00   6.00
+  warm_500          500  3       4.00   5.75   5.75        4.00   5.75   5.75
+  load_20            20  5       3.50   5.50   5.50        3.50   5.50   5.50
+  all warm idle  20/500  8       4.25   6.00   6.00        4.25   6.00   6.00
+  all not cold   20/500 13       4.00   6.00   6.00        4.00   6.00   6.00
+== CPU (100% = one core) and memory (MiB), about one sample a second
+  cold           kloudkart-live-05b-spark-1   samples= 10  cpu median= 168.9 max= 193.2   memory median=  444.4 max= 1208.3
+  cold           kloudkart_analytics          samples= 10  cpu median=   0.6 max=  11.5   memory median=  173.6 max=  177.2
+  warm_20        kloudkart-live-05b-spark-1   samples=129  cpu median=   1.8 max= 176.8   memory median= 1225.7 max= 1245.2
+  warm_20        kloudkart_analytics          samples=129  cpu median=   0.1 max=  11.4   memory median=  173.2 max=  179.5
+  warm_500       kloudkart-live-05b-spark-1   samples= 70  cpu median=   2.3 max= 171.8   memory median= 1255.4 max= 1264.6
+  warm_500       kloudkart_analytics          samples= 70  cpu median=   0.1 max=  10.7   memory median=  173.5 max=  176.3
+  load_20        kloudkart-live-05b-spark-1   samples=181  cpu median=   3.3 max= 154.8   memory median= 1313.8 max= 1333.2
+  load_20        kloudkart_analytics          samples=181  cpu median=   1.0 max=  16.2   memory median=  173.6 max=  183.0
+== Breakdown per canary, seconds (they add up to the raw latency)
+  case           run batch lines   wait  start  stage  route commit   seen =    raw
+  cold             1     0    21  2.109  1.236  5.166  0.024  0.003  0.213 =  8.751
+  warm_20          1     1    21  4.497  0.112  1.209  0.027  0.003  0.153 =  6.001
+  warm_20          2     2    21  3.475  0.136  1.131  0.022  0.004  0.233 =  5.001
+  warm_20          3     3    21  2.473  0.286  1.492  0.019  0.004  0.227 =  4.501
+  warm_20          4     4    21  1.493  0.154  0.894  0.019  0.005  0.187 =  2.752
+  warm_20          5     5    21  0.493  0.089  0.858  0.020  0.004  0.037 =  1.501
+  warm_500         1     6   501  4.492  0.088  1.038  0.076  0.003  0.058 =  5.755
+  warm_500         2     7   501  2.772  0.091  1.005  0.103  0.006  0.028 =  4.005
+  warm_500         3     8   501  1.181  0.097  0.910  0.053  0.004  0.010 =  2.255
+  load_20          1    12   163  4.486  0.095  0.886  0.028  0.004  0.002 =  5.501
+  load_20          2    18   245  2.473  0.076  0.727  0.032  0.004  0.190 =  3.502
+  load_20          3    24   191  0.471  0.076  0.718  0.037  0.003  0.200 =  1.505
+  load_20          4    31    92  3.483  0.080  0.595  0.022  0.003  0.069 =  4.252
+  load_20          5    37    86  1.473  0.072  0.587  0.024  0.003  0.095 =  2.254
+  cold           median           2.109  1.236  5.166  0.024  0.003  0.213
+  warm_20        median           2.473  0.136  1.131  0.020  0.004  0.187
+  warm_500       median           2.772  0.091  1.005  0.076  0.004  0.028
+  load_20        median           2.473  0.076  0.718  0.028  0.003  0.095
+ Container kloudkart-live-05b-spark-1 Started 
