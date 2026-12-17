@@ -21,6 +21,8 @@ each file line by line. The first rule that applies wins:
   9 inserted
 A line stopped by rules 2-5, 7 or 8 is quarantined. If the same text is already quarantined for the same
 reason it is counted as dup_quarantined instead. Only an inserted row claims its event_id and signature.
+An inserted row with a quantity that is not a whole number above 0 (a view or cart add) is stored with quantity
+NULL, the text as sent in quantity_raw and is_quantity_invalid set.
 
 Signature: session, product_id, canonical event_type, event_time in UTC to the second. A row has none,
 and so cannot match, when session_id is blank or its time is dd/mm/yyyy (no seconds).
@@ -135,17 +137,24 @@ def table(title, names, pick, width=30):
     print(f"  {'total':{width}s}" + "".join(f"{tot[k]:13d}" for k in ORDER) + f"{sum(tot.values()):8d}")
 
 
+def stored_quantity(text):
+    """The quantity raw_events holds: a whole number above 0, otherwise empty (NULL). The text as sent is kept apart."""
+    text = text.strip()
+    return str(int(text)) if re.fullmatch(r"[+-]?\d+", text) and 0 < int(text) < 2 ** 31 else ""
+
+
 def export_lines(folder):
     """Every line with its outcome, and the values expected in raw_events when it is inserted."""
     router = Router(product_categories(folder)[0])
     w = csv.writer(sys.stdout)
     w.writerow(["source_file", "line_no", "outcome", "event_id", "event_time", "event_type",
-                "category", "category_source", "price_ghs", "extra_value", "raw_line"])
+                "category", "category_source", "price_ghs", "quantity", "extra_value", "raw_line"])
     for r, text in landed(folder):
         o, _ = router.route(r, text)
         price = cedis(r) if o == "inserted" else None
         values = [r.event_id, r.t.isoformat(), r.kind, *router.category(r),
-                  "" if price is None else price, *(r.f[len(FIELDS):] or [""])] if o == "inserted" else [""] * 7
+                  "" if price is None else price, stored_quantity(r.quantity),
+                  *(r.f[len(FIELDS):] or [""])] if o == "inserted" else [""] * 8
         w.writerow([r.file, r.line, o, *values, text])
 
 

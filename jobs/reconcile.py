@@ -70,13 +70,14 @@ def main():
         check("batches with unaccounted lines", bad == 0, str(bad))
 
         print("2. Stored rows against the oracle, line by line")
-        same_rows("raw_events: id, file, line, time, type, category, source, price, extra value",
+        same_rows("raw_events: id, file, line, time, type, category, source, price, quantity, extra value",
                   {(x["event_id"], x["source_file"], int(x["line_no"]),
                     datetime.fromisoformat(x["event_time"]).replace(tzinfo=timezone.utc), x["event_type"], x["category"],
-                    x["category_source"], Decimal(x["price_ghs"]) if x["price_ghs"] else None, x["extra_value"] or None)
+                    x["category_source"], Decimal(x["price_ghs"]) if x["price_ghs"] else None,
+                    int(x["quantity"]) if x["quantity"] else None, x["extra_value"] or None)
                    for x in lines if x["outcome"] == "inserted"},
                   set(q("SELECT event_id, source_file, source_line, event_time, event_type, category, "
-                        "category_source, unit_price_ghs, extra_value FROM raw_events")))
+                        "category_source, unit_price_ghs, quantity, extra_value FROM raw_events")))
         same_rows("quarantine_events: reason, file, line, hash of the original text",
                   {(x["outcome"], x["source_file"], int(x["line_no"]), hashlib.md5(x["raw_line"].encode()).hexdigest())
                    for x in lines if x["outcome"] in REASONS},
@@ -90,6 +91,8 @@ def main():
                   set(q("SELECT event_id, landed_at - event_time > interval '1800 s' FROM raw_events "
                         "WHERE landed_at - event_time > interval '300 s'")),
                   set(q("SELECT event_id, beyond_threshold FROM late_arrivals")))
+        mixed = q("SELECT count(*) FROM raw_events WHERE (quantity IS NULL) <> is_quantity_invalid")[0][0]
+        check("quantity is NULL exactly when it is flagged invalid", mixed == 0, str(mixed))
         left = q("SELECT count(*) FROM stg_events")[0][0]
         check("staging is empty", left == 0, str(left))
 

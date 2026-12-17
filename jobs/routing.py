@@ -86,7 +86,8 @@ WITH open AS (
         content_sig, extra_value, source_file, source_line, query_id, batch_id, landed_at)
     SELECT event_id, event_time, nullif(session_id, ''), nullif(customer_id, ''), nullif(product_id, ''),
            category, category_source, event_type,
-           quantity, unit_price_ghs, currency, nullif(device, ''), nullif(city, ''),
+           CASE WHEN quantity > 0 THEN quantity END,   -- 0, negative or unreadable: NULL; quantity_raw keeps what was sent
+           unit_price_ghs, currency, nullif(device, ''), nullif(city, ''),
            event_time_raw, quantity_raw, unit_price_raw, category_raw, event_type_raw,
            currency = 'GHp' AND unit_price_ghs IS NOT NULL, unit_price_ghs IS NULL, coalesce(quantity, 0) <= 0,
            content_sig, extra_value, source_file, line_no, query_id, batch_id, landed_at
