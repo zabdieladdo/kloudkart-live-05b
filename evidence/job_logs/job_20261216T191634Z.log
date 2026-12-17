@@ -1,0 +1,80 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 19:16:36 INFO SparkContext: Running Spark version 4.1.3
+26/12/16 19:16:36 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 19:16:36 INFO SparkContext: Java version 17.0.19+10
+26/12/16 19:16:36 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/16 19:16:36 INFO ResourceUtils: ==============================================================
+26/12/16 19:16:36 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 19:16:36 INFO ResourceUtils: ==============================================================
+26/12/16 19:16:36 INFO SparkContext: Submitted application: kloudkart-stream-events
+26/12/16 19:16:37 INFO SecurityManager: Changing view acls to: spark
+26/12/16 19:16:37 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 19:16:37 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 19:16:37 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 19:16:37 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 19:16:37 INFO Utils: Successfully started service 'sparkDriver' on port 42117.
+26/12/16 19:16:37 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 19:16:37 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 19:16:37 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 19:16:37 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 19:16:37 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 19:16:37 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-91dad741-e346-4fc3-8968-87975d98cf9d
+26/12/16 19:16:37 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 19:16:37 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 19:16:37 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 19:16:37 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 19:16:37 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 19:16:37 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 19:16:37 INFO SecurityManager: Changing view acls to: spark
+26/12/16 19:16:37 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 19:16:37 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 19:16:37 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 19:16:37 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 19:16:37 INFO Executor: Starting executor ID driver on host 14f6eb835e83
+26/12/16 19:16:37 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 19:16:37 INFO Executor: Java version 17.0.19+10
+26/12/16 19:16:37 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 19:16:37 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@5505525f for default.
+26/12/16 19:16:37 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 34715.
+26/12/16 19:16:37 INFO NettyBlockTransferService: Server created on 14f6eb835e83:34715
+26/12/16 19:16:37 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 19:16:37 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 14f6eb835e83, 34715, None)
+26/12/16 19:16:37 INFO BlockManagerMasterEndpoint: Registering block manager 14f6eb835e83:34715 with 1048.8 MiB RAM, BlockManagerId(driver, 14f6eb835e83, 34715, None)
+26/12/16 19:16:37 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 14f6eb835e83, 34715, None)
+26/12/16 19:16:37 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 14f6eb835e83, 34715, None)
+26/12/16 19:16:40 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+started: database=kloudkart_rb1 checkpoint=/opt/kloudkart/checkpoints/stream_events_kloudkart_rb1 query_id=e9e3f18e-41c5-4ff4-8a65-aa95d0159cb8 mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+26/12/16 19:17:07 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+batch 0: lines=203 inserted=200 set_aside=1 seconds=4.60 began=19:17:06.204248 parse_and_stage=4.551 route_and_store=0.046 commit=0.004
+26/12/16 19:17:10 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5955 milliseconds
+trigger 0: at=2026-12-16T19:17:05.000Z addBatch=5232 commitOffsets=129 getBatch=47 latestOffset=41 queryPlanning=443 triggerExecution=5942 walCommit=34 (ms)
+batch 1: lines=145 inserted=138 set_aside=5 seconds=0.96 began=19:17:11.120245 parse_and_stage=0.922 route_and_store=0.033 commit=0.003
+trigger 1: at=2026-12-16T19:17:10.956Z addBatch=1016 commitOffsets=30 getBatch=11 latestOffset=46 queryPlanning=15 triggerExecution=1152 walCommit=29 (ms)
+batch 2: lines=71 inserted=68 set_aside=0 seconds=0.92 began=19:17:15.123506 parse_and_stage=0.897 route_and_store=0.023 commit=0.005
+trigger 2: at=2026-12-16T19:17:15.001Z addBatch=974 commitOffsets=24 getBatch=8 latestOffset=29 queryPlanning=11 triggerExecution=1071 walCommit=23 (ms)
+batch 3: lines=142 inserted=139 set_aside=1 seconds=0.74 began=19:17:20.113491 parse_and_stage=0.704 route_and_store=0.029 commit=0.003
+trigger 3: at=2026-12-16T19:17:20.001Z addBatch=778 commitOffsets=24 getBatch=8 latestOffset=26 queryPlanning=9 triggerExecution=873 walCommit=26 (ms)
+batch 4: lines=197 inserted=190 set_aside=2 seconds=0.86 began=19:17:25.100892 parse_and_stage=0.811 route_and_store=0.045 commit=0.003
+trigger 4: at=2026-12-16T19:17:25.001Z addBatch=893 commitOffsets=25 getBatch=6 latestOffset=25 queryPlanning=8 triggerExecution=984 walCommit=23 (ms)
+batch 5: lines=103 inserted=100 set_aside=2 seconds=0.68 began=19:17:30.097205 parse_and_stage=0.647 route_and_store=0.031 commit=0.003
+trigger 5: at=2026-12-16T19:17:30.000Z addBatch=712 commitOffsets=25 getBatch=7 latestOffset=28 queryPlanning=8 triggerExecution=805 walCommit=21 (ms)
+batch 6: lines=88 inserted=81 set_aside=5 seconds=0.71 began=19:17:35.089431 parse_and_stage=0.686 route_and_store=0.023 commit=0.003
+trigger 6: at=2026-12-16T19:17:35.001Z addBatch=738 commitOffsets=28 getBatch=6 latestOffset=26 queryPlanning=8 triggerExecution=829 walCommit=20 (ms)
+batch 7: lines=145 inserted=139 set_aside=4 seconds=0.71 began=19:17:40.090529 parse_and_stage=0.676 route_and_store=0.035 commit=0.003
+trigger 7: at=2026-12-16T19:17:40.001Z addBatch=740 commitOffsets=25 getBatch=5 latestOffset=26 queryPlanning=8 triggerExecution=829 walCommit=20 (ms)
+batch 8: lines=113 inserted=110 set_aside=1 seconds=0.66 began=19:17:45.087892 parse_and_stage=0.630 route_and_store=0.028 commit=0.003
+trigger 8: at=2026-12-16T19:17:45.001Z addBatch=685 commitOffsets=27 getBatch=6 latestOffset=25 queryPlanning=7 triggerExecution=775 walCommit=24 (ms)
+batch 9: lines=224 inserted=219 set_aside=3 seconds=0.61 began=19:17:50.095334 parse_and_stage=0.570 route_and_store=0.038 commit=0.003
+trigger 9: at=2026-12-16T19:17:50.001Z addBatch=637 commitOffsets=25 getBatch=6 latestOffset=35 queryPlanning=6 triggerExecution=732 walCommit=20 (ms)
+batch 10: lines=108 inserted=105 set_aside=1 seconds=0.70 began=19:17:55.086900 parse_and_stage=0.667 route_and_store=0.028 commit=0.003
+trigger 10: at=2026-12-16T19:17:55.001Z addBatch=722 commitOffsets=27 getBatch=6 latestOffset=27 queryPlanning=8 triggerExecution=812 walCommit=20 (ms)
+batch 11: lines=103 inserted=101 set_aside=1 seconds=0.59 began=19:18:00.091573 parse_and_stage=0.560 route_and_store=0.025 commit=0.004
+trigger 11: at=2026-12-16T19:18:00.000Z addBatch=614 commitOffsets=23 getBatch=7 latestOffset=30 queryPlanning=7 triggerExecution=705 walCommit=23 (ms)
+batch 12: lines=84 inserted=82 set_aside=0 seconds=0.64 began=19:18:05.088431 parse_and_stage=0.602 route_and_store=0.034 commit=0.003
+trigger 12: at=2026-12-16T19:18:05.000Z addBatch=664 commitOffsets=23 getBatch=5 latestOffset=28 queryPlanning=8 triggerExecution=751 walCommit=19 (ms)
+batch 13: lines=177 inserted=167 set_aside=1 seconds=0.61 began=19:18:10.082604 parse_and_stage=0.571 route_and_store=0.034 commit=0.003
+trigger 13: at=2026-12-16T19:18:10.000Z addBatch=632 commitOffsets=21 getBatch=5 latestOffset=25 queryPlanning=6 triggerExecution=712 walCommit=20 (ms)
+batch 14: lines=93 inserted=90 set_aside=2 seconds=0.80 began=19:18:15.091070 parse_and_stage=0.763 route_and_store=0.031 commit=0.004
+exit=137
+bash: line 1:    28 Killed                  spark-submit /opt/kloudkart/jobs/stream_events.py

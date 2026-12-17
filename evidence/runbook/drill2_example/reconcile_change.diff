@@ -1,0 +1,11 @@
+--- jobs.before/reconcile.py	2026-12-16 18:27:27.693611447 +0000
++++ jobs/reconcile.py	2026-12-16 19:20:26.777367294 +0000
+@@ -84,7 +84,7 @@
+ 
+         print("3. PostgreSQL against itself")
+         same_rows("scoreboard = raw_events by minute, category, event_type",
+-                  set(q("SELECT date_trunc('minute', event_time), category, event_type, count(*) FROM raw_events GROUP BY 1, 2, 3")),
++                  set(q("SELECT date_bin('5 minutes', event_time, timestamptz '2000-01-01 00:00+00'), category, event_type, count(*) FROM raw_events GROUP BY 1, 2, 3")),
+                   set(q("SELECT minute, category, event_type, n FROM scoreboard")))
+         same_rows("late_arrivals = raw_events more than 300 s late",
+                   set(q("SELECT event_id, landed_at - event_time > interval '1800 s' FROM raw_events "

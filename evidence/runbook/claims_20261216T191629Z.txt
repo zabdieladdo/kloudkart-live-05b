@@ -1,0 +1,47 @@
+Checks of the runbook's claims, 2026-12-16T19:27:58Z
+input: 200 files, 15832 lines
+1. New database from sql/001 to 005, new checkpoint
+psql:<stdin>:6: NOTICE:  table "scoreboard_v2" does not exist, skipping
+    job exit 0
+    batch 0: lines=15832 inserted=15149 set_aside=362 seconds=40.96 began=19:28:10.459071 parse_and_stage=5.967 route_and_store=34.980 commit=0.008
+    stopped
+    stored 15149, scoreboard 15149, quarantined 362, batches 1, staging 0
+      DIFF quarantine_events: reason, file, line, hash of the original text: expected=363 actual=362 missing=1 unexpected=0
+    RESULT: FAIL, 1 checks differ
+2. Checkpoint lost, database intact: every file is read again
+    job exit 0
+    batch 0: lines=15832 inserted=0 set_aside=362 seconds=7.73 began=19:29:05.232571 parse_and_stage=7.142 route_and_store=0.577 commit=0.006
+    stopped
+    stored 15149, scoreboard 15149, quarantined 362, batches 2, staging 0
+      DIFF quarantine_events: reason, file, line, hash of the original text: expected=363 actual=362 missing=1 unexpected=0
+    RESULT: FAIL, 1 checks differ
+3. Database emptied (same name), checkpoint kept
+psql:<stdin>:6: NOTICE:  table "scoreboard_v2" does not exist, skipping
+    job exit 0
+    stopped
+    stored 0, scoreboard 0, quarantined 0, batches 0, staging 0
+4. Then a new checkpoint for the empty database
+    job exit 0
+    batch 0: lines=15832 inserted=15149 set_aside=362 seconds=42.91 began=19:29:41.269820 parse_and_stage=7.001 route_and_store=35.903 commit=0.006
+    stopped
+    stored 15149, scoreboard 15149, quarantined 362, batches 1, staging 0
+      DIFF quarantine_events: reason, file, line, hash of the original text: expected=363 actual=362 missing=1 unexpected=0
+    RESULT: FAIL, 1 checks differ
+5. Old job code on the switched scoreboard: a CHECK violation, run twice
+psql:<stdin>:6: NOTICE:  table "scoreboard_v2" does not exist, skipping
+    job exit 1
+    DETAIL:  Failing row contains (2026-12-16 19:07:00+00, Phones and Accessories, view, 6).
+    psycopg.errors.CheckViolation: new row for relation "scoreboard" violates check constraint "scoreboard_v2_minute_check"
+    stored 0, scoreboard 0, quarantined 0, batches 0, staging 15832
+    job exit 1
+    DETAIL:  Failing row contains (2026-12-16 19:07:00+00, Phones and Accessories, view, 6).
+    psycopg.errors.CheckViolation: new row for relation "scoreboard" violates check constraint "scoreboard_v2_minute_check"
+    stored 0, scoreboard 0, quarantined 0, batches 0, staging 15832
+6. Code corrected, same checkpoint
+    job exit 0
+    batch 0: lines=15832 inserted=15149 set_aside=362 seconds=39.39 began=19:32:20.131838 parse_and_stage=6.933 route_and_store=32.448 commit=0.005
+    stopped
+    stored 15149, scoreboard 15149, quarantined 362, batches 1, staging 0
+      DIFF quarantine_events: reason, file, line, hash of the original text: expected=363 actual=362 missing=1 unexpected=0
+    RESULT: FAIL, 1 checks differ
+throwaway database, folder and checkpoints removed

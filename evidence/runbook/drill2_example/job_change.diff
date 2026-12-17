@@ -1,0 +1,11 @@
+--- jobs.before/stream_events.py	2026-12-16 18:53:54.577012666 +0000
++++ jobs/stream_events.py	2026-12-16 19:20:26.776928402 +0000
+@@ -239,7 +239,7 @@
+ 
+ MOVE_SCOREBOARD = """
+ INSERT INTO scoreboard AS b (minute, category, event_type, n)
+-SELECT date_trunc('minute', event_time), category, event_type, count(*) FROM stored GROUP BY 1, 2, 3
++SELECT date_bin('5 minutes', event_time, timestamptz '2000-01-01 00:00+00'), category, event_type, count(*) FROM stored GROUP BY 1, 2, 3
+ ON CONFLICT (minute, category, event_type) DO UPDATE SET n = b.n + excluded.n
+ """
+ 
