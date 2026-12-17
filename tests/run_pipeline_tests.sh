@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Repeatable pipeline tests. Run from anywhere on the host:  bash tests/run_pipeline_tests.sh
 #
-# Input: the 60 files in the landing manifest, checked against it and copied, so later files in landing/
-# do not change the result. Uses its own database, checkpoints and landing copy in the containers and
-# removes them at the end. The real tables, checkpoint and landing/ are only read.
+# Input: the 60 sample files shipped in tests/fixtures/landing_60/, checked against tests/fixtures/landing_60.sha256
+# and copied to a temporary folder. Each copy's modification time is set from the clock in its file name
+# (events_<seq>_<yyyymmddThhmmss>.csv, UTC), so landing order and lateness are the same on every machine.
+# Uses its own database, checkpoints and landing copy in the containers and removes them at the end. The real
+# tables, checkpoints and landing/ are not used.
 # TEST 6 kills the job with SIGKILL twice over: inside the routing transaction, and after that
 # transaction but before Spark recorded the batch (produced by removing the test checkpoint's last commit).
 # Output: evidence/pipeline/tests_<UTC>.txt. Exit code 1 if any test fails.
@@ -11,7 +13,8 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONDONTWRITEBYTECODE=1
 
-MANIFEST=evidence/findings/landing_manifest_20261216T153053Z.sha256
+FIXTURES=tests/fixtures/landing_60
+MANIFEST=tests/fixtures/landing_60.sha256
 DB=kloudkart_test_$$
 BOX=/tmp/$DB                                    # in the Spark container
 INPUT=$(mktemp -d)                              # on the host, for the oracle
@@ -44,6 +47,20 @@ signal_job() { docker compose exec -T spark bash -c "for p in \$(pgrep -f '$2');
 clean_stop() { signal_job TERM '^python3 .*stream_events.py'; }
 hard_kill()  { signal_job KILL 'stream_events.py|pyspark'; }
 
+# Events the oracle stores that landed more than 300 s after they happened, by the copies' modification times.
+late_expected() { python3 -I tools/oracle.py "$INPUT/landing" --lines | python3 -c "
+import csv, hashlib, os, sys
+from datetime import datetime, timezone
+rows = []
+for r in csv.DictReader(sys.stdin):
+    if r['outcome'] != 'inserted':
+        continue
+    delay = os.stat(os.path.join(sys.argv[1], r['source_file'])).st_mtime - datetime.fromisoformat(r['event_time']).replace(tzinfo=timezone.utc).timestamp()
+    if delay > 300:
+        rows.append(f\"{r['event_id']}:{'true' if delay > 1800 else 'false'}\")
+rows.sort(key=lambda t: t.encode())
+print(len(rows), hashlib.md5(','.join(rows).encode()).hexdigest() if rows else '-')" "$INPUT/landing"; }
+
 cleanup() {
     docker compose exec -T spark bash -c "rm -rf '$BOX'" < /dev/null
     admin -c "DROP DATABASE IF EXISTS $DB WITH (FORCE)" < /dev/null
@@ -53,12 +70,16 @@ trap cleanup EXIT
 
 run_tests() {
     echo "Pipeline tests, $(date -u +%FT%TZ). Functional tests, not measurements."
-    (cd landing && sha256sum -c --quiet "../$MANIFEST") || { echo "input does not match the manifest"; return 1; }
+    (cd "$FIXTURES" && sha256sum -c --quiet ../landing_60.sha256) || { echo "fixtures do not match the manifest"; return 1; }
     mkdir "$INPUT/landing"
-    awk '{print $2}' "$MANIFEST" | (cd landing && xargs cp -p -t "$INPUT/landing")
+    awk '{print $2}' "$MANIFEST" | (cd "$FIXTURES" && xargs cp -t "$INPUT/landing")
+    for f in "$INPUT"/landing/*.csv; do                  # modification time = the clock in the file name, UTC
+        t=$(basename "$f" | sed -E 's/^events_[0-9]+_([0-9]{4})([0-9]{2})([0-9]{2})T([0-9]{2})([0-9]{2})([0-9]{2})\.csv$/\1-\2-\3T\4:\5:\6Z/')
+        touch -d "$t" "$f" || { echo "cannot set the time of $f"; return 1; }
+    done
     docker compose exec -T spark mkdir -p "$BOX" < /dev/null
     tar --format=posix -C "$INPUT" -cf - landing | docker compose exec -T spark tar -C "$BOX" -xf -
-    echo "input: $(ls "$INPUT/landing" | wc -l) files, $(cat "$INPUT"/landing/* | wc -l) lines; database $DB"
+    echo "input: $(ls "$INPUT/landing" | wc -l) files, $(cat "$INPUT"/landing/* | wc -l) lines, times from the file names; database $DB"
 
     echo; echo "TEST 1: one batch matches the oracle"
     CHECKPOINT=ck1; new_db
@@ -66,6 +87,14 @@ run_tests() {
     reconcile; expect "reconcile exit code" 0 $?
     local one; one=$(contents); echo "    $(counts); contents $one"
     expect "ingested_files: files, lines" "60 4776" "$(sql -c "SELECT count(*) || ' ' || sum(lines) FROM ingested_files")"
+    # Lateness depends on landing times, so the job is compared with the oracle under the same times, not with a fixed count.
+    expect "late_arrivals equal the oracle's events more than 300 s late (count, hash)" "$(late_expected)" \
+        "$(sql -c "SELECT count(*) || ' ' || coalesce(md5(string_agg(event_id || ':' || beyond_threshold, ',' ORDER BY event_id COLLATE \"C\")), '-') FROM late_arrivals")"
+    expect "views and cart adds with quantity <= 0: stored NULL, value as sent kept, flagged; no purchase, none <= 0 stored" \
+        "29 29 0 -2:11,-1:9,0:9 0" "$(sql -c "SELECT count(*) || ' ' || count(*) FILTER (WHERE is_quantity_invalid) || ' ' ||
+            count(*) FILTER (WHERE event_type = 'purchase') FROM raw_events WHERE quantity IS NULL") $(sql -c "SELECT
+            string_agg(quantity_raw || ':' || n, ',' ORDER BY quantity_raw::int) FROM (SELECT quantity_raw, count(*) n FROM raw_events
+            WHERE quantity IS NULL GROUP BY 1) a") $(sql -c "SELECT count(*) FROM raw_events WHERE quantity <= 0")"
 
     echo; echo "TEST 2: batches of 7 files store the same as one batch"
     CHECKPOINT=ck2; new_db
@@ -231,7 +260,7 @@ print(','.join(f'{n} {o}' for o, n in sorted(collections.Counter(r['outcome'] fo
     expect "single process: same outcome" "1 raw, 2 quarantined, 1 on scoreboard, 1 batches" "$(counts)"
     reconcile; expect "single process: reconcile exit code" 0 $?
 
-    echo; (cd landing && sha256sum -c --quiet "../$MANIFEST") && echo "landing/: the 60 files still match the manifest"
+    echo; (cd "$FIXTURES" && sha256sum -c --quiet ../landing_60.sha256) && echo "fixtures: the 60 files still match the manifest"
     [ $FAILED = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL, $FAILED checks"
     return $((FAILED > 0))
 }
