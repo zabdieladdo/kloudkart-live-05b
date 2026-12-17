@@ -2,6 +2,7 @@
 """Figures for load-test steps written by tools/run_load.sh. Host, standard library only.
     python3 tools/load_summary.py evidence/load/spark_26_<UTC>            one step
     python3 tools/load_summary.py --table evidence/load                   every step, as a Markdown table
+    python3 tools/load_summary.py --brief evidence/load                   the brief's five columns, as a Markdown table
 Rows a second count every line of the files: data rows, header lines and canaries. p95 is nearest-rank.
 """
 import csv, glob, math, re, sys
@@ -30,7 +31,9 @@ def step(base):
     wrote = re.search(r"([\d,]+) file\(s\), ([\d,]+) row", open(base + ".feed.txt").read())
     result = re.findall(r"^RESULT: (.*)", text, re.M)
     m = re.search(r"engine=(\w+) asked=(\d+)", text)
-    return {"engine": m[1], "asked": int(m[2]),
+    lost = re.search(r"not visible after (\d+) s", open(base + ".probe.txt").read())
+    return {"timed out": f"canary {len(canary) + 1} not visible after {lost[1]} s, canaries {len(canary) + 2} to 10 not sent" if lost else "",
+            "lower bound": float(lost[1]) if lost else None,"engine": m[1], "asked": int(m[2]),
             "generator rows/s": f"{int(wrote[2].replace(',', '')) / (end - start):.0f}",
             "landed rows/s": f"{sum(n for n, l, i in files if start <= l <= end) / (end - start):.0f}",
             "ingested rows/s": f"{sum(n for n, l, i in files if start <= i <= end) / (end - start):.0f}",
@@ -46,15 +49,28 @@ def step(base):
             "reconcile": result[-1] if result else "NOT RUN"}
 
 
-if sys.argv[1] == "--table":
+def brief(r):
+    """Asked-for rate, achieved landed and ingested rates, latency, backlog at stop."""
+    worst = r["canary p50/p95/max s"].split(" / ")
+    latency = f"p50 {worst[0]} s, max {worst[2]} s"
+    if r["lower bound"]:
+        latency = f"at least {r['lower bound']:.0f} s ({r['timed out']}; measured {r['canaries']}: max {worst[2]} s)"
+    return {"engine": r["engine"], "asked-for rows/s": r["asked"], "achieved landed rows/s": r["landed rows/s"],
+            "achieved ingested rows/s": r["ingested rows/s"], "latency, 10 canaries": latency,
+            "backlog at feed stop, files": r["files waiting at feed end"], "drain s": r["drain s"]}
+
+
+if sys.argv[1] in ("--table", "--brief"):
     rows = []
     for f in glob.glob(sys.argv[2] + "/*.files.csv"):
         rows.append(step(f[:-len(".files.csv")]))
     rows.sort(key=lambda r: (r["engine"] != "spark", r["asked"]))
+    rows = [brief(r) if sys.argv[1] == "--brief" else {k: v for k, v in r.items() if k not in ("timed out", "lower bound")} for r in rows]
     print("| " + " | ".join(rows[0]) + " |\n|" + "---|" * len(rows[0]))
     for r in rows:
         print("| " + " | ".join(str(v) for v in r.values()) + " |")
 else:
     print("== figures")
     for k, v in step(sys.argv[1]).items():
+        if k in ("timed out", "lower bound"): continue
         print(f"  {k:34s} {v}")
