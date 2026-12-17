@@ -27,7 +27,7 @@ run() {
         { echo "landing_$NAME or $PGDATABASE already exists; use a new name"; return 1; }
     trap restore EXIT
     mkdir "landing_$NAME"; admin -c "CREATE DATABASE $PGDATABASE"
-    for f in sql/001_schema.sql sql/002_product_category.sql sql/003_staging.sql; do sql -f - < $f; done
+    for f in sql/0*.sql; do sql -f - < $f; done
     docker compose up -d --no-deps spark 2>&1 | tail -1
     echo "host: $(nproc) CPUs, $(free -g | awk '/Mem/ {print $2}') GiB, $(uname -r)"
     docker inspect $SPARK $DBC --format '{{.Name}} image={{.Config.Image}} cpus={{.HostConfig.NanoCpus}}e-9 (0 = no limit) memory={{.HostConfig.Memory}} bytes (0 = no limit)'

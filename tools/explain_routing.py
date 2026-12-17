@@ -1,7 +1,6 @@
 r"""Runs the job's routing transaction on a batch left in stg_events, each statement under
 EXPLAIN (ANALYZE, BUFFERS), then rolls back. Run in the Spark container, against a throwaway database:
-    docker compose exec -T -e PGDATABASE=<db> spark bash -c \
-        'PYTHONPATH=$(echo $SPARK_HOME/python $SPARK_HOME/python/lib/py4j-*.zip | tr " " :) python3 -' < tools/explain_routing.py
+    docker compose exec -T -e PGDATABASE=<db> spark python3 - < tools/explain_routing.py
 Prints a time per statement, then the plans of the statements that took over 0.5 s (--all prints every plan)."""
 import re
 import sys
@@ -9,7 +8,7 @@ import time
 
 sys.path.insert(0, "/opt/kloudkart/jobs")
 import psycopg  # noqa: E402
-import stream_events as job  # noqa: E402
+import routing as job  # noqa: E402
 
 steps, plans = [], []
 with psycopg.connect() as conn, conn.cursor() as cur:
@@ -39,6 +38,7 @@ with psycopg.connect() as conn, conn.cursor() as cur:
     run("MOVE_SCOREBOARD", job.MOVE_SCOREBOARD)
     run("LOG_LATE", job.LOG_LATE, {"log": job.LATE_LOG_SECONDS, "settled": job.SETTLED_SECONDS})
     run("QUARANTINE_AND_COUNT", job.QUARANTINE_AND_COUNT, key)
+    run("RECORD_FILES", job.RECORD_FILES)
     run("CLEAR_STAGING", job.CLEAR_STAGING, key)
     conn.rollback()
 
