@@ -63,7 +63,7 @@ def message(kind, lag, waiting, oldest, readable, state, args):
     m["From"], m["To"] = os.environ.get("ALERT_FROM", "freshness@kloudkart.example"), os.environ.get("ALERT_TO", "oncall@kloudkart.example")
     database = os.environ["PGDATABASE"]
     if kind in ("FIRED", "REMINDER"):
-        again = "STILL STALE" if kind == "REMINDER" else "STALE"
+        again = "STILL FIRING" if kind == "REMINDER" else "FIRING"
         m["Subject"] = f"{again}: the live scoreboard is {lag:.0f} s behind ({database})"
         m.set_content(f"""The live scoreboard {"is still not" if kind == "REMINDER" else "has stopped being"} up to date.
 
