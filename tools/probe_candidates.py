@@ -32,7 +32,7 @@ class Row:
         self.file, self.seq, self.line, self.f = file, seq, line, f
         for c, v in zip(COLS, f):
             setattr(self, c, v)
-        if len(f) == 12:
+        if len(f) >= 12:
             self.kind = TYPES.get(self.event_type.strip().lower(), "UNMAPPED:" + self.event_type)
             self.t = parse_time(self.event_time)
 

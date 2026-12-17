@@ -16,6 +16,8 @@ The routing rules are the ones in tools/oracle.py. Connection details come from 
 PGDATABASE, PGUSER and PGPASSWORD, and are never printed.
 """
 import argparse
+import functools
+import operator
 import os
 import signal
 import time
@@ -26,8 +28,8 @@ from pyspark.sql import SparkSession, Window
 from pyspark.sql import functions as F
 from pyspark.sql.types import StringType, StructField, StructType
 
-FIELDS = ["event_id", "event_time", "session_id", "customer_id", "product_id", "category",
-          "event_type", "quantity", "unit_price", "currency", "device", "city"]
+from feed_format import EXTRA_FIELDS, FIELDS, header_tests, width_outcomes
+
 CORRUPT = "_corrupt_record"
 
 EVENT_TYPES = {
@@ -51,7 +53,7 @@ def read_landing(spark, landing_dir, max_files):
         spark.readStream.format("csv").schema(schema)
         .option("header", "false")                      # some files have none; headers are routed out
         .option("mode", "PERMISSIVE")
-        .option("columnNameOfCorruptRecord", CORRUPT)   # set when a line has not exactly 12 fields
+        .option("columnNameOfCorruptRecord", CORRUPT)   # set when a line has other than 12 fields
         .option("escape", '"')
         .option("pathGlobFilter", "*.csv")
         .option("maxFilesPerTrigger", max_files)
@@ -85,9 +87,22 @@ def parse(df, query_id, batch_id):
                    F.col(CORRUPT).isNotNull().alias("is_malformed"), clean(CORRUPT).alias("malformed_line"),
                    *[clean(c).alias(c) for c in FIELDS])
 
-    is_header = F.lit(True)
-    for c in FIELDS:
-        is_header = is_header & (F.col(c) == c)
+    # For a line with other than 12 fields Spark keeps the first 12 and the original text. Parsing that text
+    # again with one more column tells whether it has exactly 13 fields, and gives the last one.
+    wide = [f"f{i}" for i in range(len(FIELDS) + EXTRA_FIELDS)]
+    df = df.withColumn("wide", F.from_csv("malformed_line", ", ".join(f"{c} STRING" for c in [*wide, CORRUPT]),
+                                          {"mode": "PERMISSIVE", "columnNameOfCorruptRecord": CORRUPT, "escape": '"'}))
+    # Commas outside quotes, plus one.
+    n_fields = F.length(F.regexp_replace(F.regexp_replace("malformed_line", '"([^"]|"")*"', ""), "[^,]", "")) + 1
+    fields_in_line = (F.when(~F.col("is_malformed"), F.lit(len(FIELDS)))
+                      .when(F.col(f"wide.{CORRUPT}").isNull(), F.lit(len(FIELDS) + 1)).otherwise(n_fields))
+    df = df.withColumn("is_header", functools.reduce(operator.and_, header_tests(F.col)))
+    # Names on the file's first line when that is a header, else the documented 12.
+    header_width = F.coalesce(F.max(F.when(F.col("is_header") & (F.col("line_no") == 1), fields_in_line))
+                              .over(Window.partitionBy("file_path")), F.lit(len(FIELDS)))
+    is_short, is_too_long = width_outcomes(fields_in_line, header_width)
+    df = (df.withColumn("fields_in_line", fields_in_line).withColumn("is_short", is_short)
+            .withColumn("is_too_long", is_too_long))
 
     as_written = F.to_csv(F.struct(*FIELDS), {"escape": '"', "emptyValue": "",
                                               "ignoreLeadingWhiteSpace": "false",
@@ -123,8 +138,11 @@ def parse(df, query_id, batch_id):
         F.regexp_extract(file_name, r"^events_(\d+)_", 1).try_cast("long").alias("file_seq"),
         "landed_at",
         F.when(F.col("is_malformed"), F.col("malformed_line")).otherwise(as_written).alias("raw_line"),
-        is_header.alias("is_header"),
-        "is_malformed",
+        "is_header",
+        F.col("is_short").alias("is_malformed"),
+        "is_too_long",
+        F.when(~F.col("is_short") & ~F.col("is_too_long") & (F.col("fields_in_line") > len(FIELDS)),
+               F.col(f"wide.{wide[-1]}")).alias("extra_value"),
         "event_id",
         F.col("event_time").alias("event_time_raw"),
         "session_id", "customer_id", "product_id",
@@ -158,6 +176,7 @@ SELECT s.*,
        row_number() OVER (ORDER BY s.landed_at, s.file_seq NULLS LAST, s.source_file, s.line_no) AS ord,
        CASE WHEN s.is_header THEN 'header_line'
             WHEN s.is_malformed THEN 'truncated_row'
+            WHEN s.is_too_long THEN 'unexpected_columns'
             WHEN s.event_time IS NULL THEN 'bad_event_time'
             WHEN s.event_type IS NULL OR coalesce(p.category, s.category_feed) IS NULL THEN 'unmapped_value'
             WHEN s.event_type = 'purchase' AND coalesce(s.quantity, 0) <= 0 THEN 'invalid_purchase_quantity'
@@ -172,10 +191,10 @@ PREPARE = [
     "CREATE INDEX ON routed (event_id) WHERE outcome IS NULL",
     "ANALYZE routed",
     """CREATE TEMP TABLE stored (event_id text, event_time timestamptz, category text, event_type text,
-                                 landed_at timestamptz) ON COMMIT DROP""",
+                                 landed_at timestamptz, source_file text, source_line integer) ON COMMIT DROP""",
 ]
 
-# The three steps below repeat until every line has an outcome. A line is only judged once every earlier
+# The four steps below repeat until every line has an outcome. A line is only judged once every earlier
 # line that could affect it has been, so the result is the same as reading the lines one by one.
 
 # The id is taken, by an earlier batch or an earlier line.
@@ -217,22 +236,26 @@ WITH open AS (
         quantity, unit_price_ghs, currency, device, city,
         event_time_raw, quantity_raw, unit_price_raw, category_raw, event_type_raw,
         is_price_converted, is_price_unusable, is_quantity_invalid,
-        content_sig, source_file, source_line, query_id, batch_id, landed_at)
+        content_sig, extra_value, source_file, source_line, query_id, batch_id, landed_at)
     SELECT event_id, event_time, nullif(session_id, ''), nullif(customer_id, ''), nullif(product_id, ''),
            category, category_source, event_type,
            quantity, unit_price_ghs, currency, nullif(device, ''), nullif(city, ''),
            event_time_raw, quantity_raw, unit_price_raw, category_raw, event_type_raw,
            currency = 'GHp' AND unit_price_ghs IS NOT NULL, unit_price_ghs IS NULL, coalesce(quantity, 0) <= 0,
-           content_sig, source_file, line_no, query_id, batch_id, landed_at
+           content_sig, extra_value, source_file, line_no, query_id, batch_id, landed_at
     FROM ready
     ON CONFLICT (event_id) DO NOTHING
-    RETURNING event_id, event_time, category, event_type, landed_at
-), keep AS (
-    INSERT INTO stored SELECT * FROM ins
+    RETURNING event_id, event_time, category, event_type, landed_at, source_file, source_line
 )
+INSERT INTO stored SELECT * FROM ins
+"""
+
+# Separate from STORE_NEW on purpose. Inside it PostgreSQL expects 3 new rows whatever the batch size and
+# joins them row by row, which took 30 s for 15,000 rows. Here it sees the real size of both tables.
+MARK_STORED = """
 UPDATE routed r SET outcome = 'inserted'
-FROM ready JOIN ins USING (event_id)
-WHERE r.ord = ready.ord
+FROM stored s
+WHERE r.outcome IS NULL AND r.source_file = s.source_file AND r.line_no = s.source_line
 """
 
 OPEN_LINES = "SELECT count(*) FROM routed WHERE outcome IS NULL"
@@ -252,7 +275,7 @@ WHERE delay > %(log)s
 
 QUARANTINE_AND_COUNT = """
 WITH held AS (
-    SELECT * FROM routed WHERE outcome IN ('truncated_row', 'bad_event_time', 'unmapped_value',
+    SELECT * FROM routed WHERE outcome IN ('truncated_row', 'unexpected_columns', 'bad_event_time', 'unmapped_value',
         'invalid_purchase_quantity', 'id_reused', 'suspected_content_duplicate')
 ), q AS (
     INSERT INTO quarantine_events (query_id, batch_id, source_file, line_no, raw_line, reason)
@@ -262,6 +285,7 @@ WITH held AS (
 ), stored_reasons AS (
     SELECT count(*) AS total,
            count(*) FILTER (WHERE reason = 'truncated_row') AS truncated_row,
+           count(*) FILTER (WHERE reason = 'unexpected_columns') AS unexpected_columns,
            count(*) FILTER (WHERE reason = 'bad_event_time') AS bad_event_time,
            count(*) FILTER (WHERE reason = 'unmapped_value') AS unmapped_value,
            count(*) FILTER (WHERE reason = 'invalid_purchase_quantity') AS invalid_purchase_quantity,
@@ -277,7 +301,7 @@ WITH held AS (
 UPDATE processed_batches b
 SET lines = seen.lines, headers = seen.headers, dup_id = seen.dup_id,
     inserted = (SELECT count(*) FROM stored),
-    truncated_row = s.truncated_row, bad_event_time = s.bad_event_time, unmapped_value = s.unmapped_value,
+    truncated_row = s.truncated_row, unexpected_columns = s.unexpected_columns, bad_event_time = s.bad_event_time, unmapped_value = s.unmapped_value,
     invalid_purchase_quantity = s.invalid_purchase_quantity, id_reused = s.id_reused,
     suspected_content_duplicate = s.suspected_content_duplicate,
     dup_quarantined = (SELECT count(*) FROM held) - s.total
@@ -303,6 +327,7 @@ def route_and_store(query_id, batch_id):
             cur.execute(ROUTE_KNOWN_IDS)
             cur.execute(ROUTE_KNOWN_CONTENT)
             cur.execute(STORE_NEW)
+            cur.execute(MARK_STORED)
         cur.execute(MOVE_SCOREBOARD)
         cur.execute(LOG_LATE, {"log": LATE_LOG_SECONDS, "settled": SETTLED_SECONDS})
         counts = cur.execute(QUARANTINE_AND_COUNT, key).fetchone()

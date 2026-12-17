@@ -21,9 +21,9 @@ from decimal import Decimal
 import psycopg
 
 COUNTS = {"header_line": "headers"}      # oracle name -> processed_batches column, where they differ
-REASONS = ["truncated_row", "bad_event_time", "unmapped_value", "invalid_purchase_quantity",
+REASONS = ["truncated_row", "unexpected_columns", "bad_event_time", "unmapped_value", "invalid_purchase_quantity",
            "id_reused", "suspected_content_duplicate"]
-OUTCOMES = ["header_line", *REASONS[:4], "dup_id", *REASONS[4:], "dup_quarantined", "inserted"]
+OUTCOMES = ["header_line", *REASONS[:5], "dup_id", *REASONS[5:], "dup_quarantined", "inserted"]
 
 failed = 0
 
@@ -70,13 +70,13 @@ def main():
         check("batches with unaccounted lines", bad == 0, str(bad))
 
         print("2. Stored rows against the oracle, line by line")
-        same_rows("raw_events: id, file, line, time, type, category, source, price",
+        same_rows("raw_events: id, file, line, time, type, category, source, price, extra value",
                   {(x["event_id"], x["source_file"], int(x["line_no"]),
                     datetime.fromisoformat(x["event_time"]).replace(tzinfo=timezone.utc), x["event_type"], x["category"],
-                    x["category_source"], Decimal(x["price_ghs"]) if x["price_ghs"] else None)
+                    x["category_source"], Decimal(x["price_ghs"]) if x["price_ghs"] else None, x["extra_value"] or None)
                    for x in lines if x["outcome"] == "inserted"},
                   set(q("SELECT event_id, source_file, source_line, event_time, event_type, category, "
-                        "category_source, unit_price_ghs FROM raw_events")))
+                        "category_source, unit_price_ghs, extra_value FROM raw_events")))
         same_rows("quarantine_events: reason, file, line, hash of the original text",
                   {(x["outcome"], x["source_file"], int(x["line_no"]), hashlib.md5(x["raw_line"].encode()).hexdigest())
                    for x in lines if x["outcome"] in REASONS},

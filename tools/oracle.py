@@ -6,13 +6,16 @@ Usage:  python3 -I tools/oracle.py ./landing > evidence/findings/oracle_<UTC>.tx
 
 Files are read in landing order (modification time to the millisecond, then the number in the name), and
 each file line by line. The first rule that applies wins:
-  1 header_line                  the line is the header text
-  2 truncated_row                not exactly 12 fields (no landed row has more than 12)
+  1 header_line                  the first 12 fields are the field names (jobs/feed_format.py); more may follow
+  2 truncated_row                fewer than 12 fields, or fewer than the file's header has
+    unexpected_columns           more fields than the file's header has (12 when there is no header), or more than 13
+                                 (jobs/feed_format.py). A line with 13 fields under a header of 13 names is used:
+                                 the first 12 are the event, the 13th is kept as extra_value
   3 bad_event_time               event_time cannot be read
   4 unmapped_value               event_type not on the list, or category not on the list while the
                                  product is unknown
   5 invalid_purchase_quantity    purchase with quantity <= 0 or not a whole number (other types pass)
-  6 dup_id                       event_id already inserted with the same 12 fields
+  6 dup_id                       event_id already inserted with the same first 12 fields
   7 id_reused                    event_id already inserted with different fields
   8 suspected_content_duplicate  same signature as an inserted row under another event_id
   9 inserted
@@ -34,11 +37,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from probe_candidates import COLS, DMY, NAME, ORDER, Row, dec, h  # noqa: E402
 from probe_category import STANDARD, canonical, cedis  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "jobs"))
+from feed_format import FIELDS, is_header, width_outcomes  # noqa: E402
 
-QUARANTINED = ["truncated_row", "bad_event_time", "unmapped_value", "invalid_purchase_quantity",
+QUARANTINED = ["truncated_row", "unexpected_columns", "bad_event_time", "unmapped_value", "invalid_purchase_quantity",
                "id_reused", "suspected_content_duplicate"]
-OUTCOMES = ["header_line", "truncated_row", "bad_event_time", "unmapped_value", "invalid_purchase_quantity",
-            "dup_id", "id_reused", "suspected_content_duplicate", "dup_quarantined", "inserted"]
+OUTCOMES = ["header_line", "truncated_row", "unexpected_columns", "bad_event_time", "unmapped_value",
+            "invalid_purchase_quantity", "dup_id", "id_reused", "suspected_content_duplicate", "dup_quarantined", "inserted"]
 
 
 def landed(folder):
@@ -70,16 +75,22 @@ def signature(r):
 class Router:
     def __init__(self, products):
         self.products, self.ids, self.sigs, self.held = products, {}, {}, set()
+        self.header_width = len(FIELDS)      # names on the file's first line if it is a header, else 12
 
     def category(self, r):
         known = self.products.get(r.product_id)
         return (known, "product") if known else (canonical(r.category), "feed")
 
     def rule(self, r):
-        if r.f == COLS:
+        if r.line == 1:
+            self.header_width = len(r.f) if is_header(r.f) else len(FIELDS)
+        if is_header(r.f):
             return "header_line", None
-        if len(r.f) != 12:
+        short, long = width_outcomes(len(r.f), self.header_width)
+        if short:
             return "truncated_row", None
+        if long:
+            return "unexpected_columns", None
         if r.t is None:
             return "bad_event_time", None
         if r.kind.startswith("UNMAPPED") or self.category(r)[0].startswith("UNMAPPED"):
@@ -89,7 +100,7 @@ class Router:
             return "invalid_purchase_quantity", None
         if r.event_id in self.ids:
             old = self.ids[r.event_id]
-            return "dup_id" if old.f == r.f else "id_reused", old
+            return "dup_id" if old.f[:len(FIELDS)] == r.f[:len(FIELDS)] else "id_reused", old
         s = signature(r)
         if s is not None and s in self.sigs:
             return "suspected_content_duplicate", self.sigs[s]
@@ -129,12 +140,12 @@ def export_lines(folder):
     router = Router(product_categories(folder)[0])
     w = csv.writer(sys.stdout)
     w.writerow(["source_file", "line_no", "outcome", "event_id", "event_time", "event_type",
-                "category", "category_source", "price_ghs", "raw_line"])
+                "category", "category_source", "price_ghs", "extra_value", "raw_line"])
     for r, text in landed(folder):
         o, _ = router.route(r, text)
         price = cedis(r) if o == "inserted" else None
         values = [r.event_id, r.t.isoformat(), r.kind, *router.category(r),
-                  "" if price is None else price] if o == "inserted" else [""] * 6
+                  "" if price is None else price, *(r.f[len(FIELDS):] or [""])] if o == "inserted" else [""] * 7
         w.writerow([r.file, r.line, o, *values, text])
 
 
@@ -151,8 +162,8 @@ def main(folder):
     print(f"  {sum(n.values()):5d}  TOTAL; physical lines counted separately={physical}; equal={sum(n.values()) == physical}")
     print(f"  lines stored in quarantine={sum(n[o] for o in QUARANTINED)}")
 
-    h("2. Outcome by event_type (header and truncated lines have no reliable type)")
-    typed = [o for o in OUTCOMES if o not in ("header_line", "truncated_row")]
+    h("2. Outcome by event_type (header, truncated and over-long lines have no reliable type)")
+    typed = [o for o in OUTCOMES if o not in ("header_line", "truncated_row", "unexpected_columns")]
     table("outcome", typed, lambda o: [r for r, x, _ in out if x == o])
 
     ins = [r for r, o, _ in out if o == "inserted"]
