@@ -7,3 +7,7 @@ __pycache__/
 landing_live/
 landing_lat1/
 landing_rb1/
+landing_load*/
+landing_alert*/
+landing_lat*/
+alert_state/
