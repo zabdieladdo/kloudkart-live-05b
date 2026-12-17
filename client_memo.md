@@ -6,7 +6,7 @@
 
 ## Short answer
 
-You can use the live scoreboard for operational decisions under the conditions I tested. At today's traffic, new events appeared within 9 seconds in every test run, against your 30-second target. Treat purchase counts as unverified financial figures until the meaning of "checkout" is confirmed and the figures are compared with Finance's.
+You can use the live scoreboard for operational decisions under the conditions I tested. At today's traffic, new events appeared within 10 seconds in every test run, against your 30-second target. Treat purchase counts as unverified financial figures until the meaning of "checkout" is confirmed and the figures are compared with Finance's.
 
 ## What I found
 
@@ -14,7 +14,7 @@ The feed has quality problems, but every one of the 4,776 lines in a three-minut
 
 **Can re-sent files inflate the numbers? No, under the tested conditions.** When 30 of 60 files were sent a second time, the scoreboard and stored events were identical afterwards. One limit: if the same event number returns with different content, the first version is kept, so a genuine correction would not be applied.
 
-**Is the system the right size? It is larger than today's traffic needs.** New events normally appear in about four seconds. The slowest result, a cold start, was 8.75 seconds. The system stayed within 30 seconds up to 64 times today's traffic, was at the limit at 128 times (30.6 seconds) and fell behind at 256 times. A smaller program did the same tested work with far less memory and held to 128 times, but it has not been through the recovery drills.
+**Is the system the right size? It is larger than today's traffic needs.** New events normally appear in about four seconds. The slowest result, a cold start, was 9.25 seconds. The system stayed within 30 seconds up to 64 times today's traffic, was at the limit at 128 times (30.6 seconds) and fell behind at 256 times. A smaller program did the same tested work with far less memory and held to 128 times, but it has not been through the recovery drills.
 
 **One improvement:** after a 10-minute outage, the scoreboard now catches up in about 9 seconds instead of 38. It is back inside your 30-second target soon after the system restarts.
 
