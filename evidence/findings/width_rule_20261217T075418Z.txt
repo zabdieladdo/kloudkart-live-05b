@@ -1,0 +1,6 @@
+Width rule, the two 13-column files of landing_rb1, 20261217T075418Z. Oracle (tools/oracle.py --lines), no database. Replaces the §1 split in width_rule_20261217T073812Z.txt, which counted only rows with a non-empty 13th value.
+  events_000098_20261216T192148.csv: lines 98, by field count {13: 98}
+  events_000166_20261216T192512.csv: lines 52, by field count {13: 52}
+13-field data lines: 148; outcomes {'inserted': 144, 'suspected_content_duplicate': 1, 'dup_id': 3}
+counted (inserted): 144; ab_variant non-empty 94, empty 50
+non-empty values: {'B': 38, 'A': 56}
