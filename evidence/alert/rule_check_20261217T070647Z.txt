@@ -1,0 +1,7 @@
+rule check 20261217T070647Z, defaults: fire above 30 s, clear at 15 s on 2 checks, remind every 600 s
+t=20s lag=31 -> STALE: the live scoreboard is 31 s behind (t)
+t=70s lag=14 -> CLEARED: the live scoreboard is up to date again (t)
+t=90s lag=50 -> STALE: the live scoreboard is 50 s behind (t)
+t=690s lag=50 -> STILL STALE: the live scoreboard is 50 s behind (t)
+t=810s lag=10 -> CLEARED: the live scoreboard is up to date again (t)
+emails: 5
