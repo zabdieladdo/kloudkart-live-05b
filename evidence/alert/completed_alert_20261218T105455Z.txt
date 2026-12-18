@@ -1,0 +1,13 @@
+Synthetic completed-file test, Mailpit subject contains kk_alert_test_849194_29856
+2026-12-18T10:54:56Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:54:56Z lag=0.3s waiting=1 completed_max=0.000s alert=off
+2026-12-18T10:54:57Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:54:57Z lag=0.0s waiting=0 completed_max=35.000s alert=on clear_checks=0/2 FIRED, email sent
+2026-12-18T10:54:57Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:54:57Z lag=0.0s waiting=0 completed_max=0.000s alert=on clear_checks=1/2
+2026-12-18T10:54:57Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:54:57Z lag=0.0s waiting=0 completed_max=0.000s alert=off CLEARED, email sent
+2026-12-18T10:54:58Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:54:58Z lag=0.0s waiting=0 completed_max=0.000s alert=off
+PASS: check http://localhost:8025 for FIRING and CLEARED containing kk_alert_test_849194_29856
+TEST EXIT CODE: 0

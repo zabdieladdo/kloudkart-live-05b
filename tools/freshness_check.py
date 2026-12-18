@@ -4,7 +4,9 @@ they are fresh again.
 
 lag = age of the oldest landed file that ingested_files does not list; 0 when none is waiting. Age counts from the
 file's modification time, the landing time used everywhere in this project. Empty files are left out: they have no
-lines to wait for.
+lines to wait for. Also check files completed since the prior scan. The ledger stamp
+precedes commit, so this measures a lower bound on time to queryability. A first
+scan establishes a baseline for historical completions. Use one state file per pair.
 
 Rule (each value is a setting: an environment variable, or the option of the same name, which wins):
     FIRE      lag above ALERT_FIRE_ABOVE_S (default 30 s)                          one email
@@ -48,45 +50,84 @@ def landed(folder):
         }
 
 
-def check(folder, known):
-    """(lag in seconds, files waiting, oldest file, database readable). Adds newly ingested files to `known`."""
+def check(folder, known, state):
+    """Return current backlog and the slowest newly completed file, in seconds."""
+    scan_started = time.time()
     files = landed(folder)
+    previous = set(state.get("waiting_files", []))
+    last_scan = state.get("last_scan", scan_started)
+    completed = {}
     readable = True
     try:
         with psycopg.connect(
             connect_timeout=5,
             options="-c default_transaction_read_only=on -c statement_timeout=5000",
         ) as conn:
-            known.update(
-                r[0]
-                for r in conn.execute(
-                    "SELECT source_file FROM ingested_files WHERE source_file = ANY(%s)",
-                    ([n for n in files if n not in known],),
+            completed = dict(
+                conn.execute(
+                    """SELECT source_file, extract(epoch FROM ingested_at - landed_at)
+                   FROM ingested_files WHERE source_file = ANY(%s)""",
+                    ([name for name in files if name not in known],),
                 )
             )
-    except psycopg.Error as e:
+    except psycopg.Error as error:
         readable = False
         print(
-            f"{now_utc()} cannot read the database: {type(e).__name__}", flush=True
-        )  # no connection details
-    waiting = {n: t for n, t in files.items() if n not in known}
+            f"{now_utc()} cannot read the database: {type(error).__name__}", flush=True
+        )
+    waiting = {
+        name: landed_at
+        for name, landed_at in files.items()
+        if name not in known and name not in completed
+    }
     oldest = min(waiting, key=waiting.get, default=None)
+    lag = max(0.0, time.time() - waiting[oldest]) if oldest else 0.0
+    # Persist pending names so a restart still catches a commit between checks.
+    recent = {
+        name: float(seconds)
+        for name, seconds in completed.items()
+        if seconds is not None and (name in previous or files[name] >= last_scan)
+    }
+    slowest = max(recent, key=recent.get, default=None)
     return (
-        (max(0.0, time.time() - waiting[oldest]) if oldest else 0.0),
-        len(waiting),
+        lag,
+        waiting,
         oldest,
         readable,
+        slowest,
+        recent.get(slowest, 0.0),
+        completed,
+        scan_started,
     )
 
 
-def message(kind, lag, waiting, oldest, readable, state, args):
+def message(
+    kind, lag, waiting, oldest, readable, state, args, completed_file=None, elapsed=0.0
+):
     m = EmailMessage()
     m["From"], m["To"] = (
         os.environ.get("ALERT_FROM", "freshness@kloudkart.example"),
         os.environ.get("ALERT_TO", "oncall@kloudkart.example"),
     )
     database = os.environ["PGDATABASE"]
-    if kind in ("FIRED", "REMINDER"):
+    if (
+        kind in ("FIRED", "REMINDER")
+        and elapsed > args.fire_above
+        and lag <= args.fire_above
+    ):
+        label = "FIRING" if kind == "FIRED" else "STILL FIRING"
+        m["Subject"] = (
+            f"{label}: completed file exceeded the freshness target ({database})"
+        )
+        m.set_content(f"""A completed file exceeded the {args.fire_above:g} s freshness target.
+File: {completed_file}
+Landing to ledger write: {elapsed:.3f} s (a lower bound on time to visibility)
+Current waiting files: {waiting}
+Current oldest wait: {lag:.1f} s
+Checked at: {now_utc()}
+Run A1 and A6 in runbook.md. Check the affected batch and wait for CLEARED before relying on the latest figures.
+""")
+    elif kind in ("FIRED", "REMINDER"):
         again = "STILL FIRING" if kind == "REMINDER" else "FIRING"
         m["Subject"] = (
             f"{again}: the live scoreboard is {lag:.0f} s behind ({database})"
@@ -184,23 +225,36 @@ def main():
     while True:
         started = time.monotonic()
         try:
-            lag, waiting, oldest, readable = check(os.environ["LANDING_DIR"], known)
+            (
+                lag,
+                pending_files,
+                oldest,
+                readable,
+                completed_file,
+                elapsed,
+                completed,
+                scan_started,
+            ) = check(os.environ["LANDING_DIR"], known, state)
+            waiting = len(pending_files)
+            observed = max(lag, elapsed)
             new = dict(state)
             kind = None
             if not state["firing"]:
-                if lag > args.fire_above:
+                if observed > args.fire_above:
                     kind = "FIRED"
                     new = {
                         "firing": True,
                         "since": now_utc(),
-                        "max_lag": lag,
+                        "max_lag": observed,
                         "clear_streak": 0,
                         "last_email": time.time(),
                     }
             else:
-                new["max_lag"] = max(state.get("max_lag", 0.0), lag)
+                new["max_lag"] = max(state.get("max_lag", 0.0), observed)
                 new["clear_streak"] = (
-                    state.get("clear_streak", 0) + 1 if lag <= args.clear_at else 0
+                    state.get("clear_streak", 0) + 1
+                    if readable and lag <= args.clear_at and elapsed <= args.fire_above
+                    else 0
                 )
                 if new["clear_streak"] >= args.clear_checks:
                     kind = "CLEARED"
@@ -214,21 +268,39 @@ def main():
                     timeout=10,
                 ) as smtp:
                     smtp.send_message(
-                        message(kind, lag, waiting, oldest, readable, new, args)
+                        message(
+                            kind,
+                            lag,
+                            waiting,
+                            oldest,
+                            readable,
+                            new,
+                            args,
+                            completed_file,
+                            elapsed,
+                        )
                     )
                 if kind == "CLEARED":
                     new = {"firing": False, "since": now_utc(), "max_lag": lag}
-            state = new
+            if readable:
+                new["waiting_files"] = list(pending_files)
+                new["last_scan"] = scan_started
+            else:
+                new["waiting_files"] = state.get("waiting_files", [])
+                new["last_scan"] = state.get("last_scan", scan_started)
             with open(args.state + ".tmp", "w") as fh:
-                json.dump(state, fh)
+                json.dump(new, fh)
             os.replace(args.state + ".tmp", args.state)
+            # A failed email or state write must leave the completion eligible for retry.
+            state = new
+            known.update(completed)
             streak = (
                 f" clear_checks={state['clear_streak']}/{args.clear_checks}"
                 if state["firing"]
                 else ""
             )
             print(
-                f"{now_utc()} lag={lag:.1f}s waiting={waiting} alert={'on' if state['firing'] else 'off'}{streak}"
+                f"{now_utc()} lag={lag:.1f}s waiting={waiting} completed_max={elapsed:.3f}s alert={'on' if state['firing'] else 'off'}{streak}"
                 f"{f' {kind}, email sent' if kind else ''}",
                 flush=True,
             )
