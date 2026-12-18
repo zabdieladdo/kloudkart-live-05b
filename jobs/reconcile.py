@@ -27,6 +27,7 @@ COUNTS = {
 REASONS = [
     "truncated_row",
     "unexpected_columns",
+    "missing_event_id",
     "bad_event_time",
     "unmapped_value",
     "invalid_purchase_quantity",
@@ -35,9 +36,9 @@ REASONS = [
 ]
 OUTCOMES = [
     "header_line",
-    *REASONS[:5],
+    *REASONS[:6],
     "dup_id",
-    *REASONS[5:],
+    *REASONS[6:],
     "dup_quarantined",
     "inserted",
 ]

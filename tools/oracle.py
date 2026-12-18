@@ -11,6 +11,7 @@ each file line by line. The first rule that applies wins:
     unexpected_columns           more fields than the file's header has (12 when there is no header), or more than 13
                                  (jobs/feed_format.py). A line with 13 fields under a header of 13 names is used:
                                  the first 12 are the event, the 13th is kept as extra_value
+  2b missing_event_id            empty or ASCII whitespace only, before duplicate checks
   3 bad_event_time               event_time cannot be read
   4 unmapped_value               event_type not on the list, or category not on the list while the
                                  product is unknown
@@ -19,7 +20,7 @@ each file line by line. The first rule that applies wins:
   7 id_reused                    event_id already inserted with different fields
   8 suspected_content_duplicate  same signature as an inserted row under another event_id
   9 inserted
-A line stopped by rules 2-5, 7 or 8 is quarantined. If the same text is already quarantined for the same
+A line stopped by rules 2-5 (including 2b), 7 or 8 is quarantined. If the same text is already quarantined for the same
 reason it is counted as dup_quarantined instead. Only an inserted row claims its event_id and signature.
 An inserted row with a quantity that is not a whole number above 0 (a view or cart add) is stored with quantity
 NULL, the text as sent in quantity_raw and is_quantity_invalid set.
@@ -49,6 +50,7 @@ from feed_format import FIELDS, is_header, width_outcomes
 QUARANTINED = [
     "truncated_row",
     "unexpected_columns",
+    "missing_event_id",
     "bad_event_time",
     "unmapped_value",
     "invalid_purchase_quantity",
@@ -59,6 +61,7 @@ OUTCOMES = [
     "header_line",
     "truncated_row",
     "unexpected_columns",
+    "missing_event_id",
     "bad_event_time",
     "unmapped_value",
     "invalid_purchase_quantity",
@@ -129,6 +132,8 @@ class Router:
             return "truncated_row", None
         if long:
             return "unexpected_columns", None
+        if not r.event_id.strip(" \t\n\v\f\r"):
+            return "missing_event_id", None
         if r.t is None:
             return "bad_event_time", None
         if r.kind.startswith("UNMAPPED") or self.category(r)[0].startswith("UNMAPPED"):

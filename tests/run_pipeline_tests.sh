@@ -260,6 +260,45 @@ print(','.join(f'{n} {o}' for o, n in sorted(collections.Counter(r['outcome'] fo
     expect "single process: same outcome" "1 raw, 2 quarantined, 1 on scoreboard, 1 batches" "$(counts)"
     reconcile; expect "single process: reconcile exit code" 0 $?
 
+    echo; echo "TEST 11: blank IDs cannot claim a purchase signature"
+    LAND=identity
+    CHECKPOINT=ck11
+    local identity_dir="$INPUT/$LAND"
+    local first_file=events_000001_20261216T100010.csv
+    local replay_file=events_000002_20261216T100020.csv
+    mkdir "$identity_dir" || return 1
+    cat > "$identity_dir/$first_file" <<'CSV'
+event_id,event_time,session_id,customer_id,product_id,category,event_type,quantity,unit_price,currency,device,city
+,2026-12-16 10:00:00,s1,c1,9009,Appliances,purchase,1,10.00,GHS,ios,Accra
+,2026-12-16 10:00:01,s2,c2,9009,Appliances,purchase,1,10.00,GHS,ios,Accra
+   ,2026-12-16 10:00:02,s3,c3,9009,Appliances,purchase,1,10.00,GHS,ios,Accra
+p1,2026-12-16 10:00:00,s1,c1,9009,Appliances,purchase,1,10.00,GHS,ios,Accra
+p2,2026-12-16 10:00:00,s1,c1,9009,Appliances,purchase,2,10.00,GHS,ios,Accra
+p3,2026-12-16 10:00:03,s1,c1,9009,Appliances,purchase,1,10.00,GHS,ios,Accra
+CSV
+    touch -d "2026-12-16T10:00:10Z" "$identity_dir/$first_file" || return 1
+    tar --format=posix -C "$INPUT" -cf - "$LAND" | docker compose exec -T spark tar -C "$BOX" -xf - || return 1
+    new_db
+    job --once; expect "identity job exit" 0 $?
+    expect "only valid purchases claim signatures" "p1,p3" "$(sql -c "SELECT string_agg(event_id, ',' ORDER BY event_id) FROM raw_events")"
+    expect "three missing IDs held" 3 "$(sql -c "SELECT count(*) FROM quarantine_events WHERE reason='missing_event_id'")"
+    expect "second valid ID held for review" p2 "$(sql -c "SELECT split_part(raw_line, ',', 1) FROM quarantine_events WHERE reason='suspected_content_duplicate'")"
+    expect "two counted purchases" 2 "$(sql -c "SELECT sum(n) FROM scoreboard WHERE event_type='purchase'")"
+    reconcile; expect "identity reconciliation" 0 $?
+    local identity_hash
+    identity_hash=$(contents) || return 1
+    cp "$identity_dir/$first_file" "$identity_dir/$replay_file" || return 1
+    touch -d "2026-12-16T10:00:20Z" "$identity_dir/$replay_file" || return 1
+    tar --format=posix -C "$INPUT" -cf - "$LAND/$replay_file" | docker compose exec -T spark tar -C "$BOX" -xf - || return 1
+    job --once; expect "identity replay exit" 0 $?
+    expect "replay preserves all stored data" "$identity_hash" "$(contents)"
+    expect "replay held four repeated lines" 4 "$(sql -c "SELECT sum(dup_quarantined) FROM processed_batches")"
+    reconcile; expect "identity replay reconciliation" 0 $?
+    new_db
+    spark python3 "$single" --once > /dev/null < /dev/null; expect "single process identity exit" 0 $?
+    expect "single process identity result" "$identity_hash" "$(contents)"
+    reconcile; expect "single process identity reconciliation" 0 $?
+
     echo; (cd "$FIXTURES" && sha256sum -c --quiet ../landing_60.sha256) && echo "fixtures: the 60 files still match the manifest"
     [ $FAILED = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL, $FAILED checks"
     return $((FAILED > 0))

@@ -47,7 +47,7 @@ docker compose ps            # db and spark running
 
 ### 3. Create the tables, in order
 
-`sql/001` to `sql/005` are re-runnable:
+`sql/001` to `sql/006` are re-runnable:
 
 | File | Creates |
 |---|---|
@@ -56,6 +56,9 @@ docker compose ps            # db and spark running
 | `sql/003_staging.sql` | The staging table |
 | `sql/004_extra_column.sql` | The 13th-column field |
 | `sql/005_ingested_files.sql` | The file ledger that the alert reads |
+| `sql/006_missing_event_id.sql` | Missing-ID counter and reconciliation view |
+
+Stop writers before applying 006. Check existing raw IDs first with the read-only query in the migration. If it returns rows, preserve the old database and replay retained inputs into a fresh pair for comparison before cutover. The migration leaves history untouched. Empty IDs and IDs made entirely of ASCII whitespace go to quarantine before they can claim a content signature. The existing policy still holds a second ID with the same session, product, event type and second for review, even when quantities differ. Confirm genuine repeat purchases with Finance.
 
 ```bash
 for f in sql/0*.sql; do docker compose exec -T db psql -U kloudkart -d kloudkart -v ON_ERROR_STOP=1 -q -f - < "$f"; done
@@ -92,7 +95,7 @@ docker compose exec -T spark pkill -TERM -f '^python3 .*stream_events.py'
 bash tests/run_pipeline_tests.sh
 ```
 
-The suite runs 10 tests on a throwaway database and copies of the files, then removes them:
+The suite runs 11 tests on a throwaway database and copies of the files, then removes them:
 
 - one batch against the oracle;
 - batches of 7;
@@ -103,6 +106,7 @@ The suite runs 10 tests on a throwaway database and copies of the files, then re
 - the column-width rule;
 - the single-process engine;
 - an unknown event type.
+- blank purchase IDs, valid same-second purchases and replay under a new filename.
 
 Output: `evidence/pipeline/tests_<UTC>.txt`. Exit code 1 if any check fails.
 

@@ -25,6 +25,8 @@ SELECT s.*,
        CASE WHEN s.is_header THEN 'header_line'
             WHEN s.is_malformed THEN 'truncated_row'
             WHEN s.is_too_long THEN 'unexpected_columns'
+            WHEN btrim(s.event_id, ' ' || chr(9) || chr(10) || chr(11) || chr(12) || chr(13)) = ''
+                THEN 'missing_event_id'
             WHEN s.event_time IS NULL THEN 'bad_event_time'
             WHEN s.event_type IS NULL OR coalesce(p.category, s.category_feed) IS NULL THEN 'unmapped_value'
             WHEN s.event_type = 'purchase' AND coalesce(s.quantity, 0) <= 0 THEN 'invalid_purchase_quantity'
@@ -124,7 +126,7 @@ WHERE delay > %(log)s
 
 QUARANTINE_AND_COUNT = """
 WITH held AS (
-    SELECT * FROM routed WHERE outcome IN ('truncated_row', 'unexpected_columns', 'bad_event_time', 'unmapped_value',
+    SELECT * FROM routed WHERE outcome IN ('truncated_row', 'unexpected_columns', 'missing_event_id', 'bad_event_time', 'unmapped_value',
         'invalid_purchase_quantity', 'id_reused', 'suspected_content_duplicate')
 ), q AS (
     INSERT INTO quarantine_events (query_id, batch_id, source_file, line_no, raw_line, reason)
@@ -135,6 +137,7 @@ WITH held AS (
     SELECT count(*) AS total,
            count(*) FILTER (WHERE reason = 'truncated_row') AS truncated_row,
            count(*) FILTER (WHERE reason = 'unexpected_columns') AS unexpected_columns,
+           count(*) FILTER (WHERE reason = 'missing_event_id') AS missing_event_id,
            count(*) FILTER (WHERE reason = 'bad_event_time') AS bad_event_time,
            count(*) FILTER (WHERE reason = 'unmapped_value') AS unmapped_value,
            count(*) FILTER (WHERE reason = 'invalid_purchase_quantity') AS invalid_purchase_quantity,
@@ -150,6 +153,7 @@ WITH held AS (
 UPDATE processed_batches b
 SET lines = seen.lines, headers = seen.headers, dup_id = seen.dup_id,
     inserted = (SELECT count(*) FROM stored),
+    missing_event_id = s.missing_event_id,
     truncated_row = s.truncated_row, unexpected_columns = s.unexpected_columns, bad_event_time = s.bad_event_time, unmapped_value = s.unmapped_value,
     invalid_purchase_quantity = s.invalid_purchase_quantity, id_reused = s.id_reused,
     suspected_content_duplicate = s.suspected_content_duplicate,
