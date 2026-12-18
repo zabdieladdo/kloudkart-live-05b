@@ -1,0 +1,2 @@
+# Host quality checks only. Docker supplies Spark and psycopg.
+ruff==0.17.8

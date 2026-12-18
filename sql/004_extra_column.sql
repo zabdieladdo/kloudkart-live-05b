@@ -12,7 +12,7 @@
 SET client_min_messages = warning;      -- hides "already exists, skipping" on a re-run
 BEGIN;
 
-ALTER TABLE raw_events        ADD COLUMN IF NOT EXISTS extra_value text;      -- as received; NULL when blank or absent
+ALTER TABLE raw_events        ADD COLUMN IF NOT EXISTS extra_value text;  -- NULL if blank or absent
 ALTER TABLE processed_batches ADD COLUMN IF NOT EXISTS unexpected_columns integer NOT NULL DEFAULT 0;
 ALTER TABLE stg_events        ADD COLUMN IF NOT EXISTS extra_value text;
 ALTER TABLE stg_events        ADD COLUMN IF NOT EXISTS is_too_long boolean NOT NULL DEFAULT false;

@@ -13,10 +13,10 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONDONTWRITEBYTECODE=1
 
-FIXTURES=tests/fixtures/landing_60
-MANIFEST=tests/fixtures/landing_60.sha256
-DB=kloudkart_test_$$
-BOX=/tmp/$DB                                    # in the Spark container
+readonly FIXTURES=tests/fixtures/landing_60
+readonly MANIFEST=tests/fixtures/landing_60.sha256
+readonly DB=kloudkart_test_$$
+readonly BOX=/tmp/$DB                                    # in the Spark container
 INPUT=$(mktemp -d)                              # on the host, for the oracle
 OUT=evidence/pipeline/tests_$(date -u +%Y%m%dT%H%M%SZ).txt
 FAILED=0
@@ -30,6 +30,23 @@ job()   { spark spark-submit /opt/kloudkart/jobs/stream_events.py "$@" > "$INPUT
 reconcile() { python3 -I tools/oracle.py "$INPUT/$LAND" --lines | spark python3 /opt/kloudkart/jobs/reconcile.py "$@" > "$INPUT/rec.log"; local rc=$?
           grep -E 'DIFF|RESULT' "$INPUT/rec.log" | sed 's/^/    /'; return $rc; }
 expect() { if [ "$2" = "$3" ]; then echo "  PASS $1 ($3)"; else echo "  FAIL $1: expected '$2', got '$3'"; FAILED=$((FAILED + 1)); fi; }
+# Keep testing after a mismatch so the report captures every failed assertion.
+expect_reconciliation() {
+    local status=0
+    reconcile || status=$?
+    expect "reconcile exit code" 0 "$status"
+}
+
+expect_baseline_contents() {
+    local actual
+    if actual=$(contents); then
+        expect "contents equal to test 1" "$baseline_contents" "$actual"
+    else
+        echo "  FAIL unable to read stored contents"
+        FAILED=$((FAILED + 1))
+    fi
+}
+
 new_db() { admin -c "DROP DATABASE IF EXISTS $DB" -c "CREATE DATABASE $DB"; for f in sql/0*.sql; do sql -f - < "$f"; done; }
 counts() { sql -c "SELECT (SELECT count(*) FROM raw_events) || ' raw, ' || (SELECT count(*) FROM quarantine_events) || ' quarantined, ' ||
                    (SELECT coalesce(sum(n), 0) FROM scoreboard) || ' on scoreboard, ' || (SELECT count(*) FROM processed_batches) || ' batches'"; }
@@ -84,8 +101,10 @@ run_tests() {
     echo; echo "TEST 1: one batch matches the oracle"
     CHECKPOINT=ck1; new_db
     job --once; expect "job exit code" 0 $?
-    reconcile; expect "reconcile exit code" 0 $?
-    local one; one=$(contents); echo "    $(counts); contents $one"
+    expect_reconciliation
+    local baseline_contents
+    baseline_contents=$(contents)
+    echo "    $(counts); contents $baseline_contents"
     expect "ingested_files: files, lines" "60 4776" "$(sql -c "SELECT count(*) || ' ' || sum(lines) FROM ingested_files")"
     # Lateness depends on landing times, so the job is compared with the oracle under the same times, not with a fixed count.
     expect "late_arrivals equal the oracle's events more than 300 s late (count, hash)" "$(late_expected)" \
@@ -100,8 +119,8 @@ run_tests() {
     CHECKPOINT=ck2; new_db
     job --once --max-files 7; expect "job exit code" 0 $?
     expect "number of batches" 9 "$(sql -c 'SELECT count(*) FROM processed_batches')"
-    reconcile; expect "reconcile exit code" 0 $?
-    expect "contents equal to test 1" "$one" "$(contents)"
+    expect_reconciliation
+    expect_baseline_contents
 
     echo; echo "TEST 3: a failure after staging stores nothing, and the retry is clean"
     CHECKPOINT=ck3; new_db
@@ -111,8 +130,8 @@ run_tests() {
     expect "stored by the failed batch" "0 raw, 0 quarantined, 0 on scoreboard, 0 batches" "$(counts)"
     sql -c "ALTER TABLE product_category_hidden RENAME TO product_category"
     job --once; expect "job exit code after the cause is removed" 0 $?
-    reconcile; expect "reconcile exit code" 0 $?
-    expect "contents equal to test 1" "$one" "$(contents)"
+    expect_reconciliation
+    expect_baseline_contents
 
     echo; echo "TEST 4: reconcile fails when rows are wrong"
     sql -c "UPDATE processed_batches SET dup_id = dup_id + 1, lines = lines + 1"
@@ -130,8 +149,8 @@ run_tests() {
     wait_for 60 "SELECT count(*) = 1 FROM processed_batches"
     clean_stop; wait $runner
     expect "job exit code" 0 "$(cat "$INPUT/rc")"
-    reconcile; expect "reconcile exit code" 0 $?
-    expect "contents equal to test 1" "$one" "$(contents)"
+    expect_reconciliation
+    expect_baseline_contents
 
     echo; echo "TEST 6: hard kill in continuous mode, then restart"
     CHECKPOINT=ck6; new_db
@@ -169,8 +188,8 @@ run_tests() {
     expect "job exit code" 0 "$(cat "$INPUT/rc")"
     expect "batch $last was recognised and skipped" 1 "$(grep -c "^batch $last: already processed, skipped" "$INPUT/job.log")"
     reconcile --final-state; expect "reconcile --final-state exit code" 0 $?
-    reconcile; expect "reconcile exit code" 0 $?
-    expect "contents equal to test 1" "$one" "$(contents)"
+    expect_reconciliation
+    expect_baseline_contents
 
     echo; echo "TEST 7: the first file to land wins a reused id, even with the higher sequence number"
     LAND=reverse; mkdir "$INPUT/reverse"
@@ -185,7 +204,7 @@ run_tests() {
         job --once --max-files $files; expect "job exit code, up to $files files per batch" 0 $?
         expect "job: file that keeps the id" "$high" "$(sql -c 'SELECT source_file FROM raw_events')"
         expect "job: file quarantined" "id_reused $low" "$(sql -c "SELECT reason || ' ' || source_file FROM quarantine_events")"
-        reconcile; expect "reconcile exit code" 0 $?
+        expect_reconciliation
     done
 
     echo; echo "TEST 8: a line is used only if it has as many fields as its file's header (13 at most)"
@@ -217,7 +236,7 @@ print(','.join(f'{n} {o}' for o, n in sorted(collections.Counter(r['outcome'] fo
         "$(sql -c "SELECT reason || ' ' || substr(source_file, 13, 1) || ':' || line_no FROM quarantine_events WHERE raw_line LIKE 'b1,%'") $(sql -c "SELECT count(*) FROM raw_events WHERE event_id = 'b1'")"
     expect "all lines set aside" "truncated_row 1:5,truncated_row 1:8,unexpected_columns 1:7,unexpected_columns 2:1,unexpected_columns 3:3,unexpected_columns 4:1,unexpected_columns 4:2" \
         "$(sql -c "SELECT string_agg(reason || ' ' || substr(source_file, 13, 1) || ':' || line_no, ',' ORDER BY reason, source_file, line_no) FROM quarantine_events")"
-    reconcile; expect "reconcile exit code" 0 $?
+    expect_reconciliation
     for f in sql/0*.sql; do sql -f - < "$f" 2> /dev/null; done
     reconcile; expect "reconcile exit code after running sql/ again" 0 $?
 
@@ -229,13 +248,13 @@ print(','.join(f'{n} {o}' for o, n in sorted(collections.Counter(r['outcome'] fo
     expect "stored by the failed batch" "0 raw, 0 quarantined, 0 on scoreboard, 0 batches" "$(counts)"
     sql -c "ALTER TABLE product_category_hidden RENAME TO product_category"
     spark python3 $single --once --max-files 7 > /dev/null < /dev/null; expect "exit code after the cause is removed" 0 $?
-    reconcile; expect "reconcile exit code" 0 $?
-    expect "contents equal to test 1" "$one" "$(contents)"
+    expect_reconciliation
+    expect_baseline_contents
     spark python3 $single --once > /dev/null < /dev/null
     expect "a second start reads nothing" "9" "$(sql -c 'SELECT count(*) FROM processed_batches')"
     sql -c "TRUNCATE ingested_files"; spark python3 $single --once > /dev/null < /dev/null
     reconcile --final-state; expect "file list lost, every file read again: reconcile --final-state exit code" 0 $?
-    expect "contents still equal to test 1" "$one" "$(contents)"
+    expect "contents still equal to test 1" "$baseline_contents" "$(contents)"
     LAND=wide; new_db; spark python3 $single --once > /dev/null < /dev/null; reconcile; expect "lines with more than 12 fields: reconcile exit code" 0 $?
 
     echo; echo "TEST 10: an event type or category not on the list goes to quarantine as unmapped_value, and the batch is not stopped"
@@ -255,7 +274,7 @@ print(','.join(f'{n} {o}' for o, n in sorted(collections.Counter(r['outcome'] fo
     expect "nothing stored for u1 and u2; u3 stored" "u3" "$(sql -c "SELECT string_agg(event_id, ',') FROM raw_events")"
     expect "scoreboard moved by u3 only" "1 raw, 2 quarantined, 1 on scoreboard, 1 batches" "$(counts)"
     expect "batch counted 2 unmapped_value" "2" "$(sql -c "SELECT sum(unmapped_value) FROM processed_batches")"
-    reconcile; expect "reconcile exit code" 0 $?
+    expect_reconciliation
     new_db; spark python3 $single --once > /dev/null < /dev/null; expect "single process: exit code" 0 $?
     expect "single process: same outcome" "1 raw, 2 quarantined, 1 on scoreboard, 1 batches" "$(counts)"
     reconcile; expect "single process: reconcile exit code" 0 $?

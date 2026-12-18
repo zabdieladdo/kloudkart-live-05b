@@ -2,7 +2,17 @@
 
 A streaming job reads the shop's event files as they land, sets bad lines aside with a reason, stores each event once in PostgreSQL, and keeps a per-minute scoreboard of views, cart adds, checkouts and purchases by category. A freshness alert emails when the scoreboard falls behind.
 
-## Tested environment and verification
+## Prerequisites and checks
+
+Use Bash on Ubuntu with Git, Python 3 and Docker Compose. Install the host checker in an activated virtual environment with `python3 -m pip install -r requirements-dev.txt`. The [Spark image](spark/Dockerfile) provides Spark 4.1.3 and psycopg 3.3.6 for the job. The CSV path needs no host Spark installation.
+
+Run `bash run_all.sh check` for project lint, shell syntax, fixture integrity, alert rules and benchmark guards. With the services ready and the writer stopped, `bash run_all.sh integration` runs those checks and then the pipeline tests. The supplied event generator is unchanged and can be checked separately with `ruff check event_generator.py` and `ruff format --check event_generator.py`.
+
+For shutdown, follow A5 in the [runbook](runbook.md), stop the separate alert monitor if running, then use `docker compose stop` to retain the data.
+
+Read the [findings](data_findings.md), [client memo](client_memo.md), [improvement](improvement.md) and [latency report](latency_report.md).
+
+## Tested on
 
 Ubuntu on WSL, Python 3.14.4 on the host, Python 3.10.12 in the job container and Ruff 0.17.8. The Dockerfile installs psycopg with the binary package pinned to 3.3.6. The folder generator uses the standard library. The supplied generator remains unchanged.
 

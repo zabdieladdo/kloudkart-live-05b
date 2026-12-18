@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS ingested_files (
     source_file text        PRIMARY KEY,
     query_id    text        NOT NULL,
     batch_id    bigint      NOT NULL,
-    lines       integer,                                          -- NULL for files ingested before this table existed
+    lines       integer,  -- NULL for older files
     landed_at   timestamptz,                                      -- the same
     ingested_at timestamptz NOT NULL DEFAULT clock_timestamp()    -- just before the commit
 );
