@@ -299,6 +299,47 @@ CSV
     expect "single process identity result" "$identity_hash" "$(contents)"
     reconcile; expect "single process identity reconciliation" 0 $?
 
+    echo; echo "TEST 12: prices fit the destination and preserve purchase counts"
+    LAND=prices
+    CHECKPOINT=ck12
+    mkdir "$INPUT/$LAND" || return 1
+    {
+        echo "$names"
+        cat <<'CSV'
+m01,2026-12-16 10:00:00,s-m01,c-1,9009,Appliances,purchase,1,9999999999.99,GHS,ios,Accra
+m02,2026-12-16 10:00:00,s-m02,c-1,9009,Appliances,purchase,1,9999999999.995,GHS,ios,Accra
+m03,2026-12-16 10:00:00,s-m03,c-1,9009,Appliances,purchase,1,10000000000,GHS,ios,Accra
+m04,2026-12-16 10:00:00,s-m04,c-1,9009,Appliances,purchase,1,0.004,GHS,ios,Accra
+m05,2026-12-16 10:00:00,s-m05,c-1,9009,Appliances,purchase,1,0.005,GHS,ios,Accra
+m06,2026-12-16 10:00:00,s-m06,c-1,9009,Appliances,purchase,1,125,GHp,ios,Accra
+m07,2026-12-16 10:00:00,s-m07,c-1,9009,Appliances,purchase,1,0.5,GHp,ios,Accra
+m08,2026-12-16 10:00:00,s-m08,c-1,9009,Appliances,purchase,1,123,USD,ios,Accra
+m09,2026-12-16 10:00:00,s-m09,c-1,9009,Appliances,purchase,1,-5,GHS,ios,Accra
+m10,2026-12-16 10:00:00,s-m10,c-1,9009,Appliances,purchase,1,0,GHS,ios,Accra
+m11,2026-12-16 10:00:00,s-m11,c-1,9009,Appliances,purchase,1,N/A,GHS,ios,Accra
+m12,2026-12-16 10:00:00,s-m12,c-1,9009,Appliances,purchase,1,100000000000000,GHS,ios,Accra
+CSV
+    } > "$INPUT/$LAND/events_000001_20261216T100010.csv"
+    touch -d "2026-12-16T10:00:10Z" "$INPUT/$LAND"/*.csv || return 1
+    tar --format=posix -C "$INPUT" -cf - "$LAND" | docker compose exec -T spark tar -C "$BOX" -xf - || return 1
+    local engine
+    for engine in spark single; do
+        new_db
+        if [ "$engine" = spark ]; then
+            job --once
+        else
+            spark python3 "$single" --once > /dev/null < /dev/null
+        fi
+        expect "$engine price job exit" 0 $?
+        expect "$engine purchase count" 12 "$(sql -c "SELECT sum(n) FROM scoreboard WHERE event_type='purchase'")"
+        expect "$engine exact prices by ID" "m01=9999999999.99,m05=0.01,m06=1.25,m07=0.01" \
+            "$(sql -c "SELECT string_agg(event_id || '=' || unit_price_ghs::text, ',' ORDER BY event_id) FROM raw_events WHERE unit_price_ghs IS NOT NULL")"
+        expect "$engine unusable prices" 8 "$(sql -c "SELECT count(*) FROM raw_events WHERE is_price_unusable")"
+        expect "$engine converted prices" 2 "$(sql -c "SELECT count(*) FROM raw_events WHERE is_price_converted")"
+        expect "$engine preserves overflow text" 9999999999.995 "$(sql -c "SELECT unit_price_raw FROM raw_events WHERE event_id='m02'")"
+        reconcile; expect "$engine price reconciliation" 0 $?
+    done
+
     echo; (cd "$FIXTURES" && sha256sum -c --quiet ../landing_60.sha256) && echo "fixtures: the 60 files still match the manifest"
     [ $FAILED = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL, $FAILED checks"
     return $((FAILED > 0))

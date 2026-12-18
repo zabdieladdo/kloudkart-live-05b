@@ -192,6 +192,18 @@ def main():
             mixed == 0,
             str(mixed),
         )
+        price_errors = fetch_rows(
+            """SELECT count(*) FROM raw_events
+               WHERE (unit_price_ghs IS NULL) <> is_price_unusable
+                  OR unit_price_ghs <= 0
+                  OR (unit_price_ghs IS NOT NULL AND currency NOT IN ('GHS','GHp'))
+                  OR is_price_converted <> (currency = 'GHp' AND unit_price_ghs IS NOT NULL)"""
+        )[0][0]
+        check(
+            "price flags and currency agree with stored values",
+            price_errors == 0,
+            str(price_errors),
+        )
         left = fetch_rows("SELECT count(*) FROM stg_events")[0][0]
         check("staging is empty", left == 0, str(left))
 

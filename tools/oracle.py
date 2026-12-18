@@ -38,11 +38,12 @@ import re
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from probe_candidates import COLS, DMY, NAME, ORDER, Row, dec, h
-from probe_category import STANDARD, canonical, cedis
+from probe_category import STANDARD, canonical
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "jobs"))
 from feed_format import FIELDS, is_header, width_outcomes
@@ -190,6 +191,26 @@ def table(title, names, pick, width=30):
     )
 
 
+def stored_price(row):
+    """Mirror DECIMAL(18,4), currency conversion, then positive DECIMAL(12,2)."""
+    text = row.unit_price.strip()
+    if row.currency not in {"GHp", "GHS"} or not re.fullmatch(
+        r"[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", text
+    ):
+        return None
+    try:
+        price = Decimal(text)
+        if not 0 < price < 10**14:
+            return None
+        price = price.quantize(Decimal("0.0001"), ROUND_HALF_UP)
+        if row.currency == "GHp":
+            price /= 100
+        price = price.quantize(Decimal("0.01"), ROUND_HALF_UP)
+    except InvalidOperation:
+        return None
+    return price if 0 < price < 10**10 else None
+
+
 def stored_quantity(text):
     """The quantity raw_events holds: a whole number above 0, otherwise empty (NULL). The text as sent is kept apart."""
     text = text.strip()
@@ -222,7 +243,7 @@ def export_lines(folder):
     )
     for r, text in landed(folder):
         o, _ = router.route(r, text)
-        price = cedis(r) if o == "inserted" else None
+        price = stored_price(r) if o == "inserted" else None
         values = (
             [
                 r.event_id,
@@ -351,7 +372,7 @@ def main(folder):
         ("priced in GHp", lambda r: r.currency == "GHp"),
         (
             "unusable price",
-            lambda r: dec(r.unit_price) is None or dec(r.unit_price) <= 0,
+            lambda r: stored_price(r) is None,
         ),
         ("quantity <= 0", lambda r: dec(r.quantity) <= 0),
         ("blank product_id", lambda r: not r.product_id.strip()),

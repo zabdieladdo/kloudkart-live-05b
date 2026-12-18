@@ -25,7 +25,7 @@ import signal
 import sys
 import time
 from datetime import datetime, timedelta, timezone
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 import psycopg
 
@@ -103,8 +103,11 @@ def read_cedis(price, currency):
     """Price in cedis to two places, or None when it cannot be read, is not positive or does not fit the column."""
     if currency not in ("GHS", "GHp") or not NUMBER.fullmatch(price.strip()):
         return None
-    v = Decimal(price.strip())
-    if abs(v) >= 10**14:
+    try:
+        v = Decimal(price.strip())
+    except InvalidOperation:
+        return None
+    if not 0 < v < 10**14:
         return None
     v = v.quantize(Decimal("0.0001"), ROUND_HALF_UP) / (100 if currency == "GHp" else 1)
     v = v.quantize(Decimal("0.01"), ROUND_HALF_UP)

@@ -95,7 +95,7 @@ docker compose exec -T spark pkill -TERM -f '^python3 .*stream_events.py'
 bash tests/run_pipeline_tests.sh
 ```
 
-The suite runs 11 tests on a throwaway database and copies of the files, then removes them:
+The suite runs 12 tests on a throwaway database and copies of the files, then removes them:
 
 - one batch against the oracle;
 - batches of 7;
@@ -107,6 +107,8 @@ The suite runs 11 tests on a throwaway database and copies of the files, then re
 - the single-process engine;
 - an unknown event type.
 - blank purchase IDs, valid same-second purchases and replay under a new filename.
+
+- Test 12 checks the same 12 synthetic purchases in both engines. Prices are parsed at four decimal places, converted from pesewas when applicable, then rounded half up to two places. A price outside the positive numeric(12,2) range or an unsupported currency leaves the original text and a flagged NULL. The purchase still counts. Report the missing price count before using a sales total.
 
 Output: `evidence/pipeline/tests_<UTC>.txt`. Exit code 1 if any check fails.
 
