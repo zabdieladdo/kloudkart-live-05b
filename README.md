@@ -122,6 +122,11 @@ Checked from a simulated fresh clone: the tracked and new files only, `.env` mad
 
 ### 8. Measurements (optional, a few minutes each)
 
+Run `bash tests/check_benchmark_guards.sh` for offline checks. Benchmarks need Bash, flock, an idle Spark service and a running database. Run one at a time. The latency and load scripts switch the Spark service to a fresh folder and database, then restore Compose defaults. Stop writers first. Keep the baseline configuration in .env. Set KK_COHORT to override cohort_1 and KK_DB_ROLE or KK_ADMIN_DB to override the default kloudkart admin connection. The writer still uses the configured PG variables.
+
+A load probe that times out waiting for visibility is evidence of a breached target. Inspect the probe log and the reported lower bound. An unexpected probe failure, writer exit, drain timeout or reconciliation failure invalidates a run. Check the command exit status before using any summary.
+
+
 | Command | What it measures | Evidence |
 |---|---|---|
 | `bash tools/run_latency.sh <name>` | Landed-to-queryable time, cold and warm, in a fresh pair `landing_<name>` / `kloudkart_<name>` | `evidence/latency/` |

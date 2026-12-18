@@ -4,27 +4,22 @@
 # Creates and keeps landing_load_<engine>_<rate> and kloudkart_load_<engine>_<rate>. Both engines run in the same
 # Spark container, limits as supplied. Ten canaries of 20 rows land 16 s apart, so they cover the 5 s trigger cycle.
 # Output: evidence/load/<engine>_<rate>_<UTC>.* ; tools/load_summary.py turns it into the figures.
-set -uo pipefail
+set -euo pipefail
 cd "$(dirname "$0")/.."
+source tools/benchmark_common.sh
+[[ $# == 2 && ${1:-} =~ ^(spark|single)$ && ${2:-} =~ ^[1-9][0-9]{0,8}$ ]] ||
+    { echo "Usage: bash tools/run_load.sh spark|single POSITIVE_RATE" >&2; exit 2; }
 ENGINE=$1 RATE=$2 NAME=load_${1}_$2
 export LANDING_DIR=./landing_$NAME PGDATABASE=kloudkart_$NAME PYTHONDONTWRITEBYTECODE=1
 TS=$(date -u +%Y%m%dT%H%M%SZ); E=evidence/load; OUT=$E/${ENGINE}_${RATE}_$TS; PHASE=$(mktemp); MINUTES=3
-SPARK=kloudkart-live-05b-spark-1; DBC=kloudkart_analytics; mkdir -p $E
+mkdir -p $E
 
 now()   { date -u +%FT%T.%3NZ; }
-admin() { docker compose exec -T db psql -U kloudkart -d kloudkart -v ON_ERROR_STOP=1 -qAt "$@" < /dev/null; }
-sql()   { docker compose exec -T db psql -U kloudkart -d "$PGDATABASE" -v ON_ERROR_STOP=1 -qAt "$@"; }
-inlog() { docker compose exec -T spark grep -q "$1" /tmp/job.log < /dev/null 2> /dev/null; }
 files() { find "landing_$NAME" -name '*.csv' | wc -l; }
 done_files() { sql -c "SELECT count(*) FROM ingested_files" < /dev/null; }
-restore() { rm -f "$PHASE"; env -u LANDING_DIR -u PGDATABASE docker compose up -d --no-deps spark 2>&1 | tail -1; }
 
 run() {
-    [ ! -e "landing_$NAME" ] && [ -z "$(admin -c "SELECT 1 FROM pg_database WHERE datname = '$PGDATABASE'")" ] ||
-        { echo "landing_$NAME or $PGDATABASE already exists"; return 1; }
-    trap restore EXIT
-    mkdir "landing_$NAME"; admin -c "CREATE DATABASE $PGDATABASE"; for f in sql/0*.sql; do sql -f - < "$f"; done
-    docker compose up -d --no-deps spark 2>&1 | tail -1
+    prepare_pair
     echo "step: engine=$ENGINE asked=$RATE rows/s minutes=$MINUTES"
     docker inspect $SPARK $DBC --format '{{.Name}} cpus={{.HostConfig.NanoCpus}}e-9 memory={{.HostConfig.Memory}} bytes (0 = no limit)'
     local start pattern
@@ -36,21 +31,30 @@ run() {
     fi
     echo start > "$PHASE"; python3 tools/sample_stats.py "$PHASE" $OUT.stats.csv $SPARK $DBC & local sampler=$!
     docker compose exec -d spark bash -c "$start > /tmp/job.log 2>&1; echo \"exit=\$?\" >> /tmp/job.log"
-    until inlog "^started:"; do inlog "^exit=" && { echo "job did not start"; break; }; sleep 0.2; done; echo "$(now) job reports started"
+    wait_for_writer startup
+    echo "$(now) job reports started"
 
     echo load > "$PHASE"; echo "feed_start=$(date +%s.%3N)"
-    python3 event_generator.py --cohort cohort_1 --out "./landing_$NAME" --minutes $MINUTES --rate "$RATE" < /dev/null > $OUT.feed.txt 2>&1 & local feed=$!
+    python3 event_generator.py --cohort "$BENCH_COHORT" --out "./landing_$NAME" --minutes $MINUTES --rate "$RATE" < /dev/null > $OUT.feed.txt 2>&1 & local feed=$!
     docker compose run --rm -T --no-deps --user "$(id -u):$(id -g)" --entrypoint python3 spark - --case "${ENGINE}_$RATE" --rows 20 --first-seq 900001 \
         --offsets 10.5,26.5,42.5,58.5,74.5,90.5,106.5,122.5,138.5,154.5 < tools/latency_probe.py > $OUT.canaries.csv 2> $OUT.probe.txt & local probe=$!
     wait $feed; echo "feed_end=$(date +%s.%3N)"
-    echo "files_landed_at_feed_end=$(files)"; echo "files_ingested_at_feed_end=$(done_files)"
-    echo drain > "$PHASE"; wait $probe; echo "probe_exit=$?"
-    for _ in $(seq 600); do [ "$(done_files)" = "$(files)" ] && break; inlog "^exit=" && { echo "JOB ENDED BY ITSELF"; break; }; sleep 0.5; done
+    local landed_count ingested_count
+    landed_count=$(files)
+    ingested_count=$(done_files)
+    echo "files_landed_at_feed_end=$landed_count"
+    echo "files_ingested_at_feed_end=$ingested_count"
+    echo drain > "$PHASE"
+    local probe_status=0
+    wait "$probe" || probe_status=$?
+    echo "probe_exit=$probe_status"
+    check_probe_result "$probe_status" "$OUT.probe.txt"
+    wait_for_drain "$(files)" "SELECT count(*) FROM ingested_files" 600
     echo "files_landed=$(files)"; echo "files_ingested_after_drain=$(done_files)"; echo "drained_at=$(date +%s.%3N)"
     rm "$PHASE"; wait $sampler
 
     docker compose exec -T spark pkill -TERM -f "$pattern" < /dev/null
-    for _ in $(seq 120); do inlog "^exit=" && break; sleep 0.5; done
+    wait_for_writer shutdown
     docker compose exec -T spark cat /tmp/job.log < /dev/null | grep -v " INFO " > $OUT.job.log; echo "job $(tail -1 $OUT.job.log)"
     { echo "source_file,lines,landed_epoch,ingested_epoch,batch_id"
       sql -c "SELECT concat_ws(',', source_file, lines, extract(epoch FROM landed_at), extract(epoch FROM ingested_at), batch_id) FROM ingested_files ORDER BY landed_at" < /dev/null; } > $OUT.files.csv
