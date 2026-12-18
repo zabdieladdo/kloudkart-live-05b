@@ -142,7 +142,7 @@ A load probe that times out waiting for visibility is evidence of a breached tar
 | `bash tools/run_latency.sh <name>` | Landed-to-queryable time, cold and warm, in a fresh pair `landing_<name>` / `kloudkart_<name>` | `evidence/latency/` |
 | `bash tools/run_load.sh spark\|single <rows per second>` | One 3-minute load step | `evidence/load/` |
 | `python3 tools/load_summary.py --brief evidence/load` | The load table | |
-| `bash evidence/alert/run_demo2.sh <name>` | Freshness alert fire, reminder and clear | `evidence/alert/` |
+| `bash tests/check_completed_alert.sh` | Synthetic completed-file breach and recovery | `evidence/alert/` |
 
 ## Where things are
 
