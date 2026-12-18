@@ -15,7 +15,9 @@ Two engines were run through the same steps. Each step ran for 3 minutes, from a
 - **Spark:** the Spark Structured Streaming job as built (`jobs/stream_events.py`).
 - **Single process:** one plain Python process, `tools/single_process_ingest.py`. It reads the files with the csv module, loads them with COPY, and runs the **same** routing code in the same single transaction. On the 60 test files it stored exactly the same contents as Spark (`evidence/pipeline/tests_20261217T034917Z.txt`, TEST 9).
 
-Results ([L] = `evidence/load/summary_table_20261217T052329Z.md`). "Worst" is the slowest of 10 canary files.
+Results ([L] = `evidence/load/summary_table_20261217T052329Z.md`). Each step planned ten canaries. A timeout gives a lower bound on latency. At 6,656 rows/s the Spark probe stopped after its third canary.
+
+The [17 December rate table](../evidence/load/summary_brief_20261217T070346Z.md) separates requested rates from achieved landing and ingestion rates. These rates count physical lines, including headers and canaries. The 18 December test at 78 rows/s landed 80 lines/s for each engine. Spark ingested 80 lines/s during the feed and the single process ingested 78. Both drained in 0.8 s.
 
 | Rate, rows/s (times normal) | Spark: worst canary | Spark CPU median / max | Single process: worst canary | Single process CPU median / max | PostgreSQL CPU max, Spark / single | Reconcile |
 |---|---|---|---|---|---|---|
@@ -95,6 +97,8 @@ I keep Spark as the delivered pipeline because the lab requires it, and its chec
 - **Cost of a wrong sizing decision.** A promotion could outpace ingestion, leaving the analyst with stale counts. The short tests reconciled after draining. They cannot establish recovery under every failure.
 
 - **What would make me revisit this:** traffic above 64 times today's (1,664 rows/s) for more than a few minutes. Another trigger is a database that holds months of events and gets slower to route into. Not measured: every step started from an empty database.
+
+**When the decision changes.** At 3,328 requested rows/s the single process still met the target while Spark missed it. At 6,656 both missed. No tested rate justified switching to Spark for speed. Above 1,664 sustained rows/s I would repeat the comparison with a populated database and a full promotion window. I would switch for capacity only if Spark met the target and reconciled at a sustained rate where the single process failed.
 
 ## What this survives
 

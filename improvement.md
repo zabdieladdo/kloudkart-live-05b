@@ -6,7 +6,7 @@ The warm median for one 200-file batch fell from 38.06 s to 9.04 s on 2 CPUs and
 
 After the job has been down, the files that landed meanwhile are read as one large batch. In a 10-minute rehearsal run (200 files, 15,832 lines) that catch-up batch took **38.06 s** (warm median). Almost all of it was one database statement: route and store took 30.72 s (`evidence/routing/catchup_before_20261216T201117Z.txt`).
 
-So after an outage of about 10 minutes, the scoreboard stayed behind for more than 30 s *after* the job was back. That is beyond the 30 s target, and long enough to fire the freshness alert on its own.
+The original batch alone took longer than the 30-second freshness target. Files that landed during an outage had already been waiting before processing began.
 
 The cause was found with EXPLAIN ANALYZE (`evidence/routing/explain_before_20261216T201002Z.txt`):
 
@@ -42,12 +42,12 @@ Before, PostgreSQL held one core at 100% while Spark waited. After, the work is 
 
 ## What it is worth to Nana
 
-- **The scoreboard is current again 29 s sooner after a 10-minute outage.** The catch-up batch takes 9 s instead of 38 s, so the catch-up itself now fits inside the 30 s target.
+- **The same 200-file backlog took 29.02 seconds less to process.** This is the difference between warm medians. It excludes outage and restart time. We did not measure a 29-second reduction in end-to-end recovery.
 - **The controlled outage provides a separate recovery measurement.** In the alert3 demonstration, the job was killed at 08:02:01Z and started again at 08:12:52Z: down for 10 min 51 s (`evidence/alert/demo2_20261217T080024Z.txt`, `checks2_20261217T080024Z.txt`).
   - 215 files were waiting at the last check before the restart (08:12:47Z).
   - The first check with every file read was 08:13:17Z, 25 s after the start command, JVM start-up included.
   - The alert cleared at 08:13:27Z, 35 s after the start command.
-  - This still supports the claim: the whole backlog was read within 30 s of the restart. The 10-second check interval is the resolution, so the true catch-up time lies between 15 and 25 s.
+  - The monitor still saw 222 files waiting at 08:13:07Z and none at 08:13:17Z. The observed backlog cleared between those polls, 15 to 25 seconds after A4. Files that waited through the outage still breached the landing-to-queryable target.
 - **The load test provides context.** At 128 times the normal rate the slowest batch was 11.39 s, and the job was close to its two-core limit. This run alone cannot isolate the effect of the change (`evidence/load/summary_table_20261217T052329Z.md`).
 - **Recovery scope.** Larger backlogs may need multiple batches. The default limit is 1,000 files per trigger. Verify recovery separately during the instructor drills.
 
