@@ -10,6 +10,7 @@ it after a replay or a checkpoint reset, when lines are read more than once and 
 Read-only. Prints every check and exits 1 if any differs. Run it while the job is stopped or idle: files
 that land between the oracle and the query show up as differences.
 """
+
 import argparse
 import csv
 import hashlib
@@ -20,10 +21,26 @@ from decimal import Decimal
 
 import psycopg
 
-COUNTS = {"header_line": "headers"}      # oracle name -> processed_batches column, where they differ
-REASONS = ["truncated_row", "unexpected_columns", "bad_event_time", "unmapped_value", "invalid_purchase_quantity",
-           "id_reused", "suspected_content_duplicate"]
-OUTCOMES = ["header_line", *REASONS[:5], "dup_id", *REASONS[5:], "dup_quarantined", "inserted"]
+COUNTS = {
+    "header_line": "headers"
+}  # oracle name -> processed_batches column, where they differ
+REASONS = [
+    "truncated_row",
+    "unexpected_columns",
+    "bad_event_time",
+    "unmapped_value",
+    "invalid_purchase_quantity",
+    "id_reused",
+    "suspected_content_duplicate",
+]
+OUTCOMES = [
+    "header_line",
+    *REASONS[:5],
+    "dup_id",
+    *REASONS[5:],
+    "dup_quarantined",
+    "inserted",
+]
 
 failed = 0
 
@@ -36,8 +53,11 @@ def check(name, ok, detail=""):
 
 def same_rows(name, expected, actual):
     missing, extra = expected - actual, actual - expected
-    check(name, not missing and not extra,
-          f"expected={len(expected)} actual={len(actual)} missing={len(missing)} unexpected={len(extra)}")
+    check(
+        name,
+        not missing and not extra,
+        f"expected={len(expected)} actual={len(actual)} missing={len(missing)} unexpected={len(extra)}",
+    )
     for label, rows in (("missing", missing), ("unexpected", extra)):
         for row in sorted(rows, key=str)[:5]:
             print(f"         {label}: {row}")
@@ -45,7 +65,9 @@ def same_rows(name, expected, actual):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--final-state", action="store_true", help="skip the batch counters")
+    ap.add_argument(
+        "--final-state", action="store_true", help="skip the batch counters"
+    )
     final_state = ap.parse_args().final_state
     csv.field_size_limit(10_000_000)
     lines = list(csv.DictReader(sys.stdin))
@@ -53,54 +75,134 @@ def main():
         sys.exit("no oracle lines on stdin")
     want = Counter(x["outcome"] for x in lines)
 
-    with psycopg.connect(options="-c timezone=UTC -c default_transaction_read_only=on") as conn:
-        conn.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ      # every check sees one state
-        q = lambda sql: conn.execute(sql).fetchall()
+    with psycopg.connect(
+        options="-c timezone=UTC -c default_transaction_read_only=on"
+    ) as conn:
+        conn.isolation_level = (
+            psycopg.IsolationLevel.REPEATABLE_READ
+        )  # every check sees one state
 
-        print("1. Batch counts against the oracle" + (": skipped (--final-state)" if final_state else ""))
+        def fetch_rows(sql):
+            return conn.execute(sql).fetchall()
+
+        print(
+            "1. Batch counts against the oracle"
+            + (": skipped (--final-state)" if final_state else "")
+        )
         if not final_state:
             cols = [COUNTS.get(o, o) for o in OUTCOMES]
-            got = dict(zip(OUTCOMES, q("SELECT " + ", ".join(f"coalesce(sum({c}), 0)" for c in cols)
-                                       + " FROM processed_batches")[0]))
+            got = dict(
+                zip(
+                    OUTCOMES,
+                    fetch_rows(
+                        "SELECT "
+                        + ", ".join(f"coalesce(sum({c}), 0)" for c in cols)
+                        + " FROM processed_batches"
+                    )[0],
+                )
+            )
             for o in OUTCOMES:
                 check(o, got[o] == want[o], f"oracle={want[o]} postgres={got[o]}")
-            n_batches, n_lines = q("SELECT count(*), coalesce(sum(lines), 0) FROM processed_batches")[0]
-            check("lines", n_lines == len(lines), f"oracle={len(lines)} postgres={n_lines} batches={n_batches}")
-        bad = q("SELECT count(*) FROM batch_reconciliation WHERE unaccounted <> 0")[0][0]
+            n_batches, n_lines = fetch_rows(
+                "SELECT count(*), coalesce(sum(lines), 0) FROM processed_batches"
+            )[0]
+            check(
+                "lines",
+                n_lines == len(lines),
+                f"oracle={len(lines)} postgres={n_lines} batches={n_batches}",
+            )
+        bad = fetch_rows(
+            "SELECT count(*) FROM batch_reconciliation WHERE unaccounted <> 0"
+        )[0][0]
         check("batches with unaccounted lines", bad == 0, str(bad))
 
         print("2. Stored rows against the oracle, line by line")
-        same_rows("raw_events: id, file, line, time, type, category, source, price, quantity, extra value",
-                  {(x["event_id"], x["source_file"], int(x["line_no"]),
-                    datetime.fromisoformat(x["event_time"]).replace(tzinfo=timezone.utc), x["event_type"], x["category"],
-                    x["category_source"], Decimal(x["price_ghs"]) if x["price_ghs"] else None,
-                    int(x["quantity"]) if x["quantity"] else None, x["extra_value"] or None)
-                   for x in lines if x["outcome"] == "inserted"},
-                  set(q("SELECT event_id, source_file, source_line, event_time, event_type, category, "
-                        "category_source, unit_price_ghs, quantity, extra_value FROM raw_events")))
-        same_rows("quarantine_events: reason, file, line, hash of the original text",
-                  {(x["outcome"], x["source_file"], int(x["line_no"]), hashlib.md5(x["raw_line"].encode()).hexdigest())
-                   for x in lines if x["outcome"] in REASONS},
-                  set(q("SELECT reason, source_file, line_no, md5(raw_line) FROM quarantine_events")))
+        same_rows(
+            "raw_events: id, file, line, time, type, category, source, price, quantity, extra value",
+            {
+                (
+                    x["event_id"],
+                    x["source_file"],
+                    int(x["line_no"]),
+                    datetime.fromisoformat(x["event_time"]).replace(
+                        tzinfo=timezone.utc
+                    ),
+                    x["event_type"],
+                    x["category"],
+                    x["category_source"],
+                    Decimal(x["price_ghs"]) if x["price_ghs"] else None,
+                    int(x["quantity"]) if x["quantity"] else None,
+                    x["extra_value"] or None,
+                )
+                for x in lines
+                if x["outcome"] == "inserted"
+            },
+            set(
+                fetch_rows(
+                    "SELECT event_id, source_file, source_line, event_time, event_type, category, "
+                    "category_source, unit_price_ghs, quantity, extra_value FROM raw_events"
+                )
+            ),
+        )
+        same_rows(
+            "quarantine_events: reason, file, line, hash of the original text",
+            {
+                (
+                    x["outcome"],
+                    x["source_file"],
+                    int(x["line_no"]),
+                    hashlib.md5(x["raw_line"].encode()).hexdigest(),
+                )
+                for x in lines
+                if x["outcome"] in REASONS
+            },
+            set(
+                fetch_rows(
+                    "SELECT reason, source_file, line_no, md5(raw_line) FROM quarantine_events"
+                )
+            ),
+        )
 
         print("3. PostgreSQL against itself")
-        same_rows("scoreboard = raw_events by minute, category, event_type",
-                  set(q("SELECT date_trunc('minute', event_time), category, event_type, count(*) FROM raw_events GROUP BY 1, 2, 3")),
-                  set(q("SELECT minute, category, event_type, n FROM scoreboard")))
-        same_rows("late_arrivals = raw_events more than 300 s late",
-                  set(q("SELECT event_id, landed_at - event_time > interval '1800 s' FROM raw_events "
-                        "WHERE landed_at - event_time > interval '300 s'")),
-                  set(q("SELECT event_id, beyond_threshold FROM late_arrivals")))
-        mixed = q("SELECT count(*) FROM raw_events WHERE (quantity IS NULL) <> is_quantity_invalid")[0][0]
-        check("quantity is NULL exactly when it is flagged invalid", mixed == 0, str(mixed))
-        left = q("SELECT count(*) FROM stg_events")[0][0]
+        same_rows(
+            "scoreboard = raw_events by minute, category, event_type",
+            set(
+                fetch_rows(
+                    "SELECT date_trunc('minute', event_time), category, event_type, count(*) FROM raw_events GROUP BY 1, 2, 3"
+                )
+            ),
+            set(fetch_rows("SELECT minute, category, event_type, n FROM scoreboard")),
+        )
+        same_rows(
+            "late_arrivals = raw_events more than 300 s late",
+            set(
+                fetch_rows(
+                    "SELECT event_id, landed_at - event_time > interval '1800 s' FROM raw_events "
+                    "WHERE landed_at - event_time > interval '300 s'"
+                )
+            ),
+            set(fetch_rows("SELECT event_id, beyond_threshold FROM late_arrivals")),
+        )
+        mixed = fetch_rows(
+            "SELECT count(*) FROM raw_events WHERE (quantity IS NULL) <> is_quantity_invalid"
+        )[0][0]
+        check(
+            "quantity is NULL exactly when it is flagged invalid",
+            mixed == 0,
+            str(mixed),
+        )
+        left = fetch_rows("SELECT count(*) FROM stg_events")[0][0]
         check("staging is empty", left == 0, str(left))
 
         print("Scoreboard totals")
-        for row in q("SELECT event_type, sum(n) FROM scoreboard GROUP BY 1 ORDER BY 1"):
+        for row in fetch_rows(
+            "SELECT event_type, sum(n) FROM scoreboard GROUP BY 1 ORDER BY 1"
+        ):
             print(f"  {row[0]:12s} {row[1]}")
-        print("  late_arrivals: logged=%s beyond_threshold=%s" % q(
-            "SELECT count(*), count(*) FILTER (WHERE beyond_threshold) FROM late_arrivals")[0])
+        logged, beyond = fetch_rows(
+            "SELECT count(*), count(*) FILTER (WHERE beyond_threshold) FROM late_arrivals"
+        )[0]
+        print(f"  late_arrivals: logged={logged} beyond_threshold={beyond}")
 
     print(f"RESULT: {'PASS' if not failed else f'FAIL, {failed} checks differ'}")
     sys.exit(1 if failed else 0)

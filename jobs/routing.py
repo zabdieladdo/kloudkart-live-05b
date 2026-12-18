@@ -1,13 +1,14 @@
 """Gives every staged line of a batch one outcome and stores the batch, in one PostgreSQL transaction.
 Used by jobs/stream_events.py and tools/single_process_ingest.py. Needs psycopg only. The rules are the ones
 in tools/oracle.py. Connection details come from the PG* environment variables."""
+
 import time
 
 import psycopg
 
-LATE_LOG_SECONDS = 300       # later than this is written to late_arrivals
-SETTLED_SECONDS = 1800       # later than this is also marked beyond_threshold
-WRITER_LOCK = 5_002_001      # advisory lock: one routing transaction at a time
+LATE_LOG_SECONDS = 300  # later than this is written to late_arrivals
+SETTLED_SECONDS = 1800  # later than this is also marked beyond_threshold
+WRITER_LOCK = 5_002_001  # advisory lock: one routing transaction at a time
 
 CLAIM = """
 INSERT INTO processed_batches (query_id, batch_id) VALUES (%(q)s, %(b)s)
@@ -169,7 +170,7 @@ CLEAR_STAGING = "DELETE FROM stg_events WHERE query_id = %(q)s AND batch_id = %(
 
 def route_and_store(query_id, batch_id):
     key = {"q": query_id, "b": batch_id}
-    with psycopg.connect() as conn, conn.cursor() as cur:      # rolls back on any error
+    with psycopg.connect() as conn, conn.cursor() as cur:  # rolls back on any error
         cur.execute("SELECT pg_advisory_xact_lock(%s)", (WRITER_LOCK,))
         if cur.execute(CLAIM, key).fetchone() is None:
             cur.execute(CLEAR_STAGING, key)

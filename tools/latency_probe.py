@@ -15,6 +15,7 @@ A separate connection asks every 250 ms, in one statement and so from one databa
 Visible time = the clock when the first positive answer has arrived. It is late by up to one poll interval.
 CSV goes to stdout, progress to stderr. Exit 1 if a canary is not visible within the timeout.
 """
+
 import argparse
 import csv
 import os
@@ -28,8 +29,22 @@ import psycopg
 POLL_SECONDS = 0.25
 TIMEOUT_SECONDS = 120
 HEADER = "event_id,event_time,session_id,customer_id,product_id,category,event_type,quantity,unit_price,currency,device,city"
-COLUMNS = ["case", "run", "rows", "file", "cycle_offset_s", "landed_utc", "landed_epoch", "renamed_epoch",
-           "raw_last_negative_epoch", "raw_visible_epoch", "board_visible_epoch", "raw_latency_s", "board_latency_s", "polls"]
+COLUMNS = [
+    "case",
+    "run",
+    "rows",
+    "file",
+    "cycle_offset_s",
+    "landed_utc",
+    "landed_epoch",
+    "renamed_epoch",
+    "raw_last_negative_epoch",
+    "raw_visible_epoch",
+    "board_visible_epoch",
+    "raw_latency_s",
+    "board_latency_s",
+    "polls",
+]
 
 POLL = """
 SELECT (SELECT count(*) FROM raw_events WHERE event_id = ANY(%(ids)s)),
@@ -48,15 +63,27 @@ def land(folder, seq, rows, product, category):
     token = f"canary-{uuid.uuid4().hex[:12]}"
     now = datetime.now(timezone.utc).replace(microsecond=0)
     ids = [f"{token}-{i:04d}" for i in range(rows)]
-    body = "".join(f"{e},{now:%Y-%m-%d %H:%M:%S},s-{e},,{product},{category},view,1,10.00,GHS,desktop,Accra\r\n" for e in ids)
+    body = "".join(
+        f"{e},{now:%Y-%m-%d %H:%M:%S},s-{e},,{product},{category},view,1,10.00,GHS,desktop,Accra\r\n"
+        for e in ids
+    )
     name = f"events_{seq:06d}_{now:%Y%m%dT%H%M%S}.csv"
     temp, final = os.path.join(folder, f".{name}.tmp"), os.path.join(folder, name)
     with open(temp, "w", newline="") as fh:
         fh.write(HEADER + "\r\n" + body)
     os.rename(temp, final)
     renamed = time.time()
-    return name, os.stat(final).st_mtime_ns / 1e9, renamed, {
-        "ids": ids, "mine": token + "-%", "category": category, "minute": now.replace(second=0)}
+    return (
+        name,
+        os.stat(final).st_mtime_ns / 1e9,
+        renamed,
+        {
+            "ids": ids,
+            "mine": token + "-%",
+            "category": category,
+            "minute": now.replace(second=0),
+        },
+    )
 
 
 def wait_visible(conn, want, rows):
@@ -85,32 +112,69 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", required=True)
     ap.add_argument("--rows", type=int, required=True)
-    ap.add_argument("--offsets", default="", help="seconds after the start at which each canary lands, comma separated; "
-                    "the start is the next whole multiple of 5 s. Empty: one canary at once")
-    ap.add_argument("--first-seq", type=int, required=True, help="number for the first file name")
+    ap.add_argument(
+        "--offsets",
+        default="",
+        help="seconds after the start at which each canary lands, comma separated; "
+        "the start is the next whole multiple of 5 s. Empty: one canary at once",
+    )
+    ap.add_argument(
+        "--first-seq", type=int, required=True, help="number for the first file name"
+    )
     args = ap.parse_args()
     folder = os.environ["LANDING_DIR"]
 
     with psycopg.connect(autocommit=True) as setup:
-        product, category = setup.execute("SELECT product_id, category FROM product_category ORDER BY product_id LIMIT 1").fetchone()
-    with psycopg.connect(autocommit=True, options="-c timezone=UTC -c default_transaction_read_only=on") as poll:
+        product, category = setup.execute(
+            "SELECT product_id, category FROM product_category ORDER BY product_id LIMIT 1"
+        ).fetchone()
+    with psycopg.connect(
+        autocommit=True, options="-c timezone=UTC -c default_transaction_read_only=on"
+    ) as poll:
         poll.execute("SELECT 1")
         base = (time.time() // 5 + 1) * 5
-        times = [base + float(x) for x in args.offsets.split(",")] if args.offsets else [0.0]
+        times = (
+            [base + float(x) for x in args.offsets.split(",")]
+            if args.offsets
+            else [0.0]
+        )
         out = csv.writer(sys.stdout, lineterminator="\n")
         out.writerow(COLUMNS)
         for run, at in enumerate(times, 1):
             time.sleep(max(0.0, at - time.time()))
-            name, landed, renamed, want = land(folder, args.first_seq + run - 1, args.rows, product, category)
+            name, landed, renamed, want = land(
+                folder, args.first_seq + run - 1, args.rows, product, category
+            )
             got = wait_visible(poll, want, args.rows)
             if got is None:
-                sys.exit(f"{args.case} run {run}: {name} not visible after {TIMEOUT_SECONDS} s")
+                sys.exit(
+                    f"{args.case} run {run}: {name} not visible after {TIMEOUT_SECONDS} s"
+                )
             negative, raw, board, polls = got
-            out.writerow([args.case, run, args.rows, name, f"{landed % 5:.3f}", utc(landed).isoformat(timespec="milliseconds"),
-                          f"{landed:.3f}", f"{renamed:.3f}", f"{negative:.3f}" if negative else "", f"{raw:.3f}", f"{board:.3f}",
-                          f"{raw - landed:.3f}", f"{board - landed:.3f}", polls])
+            out.writerow(
+                [
+                    args.case,
+                    run,
+                    args.rows,
+                    name,
+                    f"{landed % 5:.3f}",
+                    utc(landed).isoformat(timespec="milliseconds"),
+                    f"{landed:.3f}",
+                    f"{renamed:.3f}",
+                    f"{negative:.3f}" if negative else "",
+                    f"{raw:.3f}",
+                    f"{board:.3f}",
+                    f"{raw - landed:.3f}",
+                    f"{board - landed:.3f}",
+                    polls,
+                ]
+            )
             sys.stdout.flush()
-            print(f"{args.case} run {run}: rows={args.rows} raw={raw - landed:.2f}s board={board - landed:.2f}s", file=sys.stderr, flush=True)
+            print(
+                f"{args.case} run {run}: rows={args.rows} raw={raw - landed:.2f}s board={board - landed:.2f}s",
+                file=sys.stderr,
+                flush=True,
+            )
 
 
 if __name__ == "__main__":

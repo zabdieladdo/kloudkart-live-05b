@@ -10,25 +10,38 @@ Signatures compared, both requiring a non-blank session_id and a time that carri
   identity  session, product_id, canonical event_type, second
 Both are applied to the same rows: those that pass oracle rules 1 to 6, in oracle order.
 """
-import re, sys
+
+import re
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from oracle import route  # noqa: E402
-from probe_candidates import COLS, DMY, h, kinds, load  # noqa: E402
-from probe_category import STANDARD, canonical, cedis  # noqa: E402
+from oracle import route
+from probe_candidates import COLS, DMY, h, kinds, load
+from probe_category import STANDARD, canonical, cedis
 
 
 def signature(r):
     if not r.session_id.strip() or DMY.match(r.event_time):
         return None
-    return (r.session_id, r.customer_id, r.product_id, canonical(r.category), r.kind,
-            r.t.replace(microsecond=0), *r.f[7:])
+    return (
+        r.session_id,
+        r.customer_id,
+        r.product_id,
+        canonical(r.category),
+        r.kind,
+        r.t.replace(microsecond=0),
+        *r.f[7:],
+    )
 
 
 def identity(r):
-    return None if signature(r) is None else (r.session_id, r.product_id, r.kind, r.t.replace(microsecond=0))
+    return (
+        None
+        if signature(r) is None
+        else (r.session_id, r.product_id, r.kind, r.t.replace(microsecond=0))
+    )
 
 
 def main(folder):
@@ -42,23 +55,46 @@ def main(folder):
     usual = {p: c.most_common(1)[0][0] for p, c in cats.items()}
     price = {p: c.most_common(1)[0][0] for p, c in prices.items()}
 
-    h("a. Rows whose category disagrees with the product: does the price fit the product?")
+    h(
+        "a. Rows whose category disagrees with the product: does the price fit the product?"
+    )
     bad = [r for r in four if canonical(r.category) != usual[r.product_id]]
     res = Counter()
     for r in bad:
         x = cedis(r)
-        k = "no usable price" if x is None else "equals product price" if x == price[r.product_id] else "differs"
+        k = (
+            "no usable price"
+            if x is None
+            else "equals product price"
+            if x == price[r.product_id]
+            else "differs"
+        )
         res[k] += 1
-        others = sorted(p for p in price if price[p] == x and usual[p] == canonical(r.category))
-        print(f"  {k}: {r.where()} {r.event_id} {r.kind} product={r.product_id} written={r.category!r} "
-              f"usual={usual[r.product_id]!r} price={r.unit_price} {r.currency} product price={price[r.product_id]} "
-              f"products in the written category at this price={others}")
-    print(f"products with more than one GHS price={sum(len(c) > 1 for c in prices.values())}")
-    print(f"rows={len(bad)} variant spelling={sum(r.category not in STANDARD for r in bad)}: " +
-          ", ".join(f"{k}={res[k]}" for k in ("equals product price", "differs", "no usable price")))
+        others = sorted(
+            p for p in price if price[p] == x and usual[p] == canonical(r.category)
+        )
+        print(
+            f"  {k}: {r.where()} {r.event_id} {r.kind} product={r.product_id} written={r.category!r} "
+            f"usual={usual[r.product_id]!r} price={r.unit_price} {r.currency} product price={price[r.product_id]} "
+            f"products in the written category at this price={others}"
+        )
+    print(
+        f"products with more than one GHS price={sum(len(c) > 1 for c in prices.values())}"
+    )
+    print(
+        f"rows={len(bad)} variant spelling={sum(r.category not in STANDARD for r in bad)}: "
+        + ", ".join(
+            f"{k}={res[k]}"
+            for k in ("equals product price", "differs", "no usable price")
+        )
+    )
 
     h("b. Identity-only signature against the full signature")
-    reach = [r for r, o, _ in route(folder) if o in ("inserted", "suspected_content_duplicate")]
+    reach = [
+        r
+        for r, o, _ in route(folder)
+        if o in ("inserted", "suspected_content_duplicate")
+    ]
     hits = {}
     for name, fn in (("full", signature), ("identity", identity)):
         seen, hits[name] = {}, {}
@@ -71,16 +107,24 @@ def main(folder):
             else:
                 seen[s] = r
         rows = [r for r, _ in hits[name].values()]
-        print(f"{name:9s} rows with a signature={sum(fn(r) is not None for r in reach)} "
-              f"flagged={len(rows)} by event type: {kinds(Counter(r.kind for r in rows))}")
+        print(
+            f"{name:9s} rows with a signature={sum(fn(r) is not None for r in reach)} "
+            f"flagged={len(rows)} by event type: {kinds(Counter(r.kind for r in rows))}"
+        )
     extra = [v for k, v in hits["identity"].items() if k not in hits["full"]]
     print(f"rows reaching the content rule={len(reach)}")
-    print(f"extra pairs under identity={len(extra)}; flagged by full but not identity={len(set(hits['full']) - set(hits['identity']))}")
-    print(f"flagged rows with a blank product_id={sum(not r.product_id.strip() for r, _ in hits['identity'].values())}")
+    print(
+        f"extra pairs under identity={len(extra)}; flagged by full but not identity={len(set(hits['full']) - set(hits['identity']))}"
+    )
+    print(
+        f"flagged rows with a blank product_id={sum(not r.product_id.strip() for r, _ in hits['identity'].values())}"
+    )
     for r, old in extra:
         print(f"  earlier {old.where()}: {old.f}")
         print(f"  later   {r.where()}: {r.f}")
-        print(f"  columns that differ: {[c for c, a, b in zip(COLS[1:], old.f[1:], r.f[1:]) if a != b]}")
+        print(
+            f"  columns that differ: {[c for c, a, b in zip(COLS[1:], old.f[1:], r.f[1:]) if a != b]}"
+        )
 
 
 if __name__ == "__main__":

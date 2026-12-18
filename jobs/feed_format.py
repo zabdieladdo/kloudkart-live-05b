@@ -1,8 +1,20 @@
 """The feed's documented line format. The one definition used by the streaming job, tools/oracle.py and,
 through the oracle's outcomes, jobs/reconcile.py. Standard library only."""
 
-FIELDS = ["event_id", "event_time", "session_id", "customer_id", "product_id", "category",
-          "event_type", "quantity", "unit_price", "currency", "device", "city"]
+FIELDS = [
+    "event_id",
+    "event_time",
+    "session_id",
+    "customer_id",
+    "product_id",
+    "category",
+    "event_type",
+    "quantity",
+    "unit_price",
+    "currency",
+    "device",
+    "city",
+]
 
 # Accepted spellings, compared in lower case.
 EVENT_TYPES = {
@@ -33,10 +45,14 @@ def width_outcomes(n, header_width):
         unexpected_columns  more fields than its header has, or more than 13
     Written with & and | only, so n and header_width may be numbers or Spark columns."""
     unexpected = (n >= len(FIELDS)) & ((n > header_width) | (n > MAX_FIELDS))
-    truncated = (n < len(FIELDS)) | ((n >= len(FIELDS)) & (n < header_width) & (n <= MAX_FIELDS))
+    truncated = (n < len(FIELDS)) | (
+        (n >= len(FIELDS)) & (n < header_width) & (n <= MAX_FIELDS)
+    )
     return truncated, unexpected
 
 
 def is_header(values):
     """The same test for one line already split into fields."""
-    return len(values) >= len(FIELDS) and all(header_tests(dict(zip(FIELDS, values)).get))
+    return len(values) >= len(FIELDS) and all(
+        header_tests(dict(zip(FIELDS, values)).get)
+    )

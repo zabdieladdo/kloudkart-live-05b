@@ -6,14 +6,30 @@ Usage:  python3 -I tools/profile_landing.py ./landing > evidence/findings/profil
 Assumes only the 12 documented columns. It never modifies, moves or deletes a file.
 Every section prints counts so the numbers can be reconciled top to bottom.
 """
-import csv, io, re, sys, statistics as st
+
+import csv
+import io
+import re
+import statistics as st
+import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-COLS = ["event_id", "event_time", "session_id", "customer_id", "product_id",
-        "category", "event_type", "quantity", "unit_price", "currency",
-        "device", "city"]
+COLS = [
+    "event_id",
+    "event_time",
+    "session_id",
+    "customer_id",
+    "product_id",
+    "category",
+    "event_type",
+    "quantity",
+    "unit_price",
+    "currency",
+    "device",
+    "city",
+]
 NAME = re.compile(r"^events_(\d+)_(\d{8}T\d{6})\.csv$")
 
 
@@ -60,12 +76,16 @@ def main(folder):
 
     seqs = [int(NAME.match(p.name).group(1)) for p in ok]
     h("1. Sequence numbers")
-    print(f"first={min(seqs)} last={max(seqs)} count={len(seqs)} distinct={len(set(seqs))}")
+    print(
+        f"first={min(seqs)} last={max(seqs)} count={len(seqs)} distinct={len(set(seqs))}"
+    )
     missing = sorted(set(range(min(seqs), max(seqs) + 1)) - set(seqs))
     print(f"gaps inside the range: {missing}")
-    print(f"duplicate sequence numbers: {[s for s, c in Counter(seqs).items() if c > 1]}")
+    print(
+        f"duplicate sequence numbers: {[s for s, c in Counter(seqs).items() if c > 1]}"
+    )
 
-    rows = []          # (file, line_no, fields)
+    rows = []  # (file, line_no, fields)
     headers = Counter()
     nohdr, enc_bad, bom, crlf, empty = [], [], [], [], []
     lines_total = hdr_lines = 0
@@ -97,11 +117,15 @@ def main(folder):
     print(f"total lines in all files        : {lines_total}")
     print(f"header lines                    : {hdr_lines}")
     print(f"data lines (lines - headers)    : {lines_total - hdr_lines}")
-    print(f"data rows parsed by csv module  : {len(rows)}   (differs from data lines => quoted newlines)")
+    print(
+        f"data rows parsed by csv module  : {len(rows)}   (differs from data lines => quoted newlines)"
+    )
     print(f"files WITHOUT a header line     : {len(nohdr)} {nohdr}")
     print("distinct header lines:")
     for hd, c in headers.items():
-        print(f"  {c:5d} files  {len(hd)} cols  {list(hd) if list(hd) != COLS else 'documented 12 columns'}")
+        print(
+            f"  {c:5d} files  {len(hd)} cols  {list(hd) if list(hd) != COLS else 'documented 12 columns'}"
+        )
     print(f"files with BOM={bom} CRLF={len(crlf)} non-UTF8={enc_bad} empty={empty}")
 
     h("3. Fields per row (documented = 12)")
@@ -112,7 +136,9 @@ def main(folder):
     for n, i, f in short[:3]:
         print(f"  {n} line {i}: {f}")
     wide = [(n, i, f) for n, i, f in rows if len(f) > 12]
-    print(f"rows with more than 12 fields: {len(wide)}; files involved: {sorted({n for n,_,_ in wide})[:8]}")
+    print(
+        f"rows with more than 12 fields: {len(wide)}; files involved: {sorted({n for n, _, _ in wide})[:8]}"
+    )
 
     full = [(n, i, f + [""] * (12 - len(f))) for n, i, f in rows if len(f) >= 12]
     # only rows with >=12 fields are profiled column-wise; shorter ones are counted above
@@ -136,13 +162,15 @@ def main(folder):
     ids = col["event_id"]
     cnt = Counter(ids)
     dup_ids = {k for k, c in cnt.items() if c > 1}
-    print(f"rows={len(ids)} distinct event_id={len(cnt)} repeated ids={len(dup_ids)} extra rows={len(ids)-len(cnt)}")
+    print(
+        f"rows={len(ids)} distinct event_id={len(cnt)} repeated ids={len(dup_ids)} extra rows={len(ids) - len(cnt)}"
+    )
     by_id = defaultdict(list)
     for n, i, f in full:
         by_id[f[0]].append((n, f))
     same_content = diff_content = same_file = cross_file = 0
     samples = []
-    for k in dup_ids:
+    for k in sorted(dup_ids):
         occ = by_id[k]
         contents = {tuple(f) for _, f in occ}
         files_ = {n for n, _ in occ}
@@ -152,7 +180,9 @@ def main(folder):
         cross_file += len(files_) > 1
         if len(samples) < 3 and len(contents) > 1:
             samples.append((k, occ))
-    print(f"repeated ids with identical content: {same_content}; with different content: {diff_content}")
+    print(
+        f"repeated ids with identical content: {same_content}; with different content: {diff_content}"
+    )
     print(f"repeated ids inside one file: {same_file}; across files: {cross_file}")
     for k, occ in samples:
         print(f"  differing example {k}:")
@@ -169,8 +199,10 @@ def main(folder):
 
     h("9. event_time: arrival delay vs the file's own wall-clock name")
     delays, bad_time, future = [], [], 0
-    fname_ts = {p.name: datetime.strptime(NAME.match(p.name).group(2), "%Y%m%dT%H%M%S") for p in ok}
-    ordering = []
+    fname_ts = {
+        p.name: datetime.strptime(NAME.match(p.name).group(2), "%Y%m%dT%H%M%S")
+        for p in ok
+    }
     for n, i, f in full:
         t = parse_time(f[1])
         if t is None:
@@ -180,29 +212,50 @@ def main(folder):
         delays.append(d)
         if d < 0:
             future += 1
-    print(f"unparsable event_time: {len(bad_time)}; examples: {sorted({v for _, v in bad_time})[:6]}")
+    print(
+        f"unparsable event_time: {len(bad_time)}; examples: {sorted({v for _, v in bad_time})[:6]}"
+    )
     if delays:
         ds = sorted(delays)
-        q = lambda p: ds[min(len(ds) - 1, int(p * len(ds)))]
-        print(f"parsed={len(ds)}  delay seconds (file name time minus event_time; assumes same clock/zone)")
-        print(f"  min={ds[0]:.0f} p50={q(.5):.0f} p90={q(.9):.0f} p95={q(.95):.0f} p99={q(.99):.0f} max={ds[-1]:.0f}")
+
+        def delay_quantile(p):
+            return ds[min(len(ds) - 1, int(p * len(ds)))]
+
+        print(
+            f"parsed={len(ds)}  delay seconds (file name time minus event_time; assumes same clock/zone)"
+        )
+        print(
+            f"  min={ds[0]:.0f} p50={delay_quantile(0.5):.0f} p90={delay_quantile(0.9):.0f} p95={delay_quantile(0.95):.0f} p99={delay_quantile(0.99):.0f} max={ds[-1]:.0f}"
+        )
         print(f"  negative (event after the file was written): {future}")
         for th in (30, 60, 120, 300, 600, 1800, 3600, 7200):
             print(f"  later than {th:5d}s: {sum(1 for d in ds if d > th):6d}")
 
     h("10. Numbers")
-    def num(v):
+
+    def read_metric(v):
         try:
             return float(v)
         except ValueError:
             return None
-    q_bad = Counter(v for v in col["quantity"] if num(v) is None or num(v) != int(num(v)) or num(v) <= 0)
-    print(f"quantity not a positive whole number: {sum(q_bad.values())}"); top(q_bad, 8)
-    p_bad = Counter(v for v in col["unit_price"] if num(v) is None or num(v) <= 0)
-    print(f"unit_price not a positive number: {sum(p_bad.values())}"); top(p_bad, 8)
+
+    q_bad = Counter(
+        v
+        for v in col["quantity"]
+        if read_metric(v) is None
+        or read_metric(v) != int(read_metric(v))
+        or read_metric(v) <= 0
+    )
+    print(f"quantity not a positive whole number: {sum(q_bad.values())}")
+    top(q_bad, 8)
+    p_bad = Counter(
+        v for v in col["unit_price"] if read_metric(v) is None or read_metric(v) <= 0
+    )
+    print(f"unit_price not a positive number: {sum(p_bad.values())}")
+    top(p_bad, 8)
     by_prod = defaultdict(list)
     for n, i, f in full:
-        x = num(f[8])
+        x = read_metric(f[8])
         if x and x > 0:
             by_prod[(f[4], f[9])].append(x)
     print("per (product_id, currency): count / min / median / max   (first 40 keys)")
@@ -213,9 +266,13 @@ def main(folder):
     h("11. Rows per file")
     pf = Counter(n for n, _, _ in rows)
     v = sorted(pf.values())
-    print(f"files={len(pf)} rows min={v[0]} median={st.median(v)} max={v[-1]} total={sum(v)}")
-    print("\nRECONCILIATION: lines - header lines = data lines = rows parsed ="
-          f" {lines_total - hdr_lines} = {len(rows)}")
+    print(
+        f"files={len(pf)} rows min={v[0]} median={st.median(v)} max={v[-1]} total={sum(v)}"
+    )
+    print(
+        "\nRECONCILIATION: lines - header lines = data lines = rows parsed ="
+        f" {lines_total - hdr_lines} = {len(rows)}"
+    )
 
 
 if __name__ == "__main__":

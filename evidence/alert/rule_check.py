@@ -1,23 +1,55 @@
-# Offline check of the alert rule in tools/freshness_check.py: fake clock (10 s per check), fake lags, fake mail server.
-# Lags: 0,25,31,40,14,20,14,14,14, then 50 for 710 s, then 10,10,0.  Run from the repo root: python3 evidence/alert/rule_check.py
-import sys, os, types, importlib.util, json
-sys.argv=['x','--state','/tmp/rule_check_state.json','--once']
-os.environ.update(PGDATABASE='t', LANDING_DIR='/nonexistent')
-spec=importlib.util.spec_from_file_location('fc','tools/freshness_check.py')
-fc=importlib.util.module_from_spec(spec); sys.modules['psycopg']=types.SimpleNamespace(Error=Exception); spec.loader.exec_module(fc)
-sent=[]
-class S:
-    def __init__(s,*a,**k): pass
-    def __enter__(s): return s
-    def __exit__(s,*a): pass
-    def send_message(s,m): sent.append(m['Subject'])
-fc.smtplib.SMTP=S
-clock=[0.0]; fc.time.time=lambda: clock[0]
-lags=[0,25,31,40,14,20,14,14,14,50]+[50]*70+[10,10,0]
-it=iter(lags); fc.check=lambda f,k:(next(it),1,'f',True)
-if os.path.exists(sys.argv[2]): os.remove(sys.argv[2])
-for i,l in enumerate(lags):
-    clock[0]=i*10; n=len(sent); fc.main()
-    st=json.load(open(sys.argv[2]))
-    if len(sent)>n: print(f"t={i*10}s lag={l} -> {sent[-1]}")
-print("emails:",len(sent))
+"""Run python3 evidence/alert/rule_check.py to verify notifications without sending mail."""
+
+import importlib.util
+import os
+import sys
+import types
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+
+def main():
+    path = Path(__file__).resolve().parents[2] / "tools" / "freshness_check.py"
+    spec = importlib.util.spec_from_file_location("freshness_check", path)
+    monitor = importlib.util.module_from_spec(spec)
+    with patch.dict(sys.modules, {"psycopg": types.SimpleNamespace(Error=Exception)}):
+        spec.loader.exec_module(monitor)
+    lags = [0, 25, 31, 40, 14, 20, 14, 14, 14] + [50] * 71 + [10, 10, 0]
+    notifications = []
+    with TemporaryDirectory() as folder:
+        state = Path(folder) / "state.json"
+        with (
+            patch.dict(
+                os.environ, {"PGDATABASE": "t", "LANDING_DIR": folder}, clear=True
+            ),
+            patch.object(sys, "argv", ["rule_check", "--state", str(state), "--once"]),
+            patch.object(monitor.smtplib, "SMTP") as smtp,
+            patch.object(monitor.time, "time") as clock,
+            patch.object(monitor, "check") as check,
+        ):
+            send = smtp.return_value.__enter__.return_value.send_message
+            for index, lag in enumerate(lags):
+                seconds = index * 10
+                clock.return_value = seconds
+                check.return_value = (lag, 1, "f", True)
+                send.reset_mock()
+                monitor.main()
+                for call in send.call_args_list:
+                    subject = call.args[0]["Subject"]
+                    notifications.append((seconds, subject.split(":")[0]))
+                    print(f"t={seconds}s lag={lag} -> {subject}")
+    expected = [
+        (20, "FIRING"),
+        (70, "CLEARED"),
+        (90, "FIRING"),
+        (690, "STILL FIRING"),
+        (810, "CLEARED"),
+    ]
+    if notifications != expected:
+        raise AssertionError(f"Expected {expected}, got {notifications}")
+    print("emails:", len(notifications))
+
+
+if __name__ == "__main__":
+    main()
