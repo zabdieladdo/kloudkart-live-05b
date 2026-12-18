@@ -1,6 +1,6 @@
 # Landed-to-queryable latency report
 
-Run of 2026-12-17, 09:25 to 09:33 UTC, on commit `71cd96e` (the final code of the job, routing and SQL 001 to 005). Labels: Brief fact, Observed, Assumption, Open question. Evidence files share the stamp `20261217T092531Z`:
+Run of 2026-12-17, 09:25 to 09:33 UTC, on commit `71cd96e` (the version measured on 17 December, SQL 001 to 005). Labels: Brief fact, Observed, Assumption, Open question. Evidence files share the stamp `20261217T092531Z`:
 
 - [S] `evidence/latency/summary_20261217T092531Z.txt`: limits, figures per case, reconciliation, breakdown
 - [C] `evidence/latency/canaries_20261217T092531Z.csv`: raw timestamps, one row per canary
@@ -24,9 +24,11 @@ The slowest run was the cold one, at 9.25 s. The slowest warm run was 6.25 s. Sp
 
 **Under higher rates** (3 minutes per step, worst of 10 canaries; Spark used 1,174 to 1,658 MiB across the steps, and PostgreSQL peaked at 2.4 cores at 128 times; [L]): the target also held at 2, 4, 8, 16 and 64 times the normal rate. At 128 times (3,328 rows/s) it was at the edge: one canary of 10 took 30.57 s, 0.6 s over, and the other 9 took 2.3 to 26.3 s. It broke clearly at 256 times (6,656 rows/s). Canaries 1 and 2 took 31.54 and 70.55 s, canary 3 was not visible after 120 s, and canaries 4 to 10 were never sent, so the lag was at least 120 s. At feed stop 8,262 of 14,798 files were waiting, and they took 203.5 s to drain ([L]; see `decisions/ADR-004-is-spark-justified.md`).
 
-The 30 s target is met up to 64 times the normal rate.
+The tested rates through 64 times normal met the 30 s target. At 128 times, one late canary means the target was missed.
 
-- **Decision:** report the target as met from a cold start at the normal rate, and after 3 minutes at each higher rate up to 1,664 rows/s, at the edge at 3,328 rows/s (one canary 0.6 s over), and broken at 6,656 rows/s.
+**18 December follow-up.** With 2 CPUs and 4 GB per job container and uncapped PostgreSQL, all ten canaries at 78 rows/s were queryable within 6.25 s for Spark and 4.75 s for the single process. The respective maximum landing-to-ledger times of 12.88 s and 5.04 s end before transaction commit. Use the canaries for visibility. See [ADR-004](decisions/ADR-004-is-spark-justified.md) for both runs.
+
+- **Decision:** report the target as met from a cold start at the normal rate, and after 3 minutes at each higher rate up to 1,664 rows/s, missed at 3,328 rows/s (one canary 0.6 s over), and broken at 6,656 rows/s.
 - **Rejected alternative:** report it as met at every rate tested. At 3,328 rows/s one canary missed it by 0.6 s, and at 6,656 rows/s the lag was at least 120 s.
 - **Cost if wrong:** in a promotion far above today's traffic, the scoreboard is more than 30 s old without warning, until the freshness alert fires, which takes 30 to 40 s of lag (30 s threshold, checked every 10 s).
 - **What would change it:** runs longer than 3 minutes, a database already holding many days of events, or different hardware.

@@ -35,10 +35,10 @@ Four-part note:
 
 ### Alternative A: Spark watermark with a windowed aggregation
 
-- **How it would work:** `withWatermark("event_time", "30 minutes")` and a 1-minute window in Spark. Rows older than the watermark are dropped from the aggregation ([Spark 4.1.3, Handling late data and watermarking](https://spark.apache.org/docs/4.1.3/streaming/apis-on-dataframes-and-datasets.html#handling-late-data-and-watermarking)).
+- **How it would work:** `withWatermark("event_time", "30 minutes")` and a 1-minute window in Spark. Rows past the watermark can be dropped from the aggregation ([Spark 4.1.3, Handling late data and watermarking](https://spark.apache.org/docs/4.1.3/streaming/apis-on-dataframes-and-datasets.html#handling-late-data-and-watermarking)).
 - **Why it is attractive:** standard; Spark's state stays bounded; a settled minute never changes.
 - **Why rejected:**
-  - Late events would be dropped silently: 22 in the sample, and 84 of 21,517 in the 17-minute alert2 run (`evidence/alert/demo2_20261217T070642Z.txt`).
+  - Arrival delays above the chosen threshold affected 22 sample rows and 84 of 21,517 in the 17-minute alert2 run. These counts describe exposure. Actual watermark drops depend on event-time progress (`evidence/alert/demo2_20261217T070642Z.txt`).
   - It also needs the scoreboard state in Spark, which ADR-001 rejects.
 
 ### Alternative B: a short threshold, 300 s

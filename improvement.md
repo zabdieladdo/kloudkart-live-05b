@@ -1,6 +1,6 @@
-DRAFT: not yet reviewed by owner
+# Faster backlog processing after an outage
 
-# Improvement beyond the brief: catch-up after an outage in 9 seconds instead of 38
+The warm median for one 200-file batch fell from 38.06 s to 9.04 s on 2 CPUs and 4 GB with uncapped PostgreSQL. These figures exclude service startup and outage time.
 
 ## The problem it solves
 
@@ -43,13 +43,13 @@ Before, PostgreSQL held one core at 100% while Spark waited. After, the work is 
 ## What it is worth to Nana
 
 - **The scoreboard is current again 29 s sooner after a 10-minute outage.** The catch-up batch takes 9 s instead of 38 s, so the catch-up itself now fits inside the 30 s target.
-- **A real outage is consistent with it.** In the alert3 demonstration, the job was killed at 08:02:01Z and started again at 08:12:52Z: down for 10 min 51 s (`evidence/alert/demo2_20261217T080024Z.txt`, `checks2_20261217T080024Z.txt`).
+- **The controlled outage provides a separate recovery measurement.** In the alert3 demonstration, the job was killed at 08:02:01Z and started again at 08:12:52Z: down for 10 min 51 s (`evidence/alert/demo2_20261217T080024Z.txt`, `checks2_20261217T080024Z.txt`).
   - 215 files were waiting at the last check before the restart (08:12:47Z).
   - The first check with every file read was 08:13:17Z, 25 s after the start command, JVM start-up included.
   - The alert cleared at 08:13:27Z, 35 s after the start command.
   - This still supports the claim: the whole backlog was read within 30 s of the restart. The 10-second check interval is the resolution, so the true catch-up time lies between 15 and 25 s.
-- **It is what lets the job keep up under load.** At 128 times the normal rate the slowest batch was 11.39 s, and the limit was Spark's 2 CPUs, not the database (`evidence/load/summary_table_20261217T052329Z.md`).
-- **Recovery after the instructor's drills depends on it.** After a kill, the backlog is read in one batch (runbook.md section 5).
+- **The load test provides context.** At 128 times the normal rate the slowest batch was 11.39 s, and the job was close to its two-core limit. This run alone cannot isolate the effect of the change (`evidence/load/summary_table_20261217T052329Z.md`).
+- **Recovery scope.** Larger backlogs may need multiple batches. The default limit is 1,000 files per trigger. Verify recovery separately during the instructor drills.
 
 ## What it cost
 

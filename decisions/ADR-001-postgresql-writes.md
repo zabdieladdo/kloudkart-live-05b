@@ -6,12 +6,12 @@
 
 ## Context
 
-The streaming job reads new files every 5 seconds and must write their rows to PostgreSQL 16. The brief and the project rules require that (Brief fact, CLAUDE.md "Pipeline rules"):
+The streaming job reads new files every 5 seconds and must write their rows to PostgreSQL 16. The following requirements and implementation choices govern the write path.
 
 - A restart, a replay or a re-sent file adds nothing twice.
 - The scoreboard moves only by rows that were really inserted.
 - Malformed rows go to quarantine with a reason, rather than being silently dropped or causing the job to fail.
-- There are batch writes only: no per-row inserts, no `collect()`, and no UDFs on the hot path.
+- I chose batch writes only, with no per-row inserts, no `collect()`, and no UDFs on the hot path.
 
 Spark's file source and checkpoint provide at-least-once delivery of a micro-batch to `foreachBatch`. A batch can be handed over again after a crash with the same batch id ([Spark 4.1.3, Using foreach and foreachBatch](https://spark.apache.org/docs/4.1.3/streaming/apis-on-dataframes-and-datasets.html#using-foreach-and-foreachbatch)).
 

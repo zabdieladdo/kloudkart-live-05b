@@ -12,7 +12,7 @@ The feed delivers repeated or potentially repeated events in three ways (Observe
 - **Same id, different content:** 12 ids, each appearing in two files. Eleven are routed as reused ids; the twelfth has an unreadable time and is quarantined by an earlier rule.
 - **Matching content, new id:** 26 suspected duplicate rows. They match on session, product, event type and event time to the second.
 
-Files are also re-uploaded under new names. In a replay, the generator re-sent 30 of the original 60 files (`evidence/pipeline/live_replay_20261216T183941Z.txt`). File names are therefore not a reliable event identity (CLAUDE.md "Pipeline rules").
+Files are also re-uploaded under new names. In a replay, the generator re-sent 30 of the original 60 files (`evidence/pipeline/live_replay_20261216T183941Z.txt`). File names are therefore not a reliable event identity.
 
 Spark can also deliver a micro-batch again after a crash (ADR-001).
 
@@ -44,6 +44,7 @@ Each incoming line receives one outcome according to the first applicable rule:
 |---|---|---|
 | 1 | Recognised header | Excluded from event counts |
 | 2 | Invalid column width | `truncated_row` or `unexpected_columns` |
+| 2b | Empty ID or ASCII whitespace only | `missing_event_id` |
 | 3 | Unreadable event time | `bad_event_time` |
 | 4 | Unmapped event type or category | `unmapped_value` |
 | 5 | Invalid purchase quantity | `invalid_purchase_quantity` |
@@ -53,6 +54,8 @@ Each incoming line receives one outcome according to the first applicable rule:
 | 9 | Valid event that passes the preceding rules | Accepted |
 
 A repeat of an already quarantined line is recorded as `dup_quarantined` rather than creating another quarantine record.
+
+Test 11 in `evidence/pipeline/tests_20261218T110535Z.txt` exercises a case outside the original sample. Three blank identifiers are quarantined before claiming a signature. The valid purchases p1 and p3 count once each after replay. The second valid ID p2 shares p1’s signature but differs in quantity. It stays available for review. A genuine second purchase could therefore be missed. Finance should resolve these candidates against order records before sign-off.
 
 The order matters. For example, one of the 12 reused identifiers in the original sample has an unreadable timestamp. It is quarantined as `bad_event_time`, not `id_reused`, because timestamp validation occurs first.
 

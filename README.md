@@ -2,6 +2,14 @@
 
 A streaming job reads the shop's event files as they land, sets bad lines aside with a reason, stores each event once in PostgreSQL, and keeps a per-minute scoreboard of views, cart adds, checkouts and purchases by category. A freshness alert emails when the scoreboard falls behind.
 
+## Tested environment and verification
+
+Ubuntu on WSL, Python 3.14.4 on the host, Python 3.10.12 in the job container and Ruff 0.17.8. The Dockerfile installs psycopg with the binary package pinned to 3.3.6. The folder generator uses the standard library. The supplied generator remains unchanged.
+
+On 18 December, [12 scenarios and 96 assertions passed](evidence/pipeline/tests_20261218T110535Z.txt). Separately, [17 benchmark checks passed](evidence/benchmark/guards_20261218T111711Z.txt). These are local results. The earlier simulated clean checkout covered 69 assertions.
+
+To check the monitor, run `python3 evidence/alert/rule_check.py` offline. With db, spark and Mailpit running, use `bash tests/check_completed_alert.sh`. The [completed-file test](evidence/alert/completed_alert_20261218T105455Z.txt) used synthetic timestamps. A 35 s ledger delay triggered an email with zero files waiting. Two healthy checks cleared it. The [offline test](evidence/alert/rule_regression_20261218T105455Z.txt) covers retries and read failures. A ledger timestamp is recorded just before commit, so it can underestimate time to visibility.
+
 ## Versions and limits
 
 | Part | Version | Limit |
@@ -118,7 +126,9 @@ The suite checks them against the manifest and copies them to a temporary folder
 
 Figures that depend on arrival times are compared job against oracle under those same times, not against a fixed count. With file-name times the oracle expects 151 late rows; the original arrival times gave 157 (`data_findings.md` F-05).
 
-Checked from a simulated fresh clone: the tracked and new files only, `.env` made from `.env.example`, no `landing/`. Result: `evidence/pipeline/tests_clean_checkout_20261217T075521Z.txt`: RESULT PASS, 69 checks, 0 failures.
+Earlier 17 December simulated clean checkout, before Tests 11 and 12: the tracked and new files only, `.env` made from `.env.example`, no `landing/`. Result: `evidence/pipeline/tests_clean_checkout_20261217T075521Z.txt`: RESULT PASS, 69 checks, 0 failures.
+
+The December 16 rehearsal ended with a one-line quarantine mismatch. Later fresh rebuild checks passed. Preserve each instructor drill separately and document one in `postmortem.md` after it occurs.
 
 ### 8. Measurements (optional, a few minutes each)
 
@@ -147,10 +157,10 @@ A load probe that times out waiting for visibility is evidence of a breached tar
 | Freshness alert | `tools/freshness_check.py`; start it with runbook block H1 |
 | Single-process engine (comparison only) | `tools/single_process_ingest.py` |
 | On-call guide: start, stop, check, alert, both drills, when a checkpoint may be deleted | `runbook.md` |
-| Drill 2 SQL (kept out of `sql/` so the table setup never runs it) | `drills/` |
+| Drill 2 rehearsal only | `evidence/runbook/drill2_example/`. Use the runbook to prepare the assigned change separately. |
 | Data diagnosis | `data_findings.md` |
 | Latency report | `latency_report.md` |
-| Decisions | `decisions/ADR-001` to `ADR-004` |
+| Decisions | [Writes](decisions/ADR-001-postgresql-writes.md), [duplicates](decisions/ADR-002-duplicate-safety.md), [late data](decisions/ADR-003-late-data.md), [sizing](decisions/ADR-004-is-spark-justified.md) |
 | Improvement beyond the brief | `improvement.md` |
 | Memo to the client | `client_memo.md` |
 | Raw evidence, UTC-stamped | `evidence/<topic>/` |
