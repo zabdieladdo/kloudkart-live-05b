@@ -1,0 +1,4 @@
+# Versions provided by the Spark image. Not installed on the host.
+pyspark==4.1.3
+psycopg==3.3.6
+psycopg-binary==3.3.6
