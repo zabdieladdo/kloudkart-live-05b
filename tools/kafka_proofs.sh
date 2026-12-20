@@ -3,7 +3,7 @@
 # UTC time, the commands, the data size and a docker stats snapshot. Run one step at a time, from any folder:
 #   bash tools/kafka_proofs.sh <step> [arguments]
 # Needs: the stack up (docker compose up -d), the broker (docker compose --profile kafka up -d --no-deps redpanda),
-# the topic (rpk topic create shopper-events -p 3), and .venv with requirements-kafka.txt for the generator.
+# the topic (rpk topic create shopper-events -p 3), and .venv with requirements-dev.txt for the generator.
 # Never touches landing/, existing landing_* folders, existing databases or existing checkpoints.
 set -euo pipefail
 

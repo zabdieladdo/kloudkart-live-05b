@@ -20,7 +20,7 @@ Keep the folder feed for the current promotion. The queue job produced the same 
 
 ### 1. Change how events enter the job and keep one set of counting rules
 
-**Decision.** Keep the Kafka reader in [stream_events_kafka.py](../jobs/stream_events_kafka.py). The 140-line entry point imports the existing parser, batch writer and shutdown handling. The build also added tools/kafka_proofs.sh and requirements-kafka.txt. It required no changes to the existing processing modules, database schema, container image or Compose configuration.
+**Decision.** Keep the Kafka reader in [stream_events_kafka.py](../jobs/stream_events_kafka.py). The 140-line entry point imports the existing parser, batch writer and shutdown handling. The build also added tools/kafka_proofs.sh and one dependency line in requirements-dev.txt. It required no changes to the existing processing modules, database schema, container image or Compose configuration.
 
 The reader records each message as shopper-events:\<partition\>:\<offset\>. Colons preserve the full reference because the shared parser strips everything before the last slash. Each message occupies line 1 of its own ledger entry. Its message timestamp supplies the arrival time. Coverage must therefore be checked against offset ranges for each partition. The existing alert compares landed files with the file ledger. It was not run on this path, and as written it would need replacing.
 
