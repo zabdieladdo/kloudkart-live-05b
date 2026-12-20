@@ -2,7 +2,7 @@
 
 For a teammate on call who has never seen the code. "The owner" below is Zabdiel Addo, who wrote and runs this pipeline. Every command runs on the host, from the repo root. Each block has a label, such as `A1`; run the blocks in the order the steps give.
 
-**Scope.** The December 16 run was a rehearsal. Its final quarantine comparison failed by one row. Later clean rebuilds passed. Record each instructor drill separately with UTC times, source coverage, query and batch IDs, and reconciliation output. Never point the one-minute writer at kloudkart_rb1, which has the five-minute rehearsal schema. The historical run_block.sh forces that pair. Do not use it for a new run.
+**Scope.** The December 16 run was a rehearsal. Its final quarantine comparison failed by one row. Later clean rebuilds passed. Record each instructor drill separately with UTC times, source coverage, query and batch IDs, and reconciliation output. Never point the one-minute writer at kloudkart_rb1, which has the five-minute rehearsal schema. The historical run_block.sh forces that pair. Do not use it for a new run. On 20 December a cold reader followed this runbook after an unannounced kill; its findings are in `evidence/runbook/cold_reader_20261220/gaps.md`.
 
 **What the job does.** The feed drops CSV files into a landing folder. Every 5 seconds the job reads the new files and stores each event once in `raw_events`. It then adds the stored events to `scoreboard`. Lines it cannot count go to `quarantine_events` with a reason. The checkpoint is the job's list of files it has already read.
 
@@ -25,7 +25,7 @@ db() { docker compose exec -T db psql -U kloudkart -d "$PGDATABASE" -v ON_ERROR_
 CK=/opt/kloudkart/checkpoints/stream_events; [ "$PGDATABASE" = kloudkart ] || CK=${CK}_$PGDATABASE
 ```
 
-A landing folder and its database are a **pair**. The checkpoint name follows the database name. If you run `docker compose up` without A1, the job can point at the wrong pair.
+A landing folder and its database are a **pair**. The checkpoint name follows the database name. If you run `docker compose up` without A1, the job can point at the wrong pair. Run A1 again in every command that starts a new shell. Some tools start a fresh shell for each command, and then the variables and the `db` function are gone.
 
 **Changing to another pair:** run A5 first. A2 replaces the Spark container when the pair changes, and that kills any job running in it.
 
@@ -49,7 +49,7 @@ For an existing raw_events table, check for legacy blank IDs before upgrading.
 db -XAt -c "SELECT count(*) FROM raw_events WHERE event_id IS NULL OR btrim(event_id, ' ' || chr(9) || chr(10) || chr(11) || chr(12) || chr(13)) = ''"
 ```
 
-Require zero. On error or a positive count, keep the writer stopped and escalate. Preserve the original pair and rebuild in isolation from retained inputs. Adding a counter cannot repair earlier duplicate decisions.
+Require zero. On a brand-new database the error `relation "raw_events" does not exist` is expected: go on to the tables. On any other error, or a positive count, keep the writer stopped and escalate. Preserve the original pair and rebuild in isolation from retained inputs. Adding a counter cannot repair earlier duplicate decisions.
 
 ```bash
 # A3
@@ -67,7 +67,7 @@ if docker compose exec -T spark pgrep -f '[s]tream_events.py' > /dev/null; then 
 fi
 ```
 
-You should see `started: database=...`, then one `batch N:` line for each batch. If there is no `batch` line yet, run A6 after 30 seconds: the first batch after a start is slower. Never run two jobs on one pair.
+You should see `started: database=...`, then one `batch N:` line for each batch. If there is no `batch` line yet, run A6 after 30 seconds: the first batch after a start is slower. Never run two jobs on one pair. When the job is running, start the alert for this pair (H1), so that a dead job is noticed without waiting for someone to report it.
 
 ### A5. Stop the job cleanly
 
@@ -252,6 +252,8 @@ Run A6. Both checks in its section 3 must be `ok`.
 
 ### P2. Full proof, with the job stopped
 
+The order is always: P0, wait for catch-up (A6), A5, P2, A4.
+
 For a read-only rehearsal on the two retained 78 rows/s benchmarks with idle writers, run `bash tests/check_runbook_pair.sh`. This checks cutoff coverage and final state. It does not exercise live recovery.
 
 While the writer is running, capture a cutoff list in the same terminal. Keep the feed running. This list records files that must be present by the end of recovery. Run this block before A5. If already stopped, capture the list, restart the correct writer and let it catch up before stopping again.
@@ -262,7 +264,7 @@ CUTOFF="$LOGS/cutoff_${PGDATABASE}_$(date -u +%Y%m%dT%H%M%SZ).txt"
 find "$LANDING_DIR" -maxdepth 1 -type f -name '*.csv' ! -name '.*' ! -name '_*' -size +0c -printf '%f\n' > "$CUTOFF" && test -s "$CUTOFF" && wc -l "$CUTOFF"
 ```
 
-Require a successful P0 with a nonempty list. Let A6 show catch-up, then run A5. P2 uses the committed file ledger. Every nonempty file recorded at P0 must be present, including files containing only duplicates. Keep immutable, uniquely named inputs. Older databases without a complete file ledger need a separate source inventory.
+Require a successful P0 with a nonempty list. Let A6 show catch-up, then run A5. P2 reads the variable `CUTOFF` that P0 sets. If each command runs in a new shell, save the path after P0 (`echo "$CUTOFF" > "/tmp/cutoff_$PGDATABASE"`) and set it again before P2 (`CUTOFF=$(cat "/tmp/cutoff_$PGDATABASE")`). P2 uses the committed file ledger. Every nonempty file recorded at P0 must be present, including files containing only duplicates. Keep immutable, uniquely named inputs. Older databases without a complete file ledger need a separate source inventory.
 
 ```bash
 # P2
@@ -298,7 +300,7 @@ PYTHON
 )
 ```
 
-Require exit zero, RESULT PASS and P2 complete. A missing cutoff file means coverage is unproven. Check lag, source retention and checkpoint position. After any DIFF or execution error keep the job stopped and call the owner. P2 checks final state and unaccounted lines. It skips per-outcome batch totals. Resume with A4 only after the remaining drill checks pass.
+Require exit zero, RESULT PASS and P2 complete. The committed file count that P2 prints can be higher than the cutoff count, because the job reads more files before A5. That is expected. Every cutoff file must be committed. A missing cutoff file means coverage is unproven. Check lag, source retention and checkpoint position. After any DIFF or execution error keep the job stopped and call the owner. P2 checks final state and unaccounted lines. It skips per-outcome batch totals. Resume with A4 only after the remaining drill checks pass.
 
 ## 5. Drill 1: the job was killed mid-batch
 
@@ -329,6 +331,8 @@ Require exit zero, RESULT PASS and P2 complete. A missing cutoff file means cove
 | Started is higher than finished, stored `no` | Batch N, with the files listed. None of it was counted. It will be done again in full |
 | Started is higher than finished, stored `yes` | Batch N was counted, but the job died before noting it. It will be skipped |
 | Started equals finished | Nothing. The job died between batches |
+
+**Why did it die?** The log usually cannot say. Run `docker compose ps` and look at how long the Spark container has been up, then read the last lines of the job log. If the container restarted, something took the whole container down. If the container is unchanged and the log just stops, a process was killed from outside, and the cause may stay unknown. Write down what you saw.
 
 3. **Identify surviving processes.** Run D2. If any remain, inspect their command and database. Use A5 for a confirmed writer. Escalate any orphan JVM or ambiguous PID to the owner before restarting.
 
@@ -475,11 +479,11 @@ SQL
 
 ```bash
 # N1
-mkdir "$LANDING_DIR"
+mkdir -p "$LANDING_DIR"
 docker compose exec -T db psql -U kloudkart -d kloudkart -c "CREATE DATABASE $PGDATABASE"
 ```
 
-  Then run A2, A3 and A4, and start the feed with `--out "$LANDING_DIR"`.
+  The folder may already exist if the feed started first; `mkdir -p` accepts that. Then run A2, A3 and A4, and start the feed with `--out "$LANDING_DIR"`.
 
 **Copying landing files.** Always use `cp -p`. It keeps the file's time, which the job uses as the landing time. Without it, events look late and a reused id can go to the wrong event. When copying into a folder the job is reading, copy to a name ending in `.tmp`, then rename it to `.csv`, so the job never reads half a file.
 
