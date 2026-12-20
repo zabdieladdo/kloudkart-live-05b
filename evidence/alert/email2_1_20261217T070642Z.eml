@@ -1,0 +1,28 @@
+Message-ID: <0TmPHT0DcN3TepDQ5DNXoc@mailpit>
+Return-Path: <freshness@kloudkart.example>
+Received: from [172.21.0.5] (freshness_kloudkart_alert2.kloudkart-live-05b_default. [172.21.0.5])
+        by 432e881bd25d (Mailpit) with SMTP
+        for <oncall@kloudkart.example>; Thu, 17 Dec 2026 07:08:54 +0000 (UTC)
+From: freshness@kloudkart.example
+To: oncall@kloudkart.example
+Subject: STALE: the live scoreboard is 38 s behind (kloudkart_alert2)
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+The live scoreboard has stopped being up to date.
+
+Checked at:         2026-12-17T07:08:54Z
+Oldest file waiting: events_000016_20261217T070815.csv, landed 38 s ago
+Files waiting:      13
+Database readable:  yes
+Alert fired at:     2026-12-17T07:08:54Z
+Alert rule:         fires above 30 s; clears at 15 s or below on 2 checks in =
+a row;
+                    reminds every 600 s while firing; checks every 10 s
+
+Do not use the last minutes of the scoreboard for decisions until the second =
+email arrives.
+
+First response: open runbook.md, run blocks A1 and A6, and use the table in s=
+ection 2.

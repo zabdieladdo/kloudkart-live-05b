@@ -1,0 +1,19 @@
+cohort   : cohort_1
+landing  : /home/zabdieladdo/projects/kloudkart-live-05b/landing_load_single_208
+duration : 3 min, paced to ~208 events/s
+Ctrl-C to stop.
+
+  50 batches, 3992 rows, 208 events/s so far
+  100 batches, 7896 rows, 208 events/s so far
+  150 batches, 11858 rows, 208 events/s so far
+  200 batches, 15639 rows, 208 events/s so far
+  250 batches, 19498 rows, 208 events/s so far
+  300 batches, 23766 rows, 208 events/s so far
+  350 batches, 27712 rows, 208 events/s so far
+  400 batches, 31657 rows, 208 events/s so far
+  450 batches, 35615 rows, 208 events/s so far
+
+achieved 208 events/s against a target of 208, over 180.1s. Well short of the target means the generator itself is the bottleneck.
+
+471 file(s), 37452 row(s) written.
+Row counts are per file as written. What reaches your tables is your problem to account for.

@@ -1,0 +1,143 @@
+Pipeline tests, 2026-12-16T20:27:54Z. Functional tests, not measurements.
+input: 60 files, 4776 lines; database kloudkart_test_653434
+
+TEST 1: one batch matches the oracle
+NOTICE:  database "kloudkart_test_653434" does not exist, skipping
+    started: database=kloudkart_test_653434 checkpoint=/tmp/kloudkart_test_653434/ck1/stream_events_kloudkart_test_653434 query_id=dd756d70-ddd7-4970-b3c9-fed099e8bc43 mode=once max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 0: lines=4776 inserted=4632 set_aside=60 seconds=7.04 began=20:28:04.564924 parse_and_stage=6.614 route_and_store=0.414 commit=0.007
+    stopped
+  PASS job exit code (0)
+    RESULT: PASS
+  PASS reconcile exit code (0)
+    4632 raw, 60 quarantined, 4632 on scoreboard, 1 batches; contents e81bf1bda6d41ded9eb0b1cecc9c3bf9
+
+TEST 2: batches of 7 files store the same as one batch
+    started: database=kloudkart_test_653434 checkpoint=/tmp/kloudkart_test_653434/ck2/stream_events_kloudkart_test_653434 query_id=c814cac6-4958-453b-a169-ab4d26745eba mode=once max_files=7 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 0: lines=561 inserted=545 set_aside=7 seconds=5.91 began=20:28:21.918825 parse_and_stage=5.855 route_and_store=0.050 commit=0.005
+    batch 1: lines=533 inserted=510 set_aside=13 seconds=1.69 began=20:28:28.144193 parse_and_stage=1.639 route_and_store=0.050 commit=0.004
+    batch 2: lines=591 inserted=577 set_aside=6 seconds=1.30 began=20:28:29.974043 parse_and_stage=1.233 route_and_store=0.061 commit=0.004
+    batch 3: lines=559 inserted=537 set_aside=5 seconds=1.56 began=20:28:31.427121 parse_and_stage=1.430 route_and_store=0.126 commit=0.004
+    batch 4: lines=638 inserted=620 set_aside=7 seconds=1.41 began=20:28:33.235049 parse_and_stage=1.347 route_and_store=0.063 commit=0.004
+    batch 5: lines=550 inserted=539 set_aside=4 seconds=1.16 began=20:28:34.792982 parse_and_stage=1.056 route_and_store=0.099 commit=0.004
+    batch 6: lines=550 inserted=533 set_aside=10 seconds=1.15 began=20:28:36.106953 parse_and_stage=1.078 route_and_store=0.064 commit=0.004
+    batch 7: lines=492 inserted=477 set_aside=4 seconds=1.03 began=20:28:37.387629 parse_and_stage=0.963 route_and_store=0.058 commit=0.004
+    batch 8: lines=302 inserted=294 set_aside=4 seconds=1.14 began=20:28:38.532123 parse_and_stage=1.088 route_and_store=0.049 commit=0.005
+    stopped
+  PASS job exit code (0)
+  PASS number of batches (9)
+    RESULT: PASS
+  PASS reconcile exit code (0)
+  PASS contents equal to test 1 (e81bf1bda6d41ded9eb0b1cecc9c3bf9)
+
+TEST 3: a failure after staging stores nothing, and the retry is clean
+    started: database=kloudkart_test_653434 checkpoint=/tmp/kloudkart_test_653434/ck3/stream_events_kloudkart_test_653434 query_id=6ecc8b77-dd94-4334-a8f3-44c694ca5437 mode=once max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    psycopg.errors.UndefinedTable: relation "product_category" does not exist
+    psycopg.errors.UndefinedTable: relation "product_category" does not exist
+    psycopg.errors.UndefinedTable: relation "product_category" does not exist
+  PASS job exit code (1)
+  PASS staged lines left by the failed batch (4776)
+  PASS stored by the failed batch (0 raw, 0 quarantined, 0 on scoreboard, 0 batches)
+    started: database=kloudkart_test_653434 checkpoint=/tmp/kloudkart_test_653434/ck3/stream_events_kloudkart_test_653434 query_id=6ecc8b77-dd94-4334-a8f3-44c694ca5437 mode=once max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 0: lines=4776 inserted=4632 set_aside=60 seconds=7.08 began=20:29:08.878962 parse_and_stage=6.568 route_and_store=0.505 commit=0.008
+    stopped
+  PASS job exit code after the cause is removed (0)
+    RESULT: PASS
+  PASS reconcile exit code (0)
+  PASS contents equal to test 1 (e81bf1bda6d41ded9eb0b1cecc9c3bf9)
+
+TEST 4: reconcile fails when rows are wrong
+      DIFF dup_id: oracle=26 postgres=27
+      DIFF lines: oracle=4776 postgres=4777 batches=1
+    RESULT: FAIL, 2 checks differ
+  PASS changed batch counter: exit code (1)
+    RESULT: PASS
+  PASS changed batch counter, --final-state: exit code (0)
+      DIFF scoreboard = raw_events by minute, category, event_type: expected=168 actual=168 missing=1 unexpected=1
+    RESULT: FAIL, 1 checks differ
+  PASS changed scoreboard row: exit code (1)
+      DIFF quarantine_events: reason, file, line, hash of the original text: expected=60 actual=60 missing=1 unexpected=1
+    RESULT: FAIL, 1 checks differ
+  PASS changed quarantine reason: exit code (1)
+
+TEST 5: continuous mode stops cleanly when asked
+    started: database=kloudkart_test_653434 checkpoint=/tmp/kloudkart_test_653434/ck5/stream_events_kloudkart_test_653434 query_id=7e5b4c3c-fff4-4d19-a71d-b6496f8dda00 mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 0: lines=4776 inserted=4632 set_aside=60 seconds=8.26 began=20:29:31.450870 parse_and_stage=7.783 route_and_store=0.475 commit=0.005
+    stop requested
+    stopped
+  PASS job exit code (0)
+    RESULT: PASS
+  PASS reconcile exit code (0)
+  PASS contents equal to test 1 (e81bf1bda6d41ded9eb0b1cecc9c3bf9)
+
+TEST 6: hard kill in continuous mode, then restart
+  PASS a batch is stuck inside its transaction (t)
+    before the kill: 1055 raw, 20 quarantined, 1055 on scoreboard, 2 batches; staged lines 591
+    started: database=kloudkart_test_653434 checkpoint=/tmp/kloudkart_test_653434/ck6/stream_events_kloudkart_test_653434 query_id=65eeb461-d993-4ab9-8a8b-3884b0a77cfa mode=every 1.0 s max_files=7 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 0: lines=561 inserted=545 set_aside=7 seconds=6.63 began=20:29:51.526513 parse_and_stage=6.572 route_and_store=0.053 commit=0.005
+    batch 1: lines=533 inserted=510 set_aside=13 seconds=1.95 began=20:29:58.536949 parse_and_stage=1.867 route_and_store=0.077 commit=0.004
+  PASS job exit code after SIGKILL (137)
+  PASS the killed batch stored nothing (1055 raw, 20 quarantined, 1055 on scoreboard, 2 batches)
+    staged lines left behind: 591
+  -- restart, then a kill after the database commit but before Spark's
+    started: database=kloudkart_test_653434 checkpoint=/tmp/kloudkart_test_653434/ck6/stream_events_kloudkart_test_653434 query_id=65eeb461-d993-4ab9-8a8b-3884b0a77cfa mode=every 3600.0 s max_files=7 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 2: lines=591 inserted=577 set_aside=6 seconds=7.50 began=20:30:16.074564 parse_and_stage=7.423 route_and_store=0.073 commit=0.004
+  PASS job exit code after SIGKILL (137)
+  PASS last batch started, last batch marked done (2 1)
+    before the restart: 1632 raw, 26 quarantined, 1632 on scoreboard, 3 batches; batch 2 is stored but not marked done in the checkpoint
+  -- restart and let it finish
+    started: database=kloudkart_test_653434 checkpoint=/tmp/kloudkart_test_653434/ck6/stream_events_kloudkart_test_653434 query_id=65eeb461-d993-4ab9-8a8b-3884b0a77cfa mode=every 1.0 s max_files=7 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 2: already processed, skipped
+    batch 3: lines=559 inserted=537 set_aside=5 seconds=1.97 began=20:30:41.452955 parse_and_stage=1.882 route_and_store=0.079 commit=0.005
+    batch 4: lines=638 inserted=620 set_aside=7 seconds=1.50 began=20:30:43.596831 parse_and_stage=1.429 route_and_store=0.067 commit=0.003
+    batch 5: lines=550 inserted=539 set_aside=4 seconds=1.44 began=20:30:45.252527 parse_and_stage=1.342 route_and_store=0.096 commit=0.005
+    batch 6: lines=550 inserted=533 set_aside=10 seconds=1.36 began=20:30:46.853503 parse_and_stage=1.291 route_and_store=0.064 commit=0.004
+    batch 7: lines=492 inserted=477 set_aside=4 seconds=1.45 began=20:30:48.370236 parse_and_stage=1.379 route_and_store=0.070 commit=0.004
+    batch 8: lines=302 inserted=294 set_aside=4 seconds=1.22 began=20:30:49.968341 parse_and_stage=1.166 route_and_store=0.055 commit=0.003
+    stop requested
+    stopped
+  PASS job exit code (0)
+  PASS batch 2 was recognised and skipped (1)
+    RESULT: PASS
+  PASS reconcile --final-state exit code (0)
+    RESULT: PASS
+  PASS reconcile exit code (0)
+  PASS contents equal to test 1 (e81bf1bda6d41ded9eb0b1cecc9c3bf9)
+
+TEST 7: the first file to land wins a reused id, even with the higher sequence number
+  PASS oracle: file that keeps the id (events_000009_20261216T100010.csv)
+    started: database=kloudkart_test_653434 checkpoint=/tmp/kloudkart_test_653434/ck7_1000/stream_events_kloudkart_test_653434 query_id=1a64e880-74ff-42c6-9a8e-75ac3f94b646 mode=once max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 0: lines=2 inserted=1 set_aside=1 seconds=5.86 began=20:31:03.237134 parse_and_stage=5.827 route_and_store=0.029 commit=0.004
+    stopped
+  PASS job exit code, up to 1000 files per batch (0)
+  PASS job: file that keeps the id (events_000009_20261216T100010.csv)
+  PASS job: file quarantined (id_reused events_000003_20261216T100020.csv)
+    RESULT: PASS
+  PASS reconcile exit code (0)
+    started: database=kloudkart_test_653434 checkpoint=/tmp/kloudkart_test_653434/ck7_1/stream_events_kloudkart_test_653434 query_id=451704a1-419e-4643-9b76-31bfdab87e6e mode=once max_files=1 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 0: lines=1 inserted=1 set_aside=0 seconds=5.30 began=20:31:19.713344 parse_and_stage=5.274 route_and_store=0.021 commit=0.004
+    batch 1: lines=1 inserted=0 set_aside=1 seconds=1.20 began=20:31:25.350988 parse_and_stage=1.177 route_and_store=0.018 commit=0.004
+    stopped
+  PASS job exit code, up to 1 files per batch (0)
+  PASS job: file that keeps the id (events_000009_20261216T100010.csv)
+  PASS job: file quarantined (id_reused events_000003_20261216T100020.csv)
+    RESULT: PASS
+  PASS reconcile exit code (0)
+
+TEST 8: a line is used only if it has as many fields as its file's header (13 at most)
+  PASS oracle: outcomes (1 dup_id,2 header_line,5 inserted,2 truncated_row,5 unexpected_columns)
+    started: database=kloudkart_test_653434 checkpoint=/tmp/kloudkart_test_653434/ck8/stream_events_kloudkart_test_653434 query_id=7c412b5e-dbe9-4131-acb6-e57efa03c6f3 mode=once max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 0: lines=15 inserted=5 set_aside=7 seconds=5.61 began=20:31:37.073262 parse_and_stage=5.578 route_and_store=0.026 commit=0.003
+    stopped
+  PASS job exit code (0)
+  PASS (a) 13 names, 13 fields: used; 12-field line in headerless and 12-name files used (a1=B a2=- a3=A b2=- c1=-)
+  PASS (a) quoted comma kept in its own field (Accra, North)
+  PASS (b) 12 names, 13 fields: quarantined, nothing stored (unexpected_columns 3:3 0)
+  PASS (c) no header, 13 fields: quarantined, nothing stored (unexpected_columns 2:1 0)
+  PASS all lines set aside (truncated_row 1:5,truncated_row 1:8,unexpected_columns 1:7,unexpected_columns 2:1,unexpected_columns 3:3,unexpected_columns 4:1,unexpected_columns 4:2)
+    RESULT: PASS
+  PASS reconcile exit code (0)
+    RESULT: PASS
+  PASS reconcile exit code after running sql/ again (0)
+
+landing/: the 60 files still match the manifest
+RESULT: PASS

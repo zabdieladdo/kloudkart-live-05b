@@ -1,0 +1,10 @@
+Files with a 13th column (ab_variant) in landing_rb1, found because the final P2 failed. 2026-12-16T19:27:58Z
+header lengths: {12: 191, 13: 2}
+13-field event lines per file: {'events_000098_20261216T192148.csv': 97, 'events_000166_20261216T192512.csv': 51}
+by type: {'view': 136, 'purchase': 2, 'add_to_cart': 10} total 148
+distinct ids 145 of which also in a 12-field line elsewhere 0
+purchase value, quantity x price in cedis: 2011.06 unreadable 0
+other folders, files with ab_variant:
+  landing: 0 of 60
+  landing_live: 0 of 90
+  landing_lat1: 0 of 74

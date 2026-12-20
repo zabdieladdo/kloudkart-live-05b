@@ -1,0 +1,62 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/17 05:07:38 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/17 05:07:44 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+started: database=kloudkart_load_spark_6656 checkpoint=/opt/kloudkart/checkpoints/stream_events_kloudkart_load_spark_6656 query_id=0385fe71-1282-4919-9104-2af55081cd6f mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+26/12/17 05:07:57 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+batch 0: lines=31619 inserted=30161 set_aside=850 seconds=12.94 began=05:07:56.106364 parse_and_stage=10.969 route_and_store=1.966 commit=0.008
+26/12/17 05:08:09 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 19213 milliseconds
+trigger 0: at=2026-12-17T05:07:50.000Z addBatch=13480 commitOffsets=140 getBatch=4969 latestOffset=106 queryPlanning=448 triggerExecution=19195 walCommit=35 (ms)
+batch 1: lines=81598 inserted=77851 set_aside=2236 seconds=14.37 began=05:08:17.612053 parse_and_stage=9.014 route_and_store=5.343 commit=0.014
+26/12/17 05:08:32 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 22799 milliseconds
+trigger 1: at=2026-12-17T05:08:09.214Z addBatch=14592 commitOffsets=29 getBatch=7879 latestOffset=179 queryPlanning=47 triggerExecution=22798 walCommit=64 (ms)
+batch 2: lines=47835 inserted=45676 set_aside=1303 seconds=14.99 began=05:08:37.560270 parse_and_stage=10.414 route_and_store=4.555 commit=0.017
+26/12/17 05:08:52 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 20562 milliseconds
+trigger 2: at=2026-12-17T05:08:32.014Z addBatch=15081 commitOffsets=28 getBatch=5326 latestOffset=38 queryPlanning=37 triggerExecution=20561 walCommit=47 (ms)
+batch 3: lines=81452 inserted=77688 set_aside=2271 seconds=14.02 began=05:09:00.655288 parse_and_stage=6.552 route_and_store=7.452 commit=0.018
+26/12/17 05:09:14 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 22170 milliseconds
+trigger 3: at=2026-12-17T05:08:52.577Z addBatch=14166 commitOffsets=67 getBatch=7689 latestOffset=196 queryPlanning=14 triggerExecution=22168 walCommit=33 (ms)
+batch 4: lines=81638 inserted=77927 set_aside=2240 seconds=14.56 began=05:09:28.136390 parse_and_stage=6.976 route_and_store=7.568 commit=0.013
+26/12/17 05:09:42 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 27967 milliseconds
+trigger 4: at=2026-12-17T05:09:14.752Z addBatch=14633 commitOffsets=24 getBatch=12872 latestOffset=271 queryPlanning=19 triggerExecution=27966 walCommit=143 (ms)
+batch 5: lines=82640 inserted=78802 set_aside=2323 seconds=13.24 began=05:09:49.192073 parse_and_stage=5.495 route_and_store=7.731 commit=0.015
+26/12/17 05:10:02 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 19743 milliseconds
+trigger 5: at=2026-12-17T05:09:42.719Z addBatch=13323 commitOffsets=28 getBatch=6322 latestOffset=32 queryPlanning=8 triggerExecution=19742 walCommit=25 (ms)
+batch 6: lines=46475 inserted=44370 set_aside=1294 seconds=9.06 began=05:10:06.400739 parse_and_stage=3.744 route_and_store=5.306 commit=0.011
+26/12/17 05:10:15 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 13024 milliseconds
+trigger 6: at=2026-12-17T05:10:02.463Z addBatch=9112 commitOffsets=24 getBatch=3810 latestOffset=35 queryPlanning=7 triggerExecution=13023 walCommit=31 (ms)
+batch 7: lines=81674 inserted=77866 set_aside=2316 seconds=15.02 began=05:10:22.359483 parse_and_stage=5.886 route_and_store=9.127 commit=0.010
+26/12/17 05:10:37 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 21923 milliseconds
+trigger 7: at=2026-12-17T05:10:15.487Z addBatch=15114 commitOffsets=26 getBatch=6452 latestOffset=287 queryPlanning=10 triggerExecution=21922 walCommit=30 (ms)
+batch 8: lines=81543 inserted=77633 set_aside=2318 seconds=14.58 began=05:10:45.219110 parse_and_stage=5.620 route_and_store=8.950 commit=0.015
+26/12/17 05:10:59 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 22421 milliseconds
+trigger 8: at=2026-12-17T05:10:37.410Z addBatch=14676 commitOffsets=26 getBatch=7649 latestOffset=31 queryPlanning=12 triggerExecution=22420 walCommit=23 (ms)
+batch 9: lines=82281 inserted=78493 set_aside=2283 seconds=15.52 began=05:11:06.483546 parse_and_stage=5.446 route_and_store=10.055 commit=0.016
+26/12/17 05:11:22 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 22197 milliseconds
+trigger 9: at=2026-12-17T05:10:59.832Z addBatch=15596 commitOffsets=28 getBatch=6408 latestOffset=129 queryPlanning=10 triggerExecution=22196 walCommit=24 (ms)
+batch 10: lines=82547 inserted=78612 set_aside=2385 seconds=22.43 began=05:11:28.512557 parse_and_stage=5.625 route_and_store=16.774 commit=0.027
+26/12/17 05:11:51 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 29001 milliseconds
+trigger 10: at=2026-12-17T05:11:22.030Z addBatch=22497 commitOffsets=88 getBatch=6337 latestOffset=37 queryPlanning=8 triggerExecution=28999 walCommit=30 (ms)
+batch 11: lines=82289 inserted=78522 set_aside=2270 seconds=18.50 began=05:12:00.057357 parse_and_stage=6.829 route_and_store=11.658 commit=0.014
+26/12/17 05:12:18 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 27556 milliseconds
+trigger 11: at=2026-12-17T05:11:51.031Z addBatch=18600 commitOffsets=27 getBatch=8730 latestOffset=108 queryPlanning=12 triggerExecution=27555 walCommit=75 (ms)
+batch 12: lines=82269 inserted=78397 set_aside=2329 seconds=20.83 began=05:12:25.611163 parse_and_stage=6.037 route_and_store=14.778 commit=0.018
+26/12/17 05:12:46 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 27890 milliseconds
+trigger 12: at=2026-12-17T05:12:18.588Z addBatch=20904 commitOffsets=34 getBatch=6874 latestOffset=31 queryPlanning=10 triggerExecution=27889 walCommit=33 (ms)
+batch 13: lines=65886 inserted=62911 set_aside=1775 seconds=15.21 began=05:12:52.394605 parse_and_stage=5.600 route_and_store=9.599 commit=0.014
+26/12/17 05:13:07 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 21160 milliseconds
+trigger 13: at=2026-12-17T05:12:46.478Z addBatch=15277 commitOffsets=29 getBatch=5776 latestOffset=37 queryPlanning=8 triggerExecution=21159 walCommit=31 (ms)
+batch 14: lines=81505 inserted=77847 set_aside=2196 seconds=16.40 began=05:13:13.710587 parse_and_stage=5.414 route_and_store=10.967 commit=0.017
+26/12/17 05:13:30 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 22501 milliseconds
+trigger 14: at=2026-12-17T05:13:07.638Z addBatch=16452 commitOffsets=29 getBatch=5594 latestOffset=390 queryPlanning=9 triggerExecution=22500 walCommit=24 (ms)
+batch 15: lines=81842 inserted=78072 set_aside=2270 seconds=17.32 began=05:13:36.509703 parse_and_stage=5.566 route_and_store=11.732 commit=0.020
+26/12/17 05:13:53 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 23716 milliseconds
+trigger 15: at=2026-12-17T05:13:30.140Z addBatch=17383 commitOffsets=27 getBatch=6244 latestOffset=30 queryPlanning=7 triggerExecution=23715 walCommit=24 (ms)
+batch 16: lines=37558 inserted=35795 set_aside=1084 seconds=11.27 began=05:13:56.599634 parse_and_stage=3.058 route_and_store=8.200 commit=0.010
+26/12/17 05:14:07 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 14042 milliseconds
+trigger 16: at=2026-12-17T05:13:53.856Z addBatch=11319 commitOffsets=28 getBatch=2624 latestOffset=29 queryPlanning=8 triggerExecution=14041 walCommit=29 (ms)
+stop requested
+26/12/17 05:14:09 WARN DAGScheduler: Failed to cancel job group 534f5f4f-ea62-42ac-8e95-2cde84aff08c. Cannot find active jobs for it.
+26/12/17 05:14:09 WARN DAGScheduler: Failed to cancel job group 534f5f4f-ea62-42ac-8e95-2cde84aff08c. Cannot find active jobs for it.
+stopped
+exit=0

@@ -1,0 +1,37 @@
+ Container kloudkart-live-05b-spark-1 Started 
+step: engine=single asked=208 rows/s minutes=3
+/kloudkart-live-05b-spark-1 cpus=2000000000e-9 memory=4294967296 bytes (0 = no limit)
+/kloudkart_analytics cpus=0e-9 memory=0 bytes (0 = no limit)
+2026-12-17T04:48:32.510Z job reports started
+feed_start=1797482912.513
+feed_end=1797483092.626
+files_landed_at_feed_end=481
+files_ingested_at_feed_end=475
+probe_exit=0
+files_landed=481
+files_ingested_after_drain=481
+drained_at=1797483095.709
+job exit=0
+== reconcile
+  OK   inserted: oracle=36424 postgres=36424
+  OK   lines: oracle=38120 postgres=38120 batches=37
+  OK   batches with unaccounted lines: 0
+RESULT: PASS
+ Container kloudkart-live-05b-spark-1 Started 
+== figures
+  engine                             single
+  asked                              208
+  generator rows/s                   208
+  landed rows/s                      212
+  ingested rows/s                    209
+  canary p50/p95/max s               2.76 / 4.76 / 4.76
+  canaries                           10
+  every file p50/p95/max s           2.65 / 4.90 / 5.17
+  files waiting at feed end          6 of 481
+  drain s                            3.1
+  longest batch s (first / later)    0.07 / 0.27 (1132 rows)
+  job CPU % median/max               0 / 7
+  job memory MiB median/max          22 / 23
+  DB CPU % median/max                1 / 63
+  DB memory MiB median/max           337 / 344
+  reconcile                          PASS

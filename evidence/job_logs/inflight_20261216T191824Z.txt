@@ -1,0 +1,6 @@
+2026-12-16T19:18:24Z
+last batch started: 14; last batch finished: 14
+files in batch 14:
+  events_000026_20261216T191812.csv
+batch 14 stored in the database: yes
+its lines in staging: 0

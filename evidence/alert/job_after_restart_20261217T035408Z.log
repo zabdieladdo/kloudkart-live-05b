@@ -1,0 +1,100 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/17 03:57:52 INFO SparkContext: Running Spark version 4.1.3
+26/12/17 03:57:52 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/17 03:57:52 INFO SparkContext: Java version 17.0.19+10
+26/12/17 03:57:52 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/17 03:57:52 INFO ResourceUtils: ==============================================================
+26/12/17 03:57:52 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/17 03:57:52 INFO ResourceUtils: ==============================================================
+26/12/17 03:57:52 INFO SparkContext: Submitted application: kloudkart-stream-events
+26/12/17 03:57:52 INFO SecurityManager: Changing view acls to: spark
+26/12/17 03:57:52 INFO SecurityManager: Changing modify acls to: spark
+26/12/17 03:57:52 INFO SecurityManager: Changing view acls groups to: spark
+26/12/17 03:57:52 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/17 03:57:52 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 03:57:53 INFO Utils: Successfully started service 'sparkDriver' on port 40397.
+26/12/17 03:57:53 INFO SparkEnv: Registering MapOutputTracker
+26/12/17 03:57:53 INFO SparkEnv: Registering BlockManagerMaster
+26/12/17 03:57:53 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/17 03:57:53 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/17 03:57:53 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/17 03:57:53 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-2bcc9167-89f6-49f3-a2ea-b114b95a378e
+26/12/17 03:57:53 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/17 03:57:53 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/17 03:57:53 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/17 03:57:53 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/17 03:57:53 INFO ResourceProfile: Limiting resource is cpu
+26/12/17 03:57:53 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/17 03:57:53 INFO SecurityManager: Changing view acls to: spark
+26/12/17 03:57:53 INFO SecurityManager: Changing modify acls to: spark
+26/12/17 03:57:53 INFO SecurityManager: Changing view acls groups to: spark
+26/12/17 03:57:53 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/17 03:57:53 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 03:57:53 INFO Executor: Starting executor ID driver on host 73e68dd3fe4b
+26/12/17 03:57:53 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/17 03:57:53 INFO Executor: Java version 17.0.19+10
+26/12/17 03:57:53 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/17 03:57:53 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@48abf940 for default.
+26/12/17 03:57:53 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 37511.
+26/12/17 03:57:53 INFO NettyBlockTransferService: Server created on 73e68dd3fe4b:37511
+26/12/17 03:57:53 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/17 03:57:53 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 73e68dd3fe4b, 37511, None)
+26/12/17 03:57:53 INFO BlockManagerMasterEndpoint: Registering block manager 73e68dd3fe4b:37511 with 1048.8 MiB RAM, BlockManagerId(driver, 73e68dd3fe4b, 37511, None)
+26/12/17 03:57:53 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 73e68dd3fe4b, 37511, None)
+26/12/17 03:57:53 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 73e68dd3fe4b, 37511, None)
+26/12/17 03:57:56 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+started: database=kloudkart_alert1 checkpoint=/opt/kloudkart/checkpoints/stream_events_kloudkart_alert1 query_id=27b14bbf-6a0b-42bd-8925-3eb3be316ded mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+26/12/17 03:57:59 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+batch 8: lines=113 inserted=110 set_aside=1 seconds=6.34 began=03:57:57.852355 parse_and_stage=6.302 route_and_store=0.036 commit=0.003
+26/12/17 03:58:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7403 milliseconds
+trigger 8: at=2026-12-17T03:57:56.875Z addBatch=6932 commitOffsets=48 getBatch=40 queryPlanning=337 triggerExecution=7373 (ms)
+batch 9: lines=2592 inserted=2520 set_aside=26 seconds=2.98 began=03:58:04.516638 parse_and_stage=2.803 route_and_store=0.169 commit=0.007
+trigger 9: at=2026-12-17T03:58:04.279Z addBatch=3064 commitOffsets=31 getBatch=26 latestOffset=70 queryPlanning=15 triggerExecution=3248 walCommit=31 (ms)
+batch 10: lines=65 inserted=63 set_aside=1 seconds=1.10 began=03:58:07.664917 parse_and_stage=1.066 route_and_store=0.030 commit=0.004
+trigger 10: at=2026-12-17T03:58:07.528Z addBatch=1128 commitOffsets=29 getBatch=7 latestOffset=43 queryPlanning=10 triggerExecution=1267 walCommit=46 (ms)
+batch 11: lines=118 inserted=113 set_aside=4 seconds=0.98 began=03:58:10.097552 parse_and_stage=0.940 route_and_store=0.032 commit=0.004
+trigger 11: at=2026-12-17T03:58:10.000Z addBatch=1003 commitOffsets=26 getBatch=6 latestOffset=29 queryPlanning=7 triggerExecution=1100 walCommit=26 (ms)
+batch 12: lines=58 inserted=56 set_aside=1 seconds=0.86 began=03:58:15.098696 parse_and_stage=0.828 route_and_store=0.026 commit=0.003
+trigger 12: at=2026-12-17T03:58:15.000Z addBatch=885 commitOffsets=30 getBatch=6 latestOffset=31 queryPlanning=7 triggerExecution=986 walCommit=23 (ms)
+batch 13: lines=174 inserted=172 set_aside=0 seconds=0.85 began=03:58:20.094180 parse_and_stage=0.811 route_and_store=0.034 commit=0.003
+trigger 13: at=2026-12-17T03:58:20.000Z addBatch=872 commitOffsets=25 getBatch=6 latestOffset=32 queryPlanning=8 triggerExecution=967 walCommit=23 (ms)
+batch 14: lines=113 inserted=111 set_aside=0 seconds=0.74 began=03:58:25.091350 parse_and_stage=0.699 route_and_store=0.034 commit=0.003
+trigger 14: at=2026-12-17T03:58:25.000Z addBatch=761 commitOffsets=21 getBatch=6 latestOffset=29 queryPlanning=7 triggerExecution=851 walCommit=24 (ms)
+batch 15: lines=48 inserted=42 set_aside=1 seconds=0.90 began=03:58:30.094707 parse_and_stage=0.860 route_and_store=0.033 commit=0.004
+trigger 15: at=2026-12-17T03:58:30.001Z addBatch=921 commitOffsets=27 getBatch=8 latestOffset=28 queryPlanning=7 triggerExecution=1018 walCommit=25 (ms)
+batch 16: lines=205 inserted=200 set_aside=3 seconds=0.79 began=03:58:35.089228 parse_and_stage=0.748 route_and_store=0.035 commit=0.004
+trigger 16: at=2026-12-17T03:58:35.000Z addBatch=810 commitOffsets=25 getBatch=6 latestOffset=28 queryPlanning=6 triggerExecution=901 walCommit=25 (ms)
+batch 17: lines=145 inserted=142 set_aside=1 seconds=0.77 began=03:58:40.090172 parse_and_stage=0.734 route_and_store=0.029 commit=0.003
+trigger 17: at=2026-12-17T03:58:40.000Z addBatch=789 commitOffsets=25 getBatch=6 latestOffset=28 queryPlanning=7 triggerExecution=881 walCommit=24 (ms)
+batch 18: lines=51 inserted=48 set_aside=2 seconds=0.75 began=03:58:45.082009 parse_and_stage=0.713 route_and_store=0.029 commit=0.003
+trigger 18: at=2026-12-17T03:58:45.000Z addBatch=766 commitOffsets=27 getBatch=5 latestOffset=25 queryPlanning=5 triggerExecution=854 walCommit=24 (ms)
+batch 19: lines=187 inserted=183 set_aside=3 seconds=0.75 began=03:58:50.095810 parse_and_stage=0.701 route_and_store=0.038 commit=0.006
+trigger 19: at=2026-12-17T03:58:50.001Z addBatch=767 commitOffsets=25 getBatch=5 latestOffset=39 queryPlanning=5 triggerExecution=865 walCommit=21 (ms)
+batch 20: lines=225 inserted=214 set_aside=6 seconds=0.78 began=03:58:55.086364 parse_and_stage=0.739 route_and_store=0.036 commit=0.004
+trigger 20: at=2026-12-17T03:58:55.000Z addBatch=804 commitOffsets=24 getBatch=5 latestOffset=26 queryPlanning=6 triggerExecution=889 walCommit=21 (ms)
+batch 21: lines=107 inserted=105 set_aside=1 seconds=0.73 began=03:59:00.140935 parse_and_stage=0.703 route_and_store=0.029 commit=0.003
+trigger 21: at=2026-12-17T03:59:00.000Z addBatch=770 commitOffsets=28 getBatch=7 latestOffset=56 queryPlanning=8 triggerExecution=903 walCommit=31 (ms)
+batch 22: lines=165 inserted=157 set_aside=3 seconds=0.71 began=03:59:05.084453 parse_and_stage=0.672 route_and_store=0.036 commit=0.004
+trigger 22: at=2026-12-17T03:59:05.000Z addBatch=733 commitOffsets=22 getBatch=5 latestOffset=26 queryPlanning=7 triggerExecution=818 walCommit=24 (ms)
+batch 23: lines=145 inserted=142 set_aside=1 seconds=0.73 began=03:59:10.120111 parse_and_stage=0.702 route_and_store=0.027 commit=0.003
+trigger 23: at=2026-12-17T03:59:10.000Z addBatch=776 commitOffsets=22 getBatch=6 latestOffset=24 queryPlanning=6 triggerExecution=875 walCommit=39 (ms)
+batch 24: lines=65 inserted=61 set_aside=2 seconds=0.63 began=03:59:15.079428 parse_and_stage=0.590 route_and_store=0.033 commit=0.003
+trigger 24: at=2026-12-17T03:59:15.001Z addBatch=644 commitOffsets=23 getBatch=5 latestOffset=28 queryPlanning=5 triggerExecution=727 walCommit=20 (ms)
+batch 25: lines=126 inserted=122 set_aside=2 seconds=0.73 began=03:59:20.079804 parse_and_stage=0.692 route_and_store=0.032 commit=0.003
+trigger 25: at=2026-12-17T03:59:20.000Z addBatch=747 commitOffsets=24 getBatch=5 latestOffset=29 queryPlanning=5 triggerExecution=831 walCommit=20 (ms)
+batch 26: lines=123 inserted=121 set_aside=0 seconds=0.93 began=03:59:25.105735 parse_and_stage=0.887 route_and_store=0.037 commit=0.003
+trigger 26: at=2026-12-17T03:59:25.000Z addBatch=956 commitOffsets=21 getBatch=8 latestOffset=32 queryPlanning=10 triggerExecution=1055 walCommit=23 (ms)
+batch 27: lines=44 inserted=43 set_aside=0 seconds=0.73 began=03:59:30.084649 parse_and_stage=0.705 route_and_store=0.021 commit=0.003
+trigger 27: at=2026-12-17T03:59:30.001Z addBatch=751 commitOffsets=22 getBatch=6 latestOffset=27 queryPlanning=7 triggerExecution=835 walCommit=20 (ms)
+batch 28: lines=215 inserted=205 set_aside=5 seconds=0.67 began=03:59:35.078275 parse_and_stage=0.629 route_and_store=0.036 commit=0.004
+trigger 28: at=2026-12-17T03:59:35.000Z addBatch=689 commitOffsets=22 getBatch=5 latestOffset=26 queryPlanning=6 triggerExecution=770 walCommit=22 (ms)
+batch 29: lines=163 inserted=157 set_aside=1 seconds=0.62 began=03:59:40.087650 parse_and_stage=0.593 route_and_store=0.028 commit=0.003
+trigger 29: at=2026-12-17T03:59:40.000Z addBatch=645 commitOffsets=24 getBatch=4 latestOffset=36 queryPlanning=5 triggerExecution=736 walCommit=19 (ms)
+batch 30: lines=85 inserted=84 set_aside=0 seconds=0.63 began=03:59:45.092336 parse_and_stage=0.596 route_and_store=0.025 commit=0.004
+trigger 30: at=2026-12-17T03:59:45.000Z addBatch=644 commitOffsets=24 getBatch=5 latestOffset=29 queryPlanning=4 triggerExecution=742 walCommit=35 (ms)
+stop requested
+26/12/17 04:01:00 WARN DAGScheduler: Failed to cancel job group d9c69cbb-9d64-477b-a691-fd626ec09a8d. Cannot find active jobs for it.
+26/12/17 04:01:00 WARN DAGScheduler: Failed to cancel job group d9c69cbb-9d64-477b-a691-fd626ec09a8d. Cannot find active jobs for it.
+stopped
+exit=0

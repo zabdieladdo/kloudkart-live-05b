@@ -1,0 +1,20 @@
+after, 2026-12-16T20:15:04Z: 200 files, 15832 lines, 1750388 bytes, as one batch
+/kloudkart-live-05b-spark-1 cpus=2000000000e-9 memory=4294967296 bytes (0 = no limit)
+/kloudkart_analytics cpus=0e-9 memory=0 bytes (0 = no limit)
+cold: exit=0 batch 0: lines=15832 inserted=15292 set_aside=216 seconds=7.52 began=20:15:20.365308 parse_and_stage=6.675 route_and_store=0.842 commit=0.005
+  reconcile RESULT: PASS
+warm_1: exit=0 batch 0: lines=15832 inserted=15292 set_aside=216 seconds=9.04 began=20:15:41.791537 parse_and_stage=8.140 route_and_store=0.899 commit=0.005
+  reconcile RESULT: PASS
+warm_2: exit=0 batch 0: lines=15832 inserted=15292 set_aside=216 seconds=9.25 began=20:16:06.889995 parse_and_stage=8.364 route_and_store=0.884 commit=0.006
+  reconcile RESULT: PASS
+warm_3: exit=0 batch 0: lines=15832 inserted=15292 set_aside=216 seconds=8.21 began=20:16:29.235260 parse_and_stage=7.153 route_and_store=1.049 commit=0.005
+  reconcile RESULT: PASS
+CPU (100% = one core) and memory (MiB) over the whole run, job start-up included, about one sample a second
+  cold    kloudkart-live-05b-spark-1   samples= 18 cpu median= 187.7 max= 205.5  memory median=  492.4 max= 1406.0
+  cold    kloudkart_analytics          samples= 18 cpu median=   0.3 max=  41.7  memory median=  159.4 max=  197.2
+  warm_1  kloudkart-live-05b-spark-1   samples= 21 cpu median= 185.8 max= 202.4  memory median=  620.0 max= 1504.3
+  warm_1  kloudkart_analytics          samples= 21 cpu median=   0.7 max=  79.3  memory median=  170.0 max=  201.8
+  warm_2  kloudkart-live-05b-spark-1   samples= 23 cpu median= 187.6 max= 197.9  memory median=  475.6 max= 1067.0
+  warm_2  kloudkart_analytics          samples= 23 cpu median=   0.4 max=  46.8  memory median=  170.2 max=  193.5
+  warm_3  kloudkart-live-05b-spark-1   samples= 20 cpu median= 179.2 max= 197.1  memory median=  647.2 max= 1268.7
+  warm_3  kloudkart_analytics          samples= 20 cpu median=   0.5 max=  84.7  memory median=  170.2 max=  185.0

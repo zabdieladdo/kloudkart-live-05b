@@ -1,0 +1,21 @@
+landing_load_spark_78: files=191 lines=14462
+Purchase outcomes: {'bad_event_time': 1, 'dup_id': 5, 'id_reused': 1, 'inserted': 345, 'invalid_purchase_quantity': 1}
+landing_load_single_78: files=191 lines=14462
+Purchase outcomes: {'bad_event_time': 1, 'dup_id': 5, 'id_reused': 1, 'inserted': 345, 'invalid_purchase_quantity': 1}
+Outcome                          Spark   Single    Delta (Spark minus single)
+bad_event_time                      43       43       +0
+dup_id                             109      111       -2
+dup_quarantined                      3        1       +2
+header_line                        185      185       +0
+id_reused                           48       48       +0
+inserted                         13895    13860      +35
+invalid_purchase_quantity            1        1       +0
+suspected_content_duplicate        146      181      -35
+truncated_row                       32       32       +0
+Unpaired sequence/line positions: 0
+Changed outcomes by position, Spark to single. Positions do not prove identity.
+only time field differs: dup_id -> dup_quarantined = 1
+only time field differs: dup_quarantined -> dup_id = 3
+only time field differs: inserted -> suspected_content_duplicate = 91
+only time field differs: suspected_content_duplicate -> inserted = 56
+COMPARISON EXIT CODE: 0

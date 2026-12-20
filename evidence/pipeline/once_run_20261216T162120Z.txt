@@ -1,0 +1,143 @@
+Functional test, not a measurement. UTC 2026-12-16T16:21:20Z
+== 003_staging.sql, twice
+BEGIN
+CREATE TABLE
+COMMIT
+BEGIN
+CREATE TABLE
+COMMIT
+psql:<stdin>:41: NOTICE:  relation "stg_events" already exists, skipping
+== before
+raw=0 batches=0 scoreboard=0
+checkpoint: ls: cannot access 'stream_events/offsets': No such file or directory ls: cannot access 'stream_events/commits': No such file or directory 
+== RUN 1
+$ docker compose exec -T spark spark-submit /opt/kloudkart/jobs/stream_events.py --once
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 16:21:24 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/16 16:21:32 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+started: query_id=a2fc1080-9a3c-4a60-991c-96c9a7042d96 mode=once max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+26/12/16 16:21:38 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+batch 0: lines=4776 inserted=4632 set_aside=60 seconds=13.84
+stopped
+exit=0
+$ python3 -I tools/oracle.py ./landing --lines | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py
+1. Batch counts against the oracle
+  OK   header_line: oracle=58 postgres=58
+  OK   truncated_row: oracle=10 postgres=10
+  OK   bad_event_time: oracle=12 postgres=12
+  OK   unmapped_value: oracle=0 postgres=0
+  OK   invalid_purchase_quantity: oracle=1 postgres=1
+  OK   dup_id: oracle=26 postgres=26
+  OK   id_reused: oracle=11 postgres=11
+  OK   suspected_content_duplicate: oracle=26 postgres=26
+  OK   dup_quarantined: oracle=0 postgres=0
+  OK   inserted: oracle=4632 postgres=4632
+  OK   lines: oracle=4776 postgres=4776 batches=1
+  OK   batches with unaccounted lines: 0
+2. Stored rows against the oracle, line by line
+  OK   raw_events: id, file, line, time, type, category, source, price: expected=4632 actual=4632 missing=0 unexpected=0
+  OK   quarantine_events: reason, file, line, hash of the original text: expected=60 actual=60 missing=0 unexpected=0
+3. PostgreSQL against itself
+  OK   scoreboard = raw_events by minute, category, event_type: expected=168 actual=168 missing=0 unexpected=0
+  OK   late_arrivals = raw_events more than 300 s late: expected=157 actual=157 missing=0 unexpected=0
+  OK   staging is empty: 0
+Scoreboard totals
+  add_to_cart  582
+  checkout     21
+  purchase     104
+  view         3925
+  late_arrivals: logged=157 beyond_threshold=22
+RESULT: PASS
+exit=0
+checkpoint: stream_events/commits: 0  stream_events/offsets: 0 
+== RUN 2 (no new files)
+$ docker compose exec -T spark spark-submit /opt/kloudkart/jobs/stream_events.py --once
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 16:21:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/16 16:22:00 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+started: query_id=a2fc1080-9a3c-4a60-991c-96c9a7042d96 mode=once max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+stopped
+exit=0
+$ python3 -I tools/oracle.py ./landing --lines | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py
+1. Batch counts against the oracle
+  OK   header_line: oracle=58 postgres=58
+  OK   truncated_row: oracle=10 postgres=10
+  OK   bad_event_time: oracle=12 postgres=12
+  OK   unmapped_value: oracle=0 postgres=0
+  OK   invalid_purchase_quantity: oracle=1 postgres=1
+  OK   dup_id: oracle=26 postgres=26
+  OK   id_reused: oracle=11 postgres=11
+  OK   suspected_content_duplicate: oracle=26 postgres=26
+  OK   dup_quarantined: oracle=0 postgres=0
+  OK   inserted: oracle=4632 postgres=4632
+  OK   lines: oracle=4776 postgres=4776 batches=1
+  OK   batches with unaccounted lines: 0
+2. Stored rows against the oracle, line by line
+  OK   raw_events: id, file, line, time, type, category, source, price: expected=4632 actual=4632 missing=0 unexpected=0
+  OK   quarantine_events: reason, file, line, hash of the original text: expected=60 actual=60 missing=0 unexpected=0
+3. PostgreSQL against itself
+  OK   scoreboard = raw_events by minute, category, event_type: expected=168 actual=168 missing=0 unexpected=0
+  OK   late_arrivals = raw_events more than 300 s late: expected=157 actual=157 missing=0 unexpected=0
+  OK   staging is empty: 0
+Scoreboard totals
+  add_to_cart  582
+  checkout     21
+  purchase     104
+  view         3925
+  late_arrivals: logged=157 beyond_threshold=22
+RESULT: PASS
+exit=0
+checkpoint: stream_events/commits: 0  stream_events/offsets: 0 
+full database dump identical before and after run 2 (5392 lines, sha256 4b566fcd2d912ba2)
+== batches and tables
+-[ RECORD 1 ]---------------+-------------------------------------
+query_id                    | a2fc1080-9a3c-4a60-991c-96c9a7042d96
+batch_id                    | 0
+lines                       | 4776
+headers                     | 58
+inserted                    | 4632
+truncated_row               | 10
+bad_event_time              | 12
+invalid_purchase_quantity   | 1
+dup_id                      | 26
+id_reused                   | 11
+suspected_content_duplicate | 26
+processed_at                | 2026-12-16 16:21:43.621325+00
+unmapped_value              | 0
+dup_quarantined             | 0
+
+        category        | event_type  |  n   
+------------------------+-------------+------
+ Appliances             | add_to_cart |  138
+ Appliances             | checkout    |    7
+ Appliances             | purchase    |   33
+ Appliances             | view        |  904
+ Fashion                | add_to_cart |  127
+ Fashion                | checkout    |    2
+ Fashion                | purchase    |   17
+ Fashion                | view        |  890
+ Groceries              | add_to_cart |  135
+ Groceries              | checkout    |    6
+ Groceries              | purchase    |   21
+ Groceries              | view        |  869
+ Phones and Accessories | add_to_cart |  182
+ Phones and Accessories | checkout    |    6
+ Phones and Accessories | purchase    |   33
+ Phones and Accessories | view        | 1262
+(16 rows)
+
+                                                                       List of relations
+ Schema |       Name        | Type  |   Owner   | Persistence | Access method |  Size   |                             Description                              
+--------+-------------------+-------+-----------+-------------+---------------+---------+----------------------------------------------------------------------
+ public | late_arrivals     | table | kloudkart | permanent   | heap          | 48 kB   | 
+ public | processed_batches | table | kloudkart | permanent   | heap          | 16 kB   | 
+ public | product_category  | table | kloudkart | permanent   | heap          | 16 kB   | derived from 4,648 clean rows; no catalogue supplied (Open question)
+ public | quarantine_events | table | kloudkart | permanent   | heap          | 48 kB   | 
+ public | raw_events        | table | kloudkart | permanent   | heap          | 1568 kB | 
+ public | scoreboard        | table | kloudkart | permanent   | heap          | 48 kB   | 
+ public | stg_events        | table | kloudkart | unlogged    | heap          | 2104 kB | 
+(7 rows)
+
+landing unchanged: 60 files match the manifest

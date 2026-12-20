@@ -1,0 +1,33 @@
+2026-12-16T20:32:02Z landing_rb1: 200 files, 15832 lines
+batch 0: lines=15832 inserted=15292 set_aside=216 seconds=9.12 began=20:32:15.202489 parse_and_stage=8.214 route_and_store=0.900 commit=0.006
+== outcomes, oracle | database
+bad_event_time 48	inserted 15292
+dup_id 131	bad_event_time 48
+header_line 193	id_reused 51
+id_reused 51	invalid_purchase_quantity 1
+inserted 15292	suspected_content_duplicate 76
+invalid_purchase_quantity 1	truncated_row 40
+suspected_content_duplicate 76	purchase events stored 378
+truncated_row 40	events with an extra value 94
+== reconcile
+  OK   header_line: oracle=193 postgres=193
+  OK   truncated_row: oracle=40 postgres=40
+  OK   unexpected_columns: oracle=0 postgres=0
+  OK   bad_event_time: oracle=48 postgres=48
+  OK   unmapped_value: oracle=0 postgres=0
+  OK   invalid_purchase_quantity: oracle=1 postgres=1
+  OK   dup_id: oracle=131 postgres=131
+  OK   id_reused: oracle=51 postgres=51
+  OK   suspected_content_duplicate: oracle=76 postgres=76
+  OK   dup_quarantined: oracle=0 postgres=0
+  OK   inserted: oracle=15292 postgres=15292
+  OK   lines: oracle=15832 postgres=15832 batches=1
+  OK   batches with unaccounted lines: 0
+  OK   raw_events: id, file, line, time, type, category, source, price, extra value: expected=15292 actual=15292 missing=0 unexpected=0
+  OK   quarantine_events: reason, file, line, hash of the original text: expected=216 actual=216 missing=0 unexpected=0
+  OK   scoreboard = raw_events by minute, category, event_type: expected=355 actual=355 missing=0 unexpected=0
+  OK   late_arrivals = raw_events more than 300 s late: expected=489 actual=489 missing=0 unexpected=0
+  OK   staging is empty: 0
+RESULT: PASS
+== reconcile --final-state
+RESULT: PASS

@@ -1,0 +1,86 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/17 04:21:16 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/17 04:21:20 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+started: database=kloudkart_load_spark_26 checkpoint=/opt/kloudkart/checkpoints/stream_events_kloudkart_load_spark_26 query_id=b3a561e7-45f3-4702-9eb5-7507e160f9db mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+26/12/17 04:21:27 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+batch 0: lines=107 inserted=106 set_aside=0 seconds=5.05 began=04:21:26.157208 parse_and_stage=5.022 route_and_store=0.025 commit=0.003
+26/12/17 04:21:31 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6383 milliseconds
+trigger 0: at=2026-12-17T04:21:25.001Z addBatch=5687 commitOffsets=159 getBatch=58 latestOffset=39 queryPlanning=375 triggerExecution=6371 walCommit=35 (ms)
+batch 1: lines=159 inserted=155 set_aside=2 seconds=1.28 began=04:21:31.557742 parse_and_stage=1.246 route_and_store=0.028 commit=0.003
+trigger 1: at=2026-12-17T04:21:31.385Z addBatch=1340 commitOffsets=24 getBatch=9 latestOffset=31 queryPlanning=18 triggerExecution=1474 walCommit=46 (ms)
+batch 2: lines=153 inserted=149 set_aside=0 seconds=1.31 began=04:21:35.109724 parse_and_stage=1.284 route_and_store=0.028 commit=0.003
+trigger 2: at=2026-12-17T04:21:35.000Z addBatch=1345 commitOffsets=45 getBatch=9 latestOffset=29 queryPlanning=14 triggerExecution=1470 walCommit=25 (ms)
+batch 3: lines=109 inserted=106 set_aside=1 seconds=1.18 began=04:21:40.116403 parse_and_stage=1.150 route_and_store=0.028 commit=0.003
+trigger 3: at=2026-12-17T04:21:40.000Z addBatch=1222 commitOffsets=26 getBatch=8 latestOffset=28 queryPlanning=7 triggerExecution=1324 walCommit=27 (ms)
+batch 4: lines=138 inserted=131 set_aside=2 seconds=1.00 began=04:21:45.098961 parse_and_stage=0.966 route_and_store=0.031 commit=0.003
+trigger 4: at=2026-12-17T04:21:45.000Z addBatch=1029 commitOffsets=26 getBatch=7 latestOffset=28 queryPlanning=9 triggerExecution=1125 walCommit=24 (ms)
+batch 5: lines=113 inserted=110 set_aside=2 seconds=1.06 began=04:21:50.088433 parse_and_stage=1.025 route_and_store=0.028 commit=0.004
+trigger 5: at=2026-12-17T04:21:50.000Z addBatch=1083 commitOffsets=28 getBatch=6 latestOffset=25 queryPlanning=7 triggerExecution=1174 walCommit=21 (ms)
+batch 6: lines=165 inserted=161 set_aside=1 seconds=0.85 began=04:21:55.094644 parse_and_stage=0.814 route_and_store=0.030 commit=0.004
+trigger 6: at=2026-12-17T04:21:55.000Z addBatch=872 commitOffsets=30 getBatch=6 latestOffset=29 queryPlanning=8 triggerExecution=972 walCommit=25 (ms)
+batch 7: lines=192 inserted=182 set_aside=7 seconds=0.91 began=04:22:00.102349 parse_and_stage=0.877 route_and_store=0.030 commit=0.004
+trigger 7: at=2026-12-17T04:22:00.000Z addBatch=940 commitOffsets=24 getBatch=8 latestOffset=34 queryPlanning=6 triggerExecution=1038 walCommit=24 (ms)
+batch 8: lines=113 inserted=110 set_aside=1 seconds=0.86 began=04:22:05.084828 parse_and_stage=0.826 route_and_store=0.028 commit=0.003
+trigger 8: at=2026-12-17T04:22:05.000Z addBatch=881 commitOffsets=33 getBatch=6 latestOffset=27 queryPlanning=5 triggerExecution=976 walCommit=23 (ms)
+batch 9: lines=126 inserted=122 set_aside=2 seconds=0.92 began=04:22:10.107250 parse_and_stage=0.889 route_and_store=0.025 commit=0.004
+trigger 9: at=2026-12-17T04:22:10.000Z addBatch=942 commitOffsets=24 getBatch=5 latestOffset=43 queryPlanning=6 triggerExecution=1050 walCommit=28 (ms)
+batch 10: lines=119 inserted=118 set_aside=0 seconds=0.75 began=04:22:15.085952 parse_and_stage=0.725 route_and_store=0.026 commit=0.003
+trigger 10: at=2026-12-17T04:22:15.000Z addBatch=775 commitOffsets=26 getBatch=5 latestOffset=27 queryPlanning=8 triggerExecution=866 walCommit=23 (ms)
+batch 11: lines=211 inserted=206 set_aside=2 seconds=0.91 began=04:22:20.086047 parse_and_stage=0.869 route_and_store=0.043 commit=0.003
+trigger 11: at=2026-12-17T04:22:20.000Z addBatch=937 commitOffsets=22 getBatch=7 latestOffset=28 queryPlanning=6 triggerExecution=1023 walCommit=21 (ms)
+batch 12: lines=64 inserted=62 set_aside=0 seconds=0.70 began=04:22:25.089485 parse_and_stage=0.673 route_and_store=0.027 commit=0.003
+trigger 12: at=2026-12-17T04:22:25.000Z addBatch=726 commitOffsets=25 getBatch=6 latestOffset=32 queryPlanning=7 triggerExecution=818 walCommit=20 (ms)
+batch 13: lines=157 inserted=150 set_aside=2 seconds=0.83 began=04:22:30.084442 parse_and_stage=0.772 route_and_store=0.059 commit=0.004
+trigger 13: at=2026-12-17T04:22:30.000Z addBatch=856 commitOffsets=35 getBatch=6 latestOffset=26 queryPlanning=6 triggerExecution=954 walCommit=23 (ms)
+batch 14: lines=154 inserted=148 set_aside=1 seconds=0.93 began=04:22:35.086148 parse_and_stage=0.890 route_and_store=0.034 commit=0.003
+trigger 14: at=2026-12-17T04:22:35.000Z addBatch=951 commitOffsets=56 getBatch=5 latestOffset=28 queryPlanning=7 triggerExecution=1071 walCommit=21 (ms)
+batch 15: lines=102 inserted=96 set_aside=2 seconds=0.77 began=04:22:40.087675 parse_and_stage=0.707 route_and_store=0.061 commit=0.005
+trigger 15: at=2026-12-17T04:22:40.000Z addBatch=794 commitOffsets=29 getBatch=8 latestOffset=27 queryPlanning=6 triggerExecution=890 walCommit=23 (ms)
+batch 16: lines=167 inserted=163 set_aside=2 seconds=1.07 began=04:22:45.122968 parse_and_stage=1.032 route_and_store=0.031 commit=0.003
+trigger 16: at=2026-12-17T04:22:45.000Z addBatch=1101 commitOffsets=22 getBatch=8 latestOffset=35 queryPlanning=12 triggerExecution=1211 walCommit=28 (ms)
+batch 17: lines=104 inserted=101 set_aside=0 seconds=0.96 began=04:22:50.091125 parse_and_stage=0.926 route_and_store=0.030 commit=0.003
+trigger 17: at=2026-12-17T04:22:50.000Z addBatch=980 commitOffsets=22 getBatch=6 latestOffset=32 queryPlanning=7 triggerExecution=1072 walCommit=24 (ms)
+batch 18: lines=196 inserted=186 set_aside=4 seconds=0.77 began=04:22:55.085558 parse_and_stage=0.737 route_and_store=0.031 commit=0.003
+trigger 18: at=2026-12-17T04:22:55.000Z addBatch=792 commitOffsets=20 getBatch=5 latestOffset=27 queryPlanning=7 triggerExecution=878 walCommit=24 (ms)
+batch 19: lines=141 inserted=140 set_aside=0 seconds=0.90 began=04:23:00.125960 parse_and_stage=0.842 route_and_store=0.055 commit=0.004
+trigger 19: at=2026-12-17T04:23:00.000Z addBatch=926 commitOffsets=26 getBatch=7 latestOffset=51 queryPlanning=10 triggerExecution=1052 walCommit=30 (ms)
+batch 20: lines=104 inserted=101 set_aside=3 seconds=0.95 began=04:23:05.089371 parse_and_stage=0.911 route_and_store=0.039 commit=0.003
+trigger 20: at=2026-12-17T04:23:05.000Z addBatch=974 commitOffsets=26 getBatch=5 latestOffset=26 queryPlanning=8 triggerExecution=1069 walCommit=25 (ms)
+batch 21: lines=114 inserted=112 set_aside=0 seconds=0.83 began=04:23:10.086964 parse_and_stage=0.774 route_and_store=0.053 commit=0.004
+trigger 21: at=2026-12-17T04:23:10.000Z addBatch=855 commitOffsets=31 getBatch=5 latestOffset=27 queryPlanning=5 triggerExecution=950 walCommit=24 (ms)
+batch 22: lines=164 inserted=161 set_aside=0 seconds=0.79 began=04:23:15.085537 parse_and_stage=0.751 route_and_store=0.031 commit=0.004
+trigger 22: at=2026-12-17T04:23:15.000Z addBatch=807 commitOffsets=23 getBatch=5 latestOffset=30 queryPlanning=7 triggerExecution=894 walCommit=19 (ms)
+batch 23: lines=187 inserted=184 set_aside=1 seconds=1.25 began=04:23:20.089204 parse_and_stage=1.199 route_and_store=0.041 commit=0.010
+trigger 23: at=2026-12-17T04:23:20.000Z addBatch=1278 commitOffsets=48 getBatch=5 latestOffset=30 queryPlanning=5 triggerExecution=1387 walCommit=19 (ms)
+batch 24: lines=45 inserted=44 set_aside=0 seconds=0.67 began=04:23:25.094097 parse_and_stage=0.636 route_and_store=0.028 commit=0.004
+trigger 24: at=2026-12-17T04:23:25.001Z addBatch=691 commitOffsets=24 getBatch=7 latestOffset=31 queryPlanning=5 triggerExecution=785 walCommit=24 (ms)
+batch 25: lines=196 inserted=189 set_aside=4 seconds=0.69 began=04:23:30.073986 parse_and_stage=0.640 route_and_store=0.045 commit=0.005
+trigger 25: at=2026-12-17T04:23:30.000Z addBatch=709 commitOffsets=32 getBatch=5 latestOffset=23 queryPlanning=4 triggerExecution=796 walCommit=22 (ms)
+batch 26: lines=127 inserted=125 set_aside=0 seconds=0.72 began=04:23:35.081157 parse_and_stage=0.686 route_and_store=0.024 commit=0.007
+trigger 26: at=2026-12-17T04:23:35.001Z addBatch=742 commitOffsets=20 getBatch=6 latestOffset=22 queryPlanning=4 triggerExecution=817 walCommit=21 (ms)
+batch 27: lines=134 inserted=130 set_aside=2 seconds=0.62 began=04:23:40.070313 parse_and_stage=0.592 route_and_store=0.026 commit=0.004
+trigger 27: at=2026-12-17T04:23:40.001Z addBatch=638 commitOffsets=22 getBatch=5 latestOffset=23 queryPlanning=4 triggerExecution=713 walCommit=19 (ms)
+batch 28: lines=127 inserted=124 set_aside=1 seconds=0.62 began=04:23:45.075697 parse_and_stage=0.592 route_and_store=0.025 commit=0.004
+trigger 28: at=2026-12-17T04:23:45.000Z addBatch=639 commitOffsets=20 getBatch=5 latestOffset=26 queryPlanning=5 triggerExecution=716 walCommit=19 (ms)
+batch 29: lines=183 inserted=176 set_aside=5 seconds=0.68 began=04:23:50.082347 parse_and_stage=0.641 route_and_store=0.039 commit=0.003
+trigger 29: at=2026-12-17T04:23:50.000Z addBatch=700 commitOffsets=29 getBatch=5 latestOffset=34 queryPlanning=4 triggerExecution=794 walCommit=21 (ms)
+batch 30: lines=145 inserted=142 set_aside=1 seconds=0.62 began=04:23:55.087461 parse_and_stage=0.590 route_and_store=0.026 commit=0.003
+trigger 30: at=2026-12-17T04:23:55.000Z addBatch=643 commitOffsets=23 getBatch=6 latestOffset=28 queryPlanning=6 triggerExecution=730 walCommit=23 (ms)
+batch 31: lines=108 inserted=106 set_aside=0 seconds=0.67 began=04:24:00.090492 parse_and_stage=0.633 route_and_store=0.028 commit=0.004
+trigger 31: at=2026-12-17T04:24:00.001Z addBatch=685 commitOffsets=32 getBatch=4 latestOffset=30 queryPlanning=4 triggerExecution=787 walCommit=30 (ms)
+batch 32: lines=113 inserted=110 set_aside=1 seconds=0.63 began=04:24:05.080165 parse_and_stage=0.604 route_and_store=0.026 commit=0.003
+trigger 32: at=2026-12-17T04:24:05.000Z addBatch=651 commitOffsets=20 getBatch=6 latestOffset=26 queryPlanning=6 triggerExecution=733 walCommit=21 (ms)
+batch 33: lines=147 inserted=140 set_aside=1 seconds=0.64 began=04:24:10.074538 parse_and_stage=0.594 route_and_store=0.043 commit=0.003
+trigger 33: at=2026-12-17T04:24:10.000Z addBatch=662 commitOffsets=23 getBatch=4 latestOffset=25 queryPlanning=3 triggerExecution=738 walCommit=18 (ms)
+batch 34: lines=106 inserted=104 set_aside=1 seconds=0.63 began=04:24:15.076582 parse_and_stage=0.592 route_and_store=0.033 commit=0.003
+trigger 34: at=2026-12-17T04:24:15.000Z addBatch=647 commitOffsets=21 getBatch=5 latestOffset=25 queryPlanning=6 triggerExecution=726 walCommit=21 (ms)
+batch 35: lines=145 inserted=142 set_aside=1 seconds=0.73 began=04:24:20.075368 parse_and_stage=0.642 route_and_store=0.074 commit=0.012
+trigger 35: at=2026-12-17T04:24:20.001Z addBatch=746 commitOffsets=42 getBatch=4 latestOffset=25 queryPlanning=4 triggerExecution=845 walCommit=19 (ms)
+batch 36: lines=51 inserted=48 set_aside=2 seconds=0.67 began=04:24:25.089657 parse_and_stage=0.624 route_and_store=0.046 commit=0.003
+trigger 36: at=2026-12-17T04:24:25.000Z addBatch=692 commitOffsets=23 getBatch=5 latestOffset=36 queryPlanning=4 triggerExecution=786 walCommit=24 (ms)
+stop requested
+26/12/17 04:24:27 WARN DAGScheduler: Failed to cancel job group 023db5f3-7e34-4cea-b792-7d81d8db6490. Cannot find active jobs for it.
+26/12/17 04:24:27 WARN DAGScheduler: Failed to cancel job group 023db5f3-7e34-4cea-b792-7d81d8db6490. Cannot find active jobs for it.
+stopped
+exit=0

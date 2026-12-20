@@ -1,0 +1,20 @@
+PASS successful startup
+PASS complete drain
+PASS startup timeout
+PASS incomplete drain
+PASS early exit even with started line
+PASS abnormal shutdown
+PASS writer stopped during drain
+PASS clean shutdown
+Canary timeout recorded as a freshness breach. Continue to drain and reconcile.
+PASS measured overload
+PASS unexpected probe exit
+PASS probe connection failure
+PASS invalid engine
+PASS invalid rate
+PASS invalid pair
+PASS active writer
+PASS run_load propagates database error through tee
+PASS run_latency propagates database error through tee
+RESULT: PASS
+TEST EXIT CODE: 0

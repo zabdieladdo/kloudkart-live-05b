@@ -1,0 +1,696 @@
+Runbook rehearsal in landing_rb1 / kloudkart_rb1, started 20261216T191629Z. Commands are the runbook's blocks as they stood at the time.
+
+######## 2026-12-16T19:16:29Z block N1
+# N1
+mkdir "$LANDING_DIR"
+docker compose exec -T db psql -U kloudkart -d kloudkart -c "CREATE DATABASE $PGDATABASE"
+-------- output
+CREATE DATABASE
+
+######## 2026-12-16T19:16:29Z block A2
+# A2
+docker compose up -d
+docker compose exec -T spark bash -c 'echo "database: $PGDATABASE, files in landing: $(ls $LANDING_DIR | wc -l)"'
+-------- output
+ Container kloudkart_analytics Running 
+ Container kloudkart-live-05b-spark-1 Recreate 
+ Container kloudkart-live-05b-spark-1 Recreated 
+ Container kloudkart_analytics Waiting 
+ Container kloudkart_analytics Healthy 
+ Container kloudkart-live-05b-spark-1 Starting 
+ Container kloudkart-live-05b-spark-1 Started 
+database: kloudkart_rb1, files in landing: 0
+
+######## 2026-12-16T19:16:33Z block A3
+# A3
+for f in sql/0*.sql; do db -q -f - < "$f"; done
+-------- output
+
+######## 2026-12-16T19:16:34Z block A4
+# A4
+if docker compose exec -T spark pgrep -f '[s]tream_events.py' > /dev/null; then echo "ALREADY RUNNING, not started"; else
+  LOG=$LOGS/job_$(date -u +%Y%m%dT%H%M%SZ).log
+  nohup docker compose exec -T spark bash -c 'spark-submit /opt/kloudkart/jobs/stream_events.py; echo "exit=$?"' > "$LOG" 2>&1 < /dev/null &
+  sleep 15; grep -E '^(started|batch)' "$LOG"
+fi
+-------- output
+started: database=kloudkart_rb1 checkpoint=/opt/kloudkart/checkpoints/stream_events_kloudkart_rb1 query_id=e9e3f18e-41c5-4ff4-8a65-aa95d0159cb8 mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+
+######## 2026-12-16T19:16:49Z block A6
+# A6
+date -u +%T; docker compose exec -T spark pgrep -af '^python3 .*[s]tream_events.py' || echo "JOB IS NOT RUNNING"
+echo "newest landed file: $(ls -t "$LANDING_DIR" | head -1)"
+grep -E '^(batch|stop|exit)|Error|Exception' "$(ls -t $LOGS/job_*.log | head -1)" | tail -5
+db -f - < sql/verify_status.sql
+-------- output
+19:16:49
+76 python3 /opt/kloudkart/jobs/stream_events.py
+newest landed file: 
+1. Last 8 batches
+ batch_id | at_utc | lines | inserted | dup_id | id_reused | other_set_aside 
+----------+--------+-------+----------+--------+-----------+-----------------
+(0 rows)
+
+2. Quarantine, new lines in the last 10 minutes and in total
+ reason | last_10_min | total 
+--------+-------------+-------
+(0 rows)
+
+3. Must all be ok, except seconds_since_last_batch
+ seconds_since_last_batch | every_line_accounted_for | scoreboard_equals_raw_events | events_stored 
+--------------------------+--------------------------+------------------------------+---------------
+                          | ok                       | ok                           |             0
+(1 row)
+
+4. Database sessions on this database that are waiting or working
+ pid | state | wait_event_type | seconds | query 
+-----+-------+-----------------+---------+-------
+(0 rows)
+
+2026-12-16T19:17:00Z feed started: cohort_1, 10 minutes, into landing_rb1
+
+######## 2026-12-16T19:18:15Z block A6
+# A6
+date -u +%T; docker compose exec -T spark pgrep -af '^python3 .*[s]tream_events.py' || echo "JOB IS NOT RUNNING"
+echo "newest landed file: $(ls -t "$LANDING_DIR" | head -1)"
+grep -E '^(batch|stop|exit)|Error|Exception' "$(ls -t $LOGS/job_*.log | head -1)" | tail -5
+db -f - < sql/verify_status.sql
+-------- output
+19:18:15
+76 python3 /opt/kloudkart/jobs/stream_events.py
+newest landed file: events_000027_20261216T191815.csv
+batch 9: lines=224 inserted=219 set_aside=3 seconds=0.61 began=19:17:50.095334 parse_and_stage=0.570 route_and_store=0.038 commit=0.003
+batch 10: lines=108 inserted=105 set_aside=1 seconds=0.70 began=19:17:55.086900 parse_and_stage=0.667 route_and_store=0.028 commit=0.003
+batch 11: lines=103 inserted=101 set_aside=1 seconds=0.59 began=19:18:00.091573 parse_and_stage=0.560 route_and_store=0.025 commit=0.004
+batch 12: lines=84 inserted=82 set_aside=0 seconds=0.64 began=19:18:05.088431 parse_and_stage=0.602 route_and_store=0.034 commit=0.003
+batch 13: lines=177 inserted=167 set_aside=1 seconds=0.61 began=19:18:10.082604 parse_and_stage=0.571 route_and_store=0.034 commit=0.003
+1. Last 8 batches
+ batch_id |  at_utc  | lines | inserted | dup_id | id_reused | other_set_aside 
+----------+----------+-------+----------+--------+-----------+-----------------
+       13 | 19:18:10 |   177 |      167 |      7 |         0 |               1
+       12 | 19:18:05 |    84 |       82 |      0 |         0 |               0
+       11 | 19:18:00 |   103 |      101 |      0 |         0 |               1
+       10 | 19:17:55 |   108 |      105 |      0 |         0 |               1
+        9 | 19:17:50 |   224 |      219 |      0 |         0 |               3
+        8 | 19:17:45 |   113 |      110 |      1 |         0 |               1
+        7 | 19:17:40 |   145 |      139 |      0 |         3 |               1
+        6 | 19:17:35 |    88 |       81 |      0 |         0 |               5
+(8 rows)
+
+2. Quarantine, new lines in the last 10 minutes and in total
+           reason            | last_10_min | total 
+-----------------------------+-------------+-------
+ suspected_content_duplicate |          16 |    16
+ truncated_row               |           6 |     6
+ id_reused                   |           4 |     4
+ bad_event_time              |           1 |     1
+(4 rows)
+
+3. Must all be ok, except seconds_since_last_batch
+ seconds_since_last_batch | every_line_accounted_for | scoreboard_equals_raw_events | events_stored 
+--------------------------+--------------------------+------------------------------+---------------
+                        5 | ok                       | ok                           |          1839
+(1 row)
+
+4. Database sessions on this database that are waiting or working
+ pid | state | wait_event_type | seconds | query 
+-----+-------+-----------------+---------+-------
+(0 rows)
+
+
+#### not in the runbook: the kill
+2026-12-16T19:18:16.073132Z SIGKILL sent to [28, 76]; batch started 14, finished 14
+
+######## 2026-12-16T19:18:24Z block A6
+# A6
+date -u +%T; docker compose exec -T spark pgrep -af '^python3 .*[s]tream_events.py' || echo "JOB IS NOT RUNNING"
+echo "newest landed file: $(ls -t "$LANDING_DIR" | head -1)"
+grep -E '^(batch|stop|exit)|Error|Exception' "$(ls -t $LOGS/job_*.log | head -1)" | tail -5
+db -f - < sql/verify_status.sql
+-------- output
+19:18:24
+JOB IS NOT RUNNING
+newest landed file: events_000030_20261216T191824.csv
+batch 11: lines=103 inserted=101 set_aside=1 seconds=0.59 began=19:18:00.091573 parse_and_stage=0.560 route_and_store=0.025 commit=0.004
+batch 12: lines=84 inserted=82 set_aside=0 seconds=0.64 began=19:18:05.088431 parse_and_stage=0.602 route_and_store=0.034 commit=0.003
+batch 13: lines=177 inserted=167 set_aside=1 seconds=0.61 began=19:18:10.082604 parse_and_stage=0.571 route_and_store=0.034 commit=0.003
+batch 14: lines=93 inserted=90 set_aside=2 seconds=0.80 began=19:18:15.091070 parse_and_stage=0.763 route_and_store=0.031 commit=0.004
+exit=137
+1. Last 8 batches
+ batch_id |  at_utc  | lines | inserted | dup_id | id_reused | other_set_aside 
+----------+----------+-------+----------+--------+-----------+-----------------
+       14 | 19:18:15 |    93 |       90 |      0 |         0 |               2
+       13 | 19:18:10 |   177 |      167 |      7 |         0 |               1
+       12 | 19:18:05 |    84 |       82 |      0 |         0 |               0
+       11 | 19:18:00 |   103 |      101 |      0 |         0 |               1
+       10 | 19:17:55 |   108 |      105 |      0 |         0 |               1
+        9 | 19:17:50 |   224 |      219 |      0 |         0 |               3
+        8 | 19:17:45 |   113 |      110 |      1 |         0 |               1
+        7 | 19:17:40 |   145 |      139 |      0 |         3 |               1
+(8 rows)
+
+2. Quarantine, new lines in the last 10 minutes and in total
+           reason            | last_10_min | total 
+-----------------------------+-------------+-------
+ suspected_content_duplicate |          17 |    17
+ truncated_row               |           7 |     7
+ id_reused                   |           4 |     4
+ bad_event_time              |           1 |     1
+(4 rows)
+
+3. Must all be ok, except seconds_since_last_batch
+ seconds_since_last_batch | every_line_accounted_for | scoreboard_equals_raw_events | events_stored 
+--------------------------+--------------------------+------------------------------+---------------
+                        9 | ok                       | ok                           |          1929
+(1 row)
+
+4. Database sessions on this database that are waiting or working
+ pid | state | wait_event_type | seconds | query 
+-----+-------+-----------------+---------+-------
+(0 rows)
+
+
+######## 2026-12-16T19:18:24Z block D1
+# D1
+{ date -u +%FT%TZ
+  Q=$(docker compose exec -T spark cat $CK/metadata | sed 's/.*"id":"\([^"]*\)".*/\1/')
+  S=$(docker compose exec -T spark bash -c "ls $CK/offsets | sort -n | tail -1"); C=$(docker compose exec -T spark bash -c "ls $CK/commits | sort -n | tail -1")
+  echo "last batch started: $S; last batch finished: ${C:-none}"
+  echo "files in batch $S:"; docker compose exec -T spark bash -c "cat $CK/sources/0/$S $CK/sources/0/$S.compact 2>/dev/null" | grep "\"batchId\":$S}" | sed 's#.*/\([^"/]*\)".*#  \1#'
+  echo "batch $S stored in the database: $(db -qAt -c "SELECT CASE WHEN count(*) = 1 THEN 'yes' ELSE 'no' END FROM processed_batches WHERE query_id = '$Q' AND batch_id = $S")"
+  echo "its lines in staging: $(db -qAt -c "SELECT count(*) FROM stg_events WHERE batch_id = $S")"
+} | tee "$LOGS/inflight_$(date -u +%Y%m%dT%H%M%SZ).txt"
+-------- output
+2026-12-16T19:18:24Z
+last batch started: 14; last batch finished: 14
+files in batch 14:
+  events_000026_20261216T191812.csv
+batch 14 stored in the database: yes
+its lines in staging: 0
+
+######## 2026-12-16T19:18:34Z block D2
+# D2
+docker compose exec -T spark pkill -KILL -f '[s]tream_events.py|[p]yspark'; sleep 2
+docker compose exec -T spark pgrep -af '[s]tream_events.py|[p]yspark' || echo "nothing left"
+-------- output
+nothing left
+
+######## 2026-12-16T19:18:36Z block A4
+# A4
+if docker compose exec -T spark pgrep -f '[s]tream_events.py' > /dev/null; then echo "ALREADY RUNNING, not started"; else
+  LOG=$LOGS/job_$(date -u +%Y%m%dT%H%M%SZ).log
+  nohup docker compose exec -T spark bash -c 'spark-submit /opt/kloudkart/jobs/stream_events.py; echo "exit=$?"' > "$LOG" 2>&1 < /dev/null &
+  sleep 15; grep -E '^(started|batch)' "$LOG"
+fi
+-------- output
+started: database=kloudkart_rb1 checkpoint=/opt/kloudkart/checkpoints/stream_events_kloudkart_rb1 query_id=e9e3f18e-41c5-4ff4-8a65-aa95d0159cb8 mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+batch 15: lines=886 inserted=860 set_aside=9 seconds=4.88 began=19:18:43.904964 parse_and_stage=4.608 route_and_store=0.272 commit=0.003
+batch 16: lines=143 inserted=141 set_aside=0 seconds=0.98 began=19:18:48.962650 parse_and_stage=0.948 route_and_store=0.030 commit=0.004
+
+######## 2026-12-16T19:18:51Z block A6
+# A6
+date -u +%T; docker compose exec -T spark pgrep -af '^python3 .*[s]tream_events.py' || echo "JOB IS NOT RUNNING"
+echo "newest landed file: $(ls -t "$LANDING_DIR" | head -1)"
+grep -E '^(batch|stop|exit)|Error|Exception' "$(ls -t $LOGS/job_*.log | head -1)" | tail -5
+db -f - < sql/verify_status.sql
+-------- output
+19:18:51
+1437 python3 /opt/kloudkart/jobs/stream_events.py
+newest landed file: events_000039_20261216T191851.csv
+batch 15: lines=886 inserted=860 set_aside=9 seconds=4.88 began=19:18:43.904964 parse_and_stage=4.608 route_and_store=0.272 commit=0.003
+batch 16: lines=143 inserted=141 set_aside=0 seconds=0.98 began=19:18:48.962650 parse_and_stage=0.948 route_and_store=0.030 commit=0.004
+1. Last 8 batches
+ batch_id |  at_utc  | lines | inserted | dup_id | id_reused | other_set_aside 
+----------+----------+-------+----------+--------+-----------+-----------------
+       16 | 19:18:49 |   143 |      141 |      0 |         0 |               0
+       15 | 19:18:48 |   886 |      860 |      9 |         3 |               6
+       14 | 19:18:15 |    93 |       90 |      0 |         0 |               2
+       13 | 19:18:10 |   177 |      167 |      7 |         0 |               1
+       12 | 19:18:05 |    84 |       82 |      0 |         0 |               0
+       11 | 19:18:00 |   103 |      101 |      0 |         0 |               1
+       10 | 19:17:55 |   108 |      105 |      0 |         0 |               1
+        9 | 19:17:50 |   224 |      219 |      0 |         0 |               3
+(8 rows)
+
+2. Quarantine, new lines in the last 10 minutes and in total
+           reason            | last_10_min | total 
+-----------------------------+-------------+-------
+ suspected_content_duplicate |          19 |    19
+ truncated_row               |           8 |     8
+ id_reused                   |           7 |     7
+ bad_event_time              |           4 |     4
+(4 rows)
+
+3. Must all be ok, except seconds_since_last_batch
+ seconds_since_last_batch | every_line_accounted_for | scoreboard_equals_raw_events | events_stored 
+--------------------------+--------------------------+------------------------------+---------------
+                        2 | ok                       | ok                           |          2930
+(1 row)
+
+4. Database sessions on this database that are waiting or working
+
+#### not in the runbook: the second kill, aimed inside a batch
+2026-12-16T19:18:55.207320Z SIGKILL sent to [1389, 1437]; batch started 17, finished 16
+
+######## 2026-12-16T19:19:07Z block D1
+# D1
+{ date -u +%FT%TZ
+  Q=$(docker compose exec -T spark cat $CK/metadata | sed 's/.*"id":"\([^"]*\)".*/\1/')
+  S=$(docker compose exec -T spark bash -c "ls $CK/offsets | sort -n | tail -1"); C=$(docker compose exec -T spark bash -c "ls $CK/commits | sort -n | tail -1")
+  echo "last batch started: $S; last batch finished: ${C:-none}"
+  echo "files in batch $S:"; docker compose exec -T spark bash -c "cat $CK/sources/0/$S $CK/sources/0/$S.compact 2>/dev/null" | grep "\"batchId\":$S}" | sed 's#.*/\([^"/]*\)".*#  \1#'
+  echo "batch $S stored in the database: $(db -qAt -c "SELECT CASE WHEN count(*) = 1 THEN 'yes' ELSE 'no' END FROM processed_batches WHERE query_id = '$Q' AND batch_id = $S")"
+  echo "its lines in staging: $(db -qAt -c "SELECT count(*) FROM stg_events WHERE batch_id = $S")"
+} | tee "$LOGS/inflight_$(date -u +%Y%m%dT%H%M%SZ).txt"
+-------- output
+2026-12-16T19:19:07Z
+last batch started: 17; last batch finished: 16
+files in batch 17:
+  events_000039_20261216T191851.csv
+  events_000040_20261216T191854.csv
+batch 17 stored in the database: no
+its lines in staging: 0
+
+######## 2026-12-16T19:19:08Z block D2
+# D2
+docker compose exec -T spark pkill -KILL -f '[s]tream_events.py|[p]yspark'; sleep 2
+docker compose exec -T spark pgrep -af '[s]tream_events.py|[p]yspark' || echo "nothing left"
+-------- output
+nothing left
+
+######## 2026-12-16T19:19:10Z block A4
+# A4
+if docker compose exec -T spark pgrep -f '[s]tream_events.py' > /dev/null; then echo "ALREADY RUNNING, not started"; else
+  LOG=$LOGS/job_$(date -u +%Y%m%dT%H%M%SZ).log
+  nohup docker compose exec -T spark bash -c 'spark-submit /opt/kloudkart/jobs/stream_events.py; echo "exit=$?"' > "$LOG" 2>&1 < /dev/null &
+  sleep 15; grep -E '^(started|batch)' "$LOG"
+fi
+-------- output
+started: database=kloudkart_rb1 checkpoint=/opt/kloudkart/checkpoints/stream_events_kloudkart_rb1 query_id=e9e3f18e-41c5-4ff4-8a65-aa95d0159cb8 mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+batch 17: lines=187 inserted=184 set_aside=1 seconds=4.53 began=19:19:18.113073 parse_and_stage=4.488 route_and_store=0.040 commit=0.003
+batch 18: lines=652 inserted=634 set_aside=9 seconds=1.33 began=19:19:22.864028 parse_and_stage=1.177 route_and_store=0.147 commit=0.003
+
+######## 2026-12-16T19:19:33Z block A6
+# A6
+date -u +%T; docker compose exec -T spark pgrep -af '^python3 .*[s]tream_events.py' || echo "JOB IS NOT RUNNING"
+echo "newest landed file: $(ls -t "$LANDING_DIR" | head -1)"
+grep -E '^(batch|stop|exit)|Error|Exception' "$(ls -t $LOGS/job_*.log | head -1)" | tail -5
+db -f - < sql/verify_status.sql
+-------- output
+19:19:33
+1787 python3 /opt/kloudkart/jobs/stream_events.py
+newest landed file: events_000053_20261216T191933.csv
+batch 17: lines=187 inserted=184 set_aside=1 seconds=4.53 began=19:19:18.113073 parse_and_stage=4.488 route_and_store=0.040 commit=0.003
+batch 18: lines=652 inserted=634 set_aside=9 seconds=1.33 began=19:19:22.864028 parse_and_stage=1.177 route_and_store=0.147 commit=0.003
+batch 19: lines=118 inserted=113 set_aside=4 seconds=0.84 began=19:19:25.127490 parse_and_stage=0.797 route_and_store=0.041 commit=0.003
+batch 20: lines=58 inserted=56 set_aside=1 seconds=0.65 began=19:19:30.108827 parse_and_stage=0.626 route_and_store=0.023 commit=0.003
+1. Last 8 batches
+ batch_id |  at_utc  | lines | inserted | dup_id | id_reused | other_set_aside 
+----------+----------+-------+----------+--------+-----------+-----------------
+       20 | 19:19:30 |    58 |       56 |      0 |         0 |               1
+       19 | 19:19:25 |   118 |      113 |      0 |         1 |               3
+       18 | 19:19:24 |   652 |      634 |      0 |         3 |               6
+       17 | 19:19:22 |   187 |      184 |      0 |         0 |               1
+       16 | 19:18:49 |   143 |      141 |      0 |         0 |               0
+       15 | 19:18:48 |   886 |      860 |      9 |         3 |               6
+       14 | 19:18:15 |    93 |       90 |      0 |         0 |               2
+       13 | 19:18:10 |   177 |      167 |      7 |         0 |               1
+(8 rows)
+
+2. Quarantine, new lines in the last 10 minutes and in total
+           reason            | last_10_min | total 
+-----------------------------+-------------+-------
+ suspected_content_duplicate |          22 |    22
+ id_reused                   |          11 |    11
+ bad_event_time              |          10 |    10
+ truncated_row               |           9 |     9
+ invalid_purchase_quantity   |           1 |     1
+(5 rows)
+
+3. Must all be ok, except seconds_since_last_batch
+
+######## 2026-12-16T19:19:40Z block A5
+# A5
+docker compose exec -T spark pkill -TERM -f '^python3 .*stream_events.py'
+sleep 10; tail -2 "$(ls -t $LOGS/job_*.log | head -1)"
+-------- output
+26/12/16 19:19:40 WARN DAGScheduler: Failed to cancel job group c169f16e-d7c6-4929-938b-7d3c71094caf. Cannot find active jobs for it.
+exit=0
+
+######## 2026-12-16T19:19:50Z block P2
+# P2
+READ=$(mktemp -d)
+docker compose exec -T spark bash -c "cat $CK/sources/0/[0-9]*" | grep -o '"path":"[^"]*"' | sed 's/"$//; s#.*/##' | sort -u > "$READ.txt"
+(cd "$LANDING_DIR" && xargs cp -p -t "$READ") < "$READ.txt"
+echo "files read: $(wc -l < "$READ.txt"); landed, not read yet: $(ls "$LANDING_DIR" | grep '\.csv$' | sort | comm -23 - "$READ.txt" | wc -l)"
+python3 -I tools/oracle.py "$READ" --lines | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py --final-state
+rm -r "$READ" "$READ.txt"
+-------- output
+files read: 54; landed, not read yet: 3
+1. Batch counts against the oracle: skipped (--final-state)
+  OK   batches with unaccounted lines: 0
+2. Stored rows against the oracle, line by line
+  OK   raw_events: id, file, line, time, type, category, source, price: expected=4200 actual=4200 missing=0 unexpected=0
+  OK   quarantine_events: reason, file, line, hash of the original text: expected=53 actual=53 missing=0 unexpected=0
+3. PostgreSQL against itself
+  OK   scoreboard = raw_events by minute, category, event_type: expected=157 actual=157 missing=0 unexpected=0
+  OK   late_arrivals = raw_events more than 300 s late: expected=140 actual=140 missing=0 unexpected=0
+  OK   staging is empty: 0
+Scoreboard totals
+  add_to_cart  524
+  checkout     21
+  purchase     97
+  view         3558
+  late_arrivals: logged=140 beyond_threshold=20
+RESULT: PASS
+
+######## 2026-12-16T19:19:50Z block A4
+# A4
+if docker compose exec -T spark pgrep -f '[s]tream_events.py' > /dev/null; then echo "ALREADY RUNNING, not started"; else
+  LOG=$LOGS/job_$(date -u +%Y%m%dT%H%M%SZ).log
+  nohup docker compose exec -T spark bash -c 'spark-submit /opt/kloudkart/jobs/stream_events.py; echo "exit=$?"' > "$LOG" 2>&1 < /dev/null &
+  sleep 15; grep -E '^(started|batch)' "$LOG"
+fi
+-------- output
+started: database=kloudkart_rb1 checkpoint=/opt/kloudkart/checkpoints/stream_events_kloudkart_rb1 query_id=e9e3f18e-41c5-4ff4-8a65-aa95d0159cb8 mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+batch 23: lines=449 inserted=432 set_aside=7 seconds=4.60 began=19:19:58.648745 parse_and_stage=4.478 route_and_store=0.122 commit=0.003
+batch 24: lines=187 inserted=183 set_aside=3 seconds=1.04 began=19:20:03.438452 parse_and_stage=1.000 route_and_store=0.040 commit=0.004
+
+######## 2026-12-16T19:20:06Z block A6
+# A6
+date -u +%T; docker compose exec -T spark pgrep -af '^python3 .*[s]tream_events.py' || echo "JOB IS NOT RUNNING"
+echo "newest landed file: $(ls -t "$LANDING_DIR" | head -1)"
+grep -E '^(batch|stop|exit)|Error|Exception' "$(ls -t $LOGS/job_*.log | head -1)" | tail -5
+db -f - < sql/verify_status.sql
+-------- output
+19:20:06
+2353 python3 /opt/kloudkart/jobs/stream_events.py
+newest landed file: events_000064_20261216T192006.csv
+batch 23: lines=449 inserted=432 set_aside=7 seconds=4.60 began=19:19:58.648745 parse_and_stage=4.478 route_and_store=0.122 commit=0.003
+batch 24: lines=187 inserted=183 set_aside=3 seconds=1.04 began=19:20:03.438452 parse_and_stage=1.000 route_and_store=0.040 commit=0.004
+1. Last 8 batches
+ batch_id |  at_utc  | lines | inserted | dup_id | id_reused | other_set_aside 
+----------+----------+-------+----------+--------+-----------+-----------------
+       24 | 19:20:04 |   187 |      183 |      0 |         2 |               1
+       23 | 19:20:03 |   449 |      432 |      4 |         0 |               7
+       22 | 19:19:40 |   113 |      111 |      0 |         0 |               0
+       21 | 19:19:35 |   174 |      172 |      0 |         0 |               0
+       20 | 19:19:30 |    58 |       56 |      0 |         0 |               1
+       19 | 19:19:25 |   118 |      113 |      0 |         1 |               3
+       18 | 19:19:24 |   652 |      634 |      0 |         3 |               6
+       17 | 19:19:22 |   187 |      184 |      0 |         0 |               1
+(8 rows)
+
+2. Quarantine, new lines in the last 10 minutes and in total
+           reason            | last_10_min | total 
+-----------------------------+-------------+-------
+ suspected_content_duplicate |          27 |    27
+ id_reused                   |          13 |    13
+ bad_event_time              |          12 |    12
+ truncated_row               |          10 |    10
+ invalid_purchase_quantity   |           1 |     1
+(5 rows)
+
+3. Must all be ok, except seconds_since_last_batch
+ seconds_since_last_batch | every_line_accounted_for | scoreboard_equals_raw_events | events_stored 
+--------------------------+--------------------------+------------------------------+---------------
+                        2 | ok                       | ok                           |          4815
+(1 row)
+
+4. Database sessions on this database that are waiting or working
+ pid | state | wait_event_type | seconds | query 
+-----+-------+-----------------+---------+-------
+(0 rows)
+
+
+######## 2026-12-16T19:20:16Z block A5
+# A5
+docker compose exec -T spark pkill -TERM -f '^python3 .*stream_events.py'
+sleep 10; grep -E '^(stop|exit)' "$(ls -t $LOGS/job_*.log | head -1)"
+-------- output
+stop requested
+stopped
+exit=0
+
+#### drill 2, steps 2 and 3: saved sql/004 and sql/005 from the runbook; code change:
+242c242
+< SELECT date_trunc('minute', event_time), category, event_type, count(*) FROM stored GROUP BY 1, 2, 3
+---
+> SELECT date_bin('5 minutes', event_time, timestamptz '2000-01-01 00:00+00'), category, event_type, count(*) FROM stored GROUP BY 1, 2, 3
+87c87
+<                   set(q("SELECT date_trunc('minute', event_time), category, event_type, count(*) FROM raw_events GROUP BY 1, 2, 3")),
+---
+>                   set(q("SELECT date_bin('5 minutes', event_time, timestamptz '2000-01-01 00:00+00'), category, event_type, count(*) FROM raw_events GROUP BY 1, 2, 3")),
+
+######## 2026-12-16T19:20:26Z block E1
+# E1
+db -q -f - < sql/004_scoreboard_v2.sql
+db <<'SQL'
+\echo 'total in v2, in the old scoreboard, in raw_events: all three must match'
+SELECT (SELECT sum(n) FROM scoreboard_v2) AS v2, (SELECT sum(n) FROM scoreboard) AS old, (SELECT count(*) FROM raw_events) AS raw;
+\echo 'rows that differ between v2 and the old scoreboard added up to the new rule: must be 0'
+SELECT count(*) FROM (
+  SELECT minute, category, event_type, n::numeric FROM scoreboard_v2) a
+FULL JOIN (
+  SELECT date_bin('5 minutes', minute, timestamptz '2000-01-01 00:00+00') AS minute, category, event_type, sum(n) AS n  -- RULE
+  FROM scoreboard GROUP BY 1, 2, 3) b USING (minute, category, event_type)
+WHERE a.n IS DISTINCT FROM b.n;
+SQL
+-------- output
+psql:<stdin>:6: NOTICE:  table "scoreboard_v2" does not exist, skipping
+total in v2, in the old scoreboard, in raw_events: all three must match
+  v2  | old  | raw  
+------+------+------
+ 5134 | 5134 | 5134
+(1 row)
+
+rows that differ between v2 and the old scoreboard added up to the new rule: must be 0
+ count 
+-------
+     0
+(1 row)
+
+
+######## 2026-12-16T19:20:30Z block E2
+# E2
+db -q -f - < sql/005_scoreboard_switch.sql && echo "switched at $(date -u +%FT%TZ)"
+-------- output
+switched at 2026-12-16T19:20:30Z
+
+######## 2026-12-16T19:20:30Z block A4
+# A4
+if docker compose exec -T spark pgrep -f '[s]tream_events.py' > /dev/null; then echo "ALREADY RUNNING, not started"; else
+  LOG=$LOGS/job_$(date -u +%Y%m%dT%H%M%SZ).log
+  nohup docker compose exec -T spark bash -c 'spark-submit /opt/kloudkart/jobs/stream_events.py; echo "exit=$?"' > "$LOG" 2>&1 < /dev/null &
+  sleep 15; grep -E '^(started|batch)' "$LOG"
+fi
+-------- output
+started: database=kloudkart_rb1 checkpoint=/opt/kloudkart/checkpoints/stream_events_kloudkart_rb1 query_id=e9e3f18e-41c5-4ff4-8a65-aa95d0159cb8 mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+batch 27: lines=542 inserted=522 set_aside=8 seconds=4.68 began=19:20:38.788508 parse_and_stage=4.540 route_and_store=0.133 commit=0.003
+batch 28: lines=126 inserted=124 set_aside=0 seconds=1.04 began=19:20:43.647782 parse_and_stage=0.997 route_and_store=0.041 commit=0.003
+
+######## 2026-12-16T19:20:56Z block A5
+# A5
+docker compose exec -T spark pkill -TERM -f '^python3 .*stream_events.py'
+sleep 10; grep -E '^(stop|exit)' "$(ls -t $LOGS/job_*.log | head -1)"
+-------- output
+stop requested
+stopped
+exit=0
+
+######## 2026-12-16T19:21:06Z block P2
+# P2
+READ=$(mktemp -d)
+docker compose exec -T spark bash -c "cat $CK/sources/0/[0-9]*" | grep -o '"path":"[^"]*"' | sed 's/"$//; s#.*/##' | sort -u > "$READ.txt"
+(cd "$LANDING_DIR" && xargs cp -p -t "$READ") < "$READ.txt"
+echo "files read: $(wc -l < "$READ.txt"); landed, not read yet: $(ls "$LANDING_DIR" | grep '\.csv$' | sort | comm -23 - "$READ.txt" | wc -l)"
+python3 -I tools/oracle.py "$READ" --lines | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py --final-state
+rm -r "$READ" "$READ.txt"
+-------- output
+files read: 79; landed, not read yet: 4
+1. Batch counts against the oracle: skipped (--final-state)
+  OK   batches with unaccounted lines: 0
+2. Stored rows against the oracle, line by line
+  OK   raw_events: id, file, line, time, type, category, source, price: expected=6142 actual=6142 missing=0 unexpected=0
+  OK   quarantine_events: reason, file, line, hash of the original text: expected=84 actual=84 missing=0 unexpected=0
+3. PostgreSQL against itself
+  OK   scoreboard = raw_events by minute, category, event_type: expected=91 actual=91 missing=0 unexpected=0
+  OK   late_arrivals = raw_events more than 300 s late: expected=213 actual=213 missing=0 unexpected=0
+  OK   staging is empty: 0
+Scoreboard totals
+  add_to_cart  778
+  checkout     27
+  purchase     144
+  view         5193
+  late_arrivals: logged=213 beyond_threshold=30
+RESULT: PASS
+
+######## 2026-12-16T19:21:06Z block E3
+# E3
+db <<'SQL'
+\echo 'one query id, and batches = last - first + 1, means no batch was skipped'
+SELECT query_id, min(batch_id) AS first, max(batch_id) AS last, count(*) AS batches FROM processed_batches GROUP BY 1;
+\echo 'counted since the switch = stored since the switch'
+SELECT (SELECT sum(n) FROM scoreboard) - (SELECT sum(n) FROM scoreboard_v1) AS counted,
+       (SELECT count(*) FROM raw_events) - (SELECT sum(n) FROM scoreboard_v1) AS stored;
+SQL
+-------- output
+one query id, and batches = last - first + 1, means no batch was skipped
+               query_id               | first | last | batches 
+--------------------------------------+-------+------+---------
+ e9e3f18e-41c5-4ff4-8a65-aa95d0159cb8 |     0 |   30 |      31
+(1 row)
+
+counted since the switch = stored since the switch
+ counted | stored 
+---------+--------
+    1008 |   1008
+(1 row)
+
+
+######## 2026-12-16T19:21:06Z block A4
+# A4
+if docker compose exec -T spark pgrep -f '[s]tream_events.py' > /dev/null; then echo "ALREADY RUNNING, not started"; else
+  LOG=$LOGS/job_$(date -u +%Y%m%dT%H%M%SZ).log
+  nohup docker compose exec -T spark bash -c 'spark-submit /opt/kloudkart/jobs/stream_events.py; echo "exit=$?"' > "$LOG" 2>&1 < /dev/null &
+  sleep 15; grep -E '^(started|batch)' "$LOG"
+fi
+-------- output
+started: database=kloudkart_rb1 checkpoint=/opt/kloudkart/checkpoints/stream_events_kloudkart_rb1 query_id=e9e3f18e-41c5-4ff4-8a65-aa95d0159cb8 mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+batch 31: lines=490 inserted=472 set_aside=4 seconds=4.79 began=19:21:14.974914 parse_and_stage=4.676 route_and_store=0.107 commit=0.004
+batch 32: lines=152 inserted=147 set_aside=3 seconds=0.95 began=19:21:19.937891 parse_and_stage=0.916 route_and_store=0.035 commit=0.004
+
+######## 2026-12-16T19:21:49Z block A3
+# A3
+for f in sql/0*.sql; do db -q -f - < "$f"; done
+-------- output
+psql:<stdin>:50: NOTICE:  relation "raw_events" already exists, skipping
+psql:<stdin>:54: NOTICE:  relation "raw_events_content_sig_idx" already exists, skipping
+psql:<stdin>:69: NOTICE:  relation "quarantine_events" already exists, skipping
+psql:<stdin>:74: NOTICE:  relation "quarantine_events_reason_line_key" already exists, skipping
+psql:<stdin>:96: NOTICE:  relation "processed_batches" already exists, skipping
+psql:<stdin>:105: NOTICE:  relation "scoreboard" already exists, skipping
+psql:<stdin>:112: NOTICE:  relation "late_arrivals" already exists, skipping
+psql:<stdin>:15: NOTICE:  relation "product_category" already exists, skipping
+psql:<stdin>:41: NOTICE:  relation "stg_events" already exists, skipping
+
+######## 2026-12-16T19:27:15Z block A6
+# A6
+date -u +%T; docker compose exec -T spark pgrep -af '^python3 .*[s]tream_events.py' || echo "JOB IS NOT RUNNING"
+echo "newest landed file: $(ls -t "$LANDING_DIR" | head -1)"
+grep -E '^(batch|stop|exit)|Error|Exception' "$(ls -t $LOGS/job_*.log | head -1)" | tail -5
+db -f - < sql/verify_status.sql
+-------- output
+19:27:15
+3186 python3 /opt/kloudkart/jobs/stream_events.py
+newest landed file: events_000201_20261216T192657.csv
+batch 96: lines=158 inserted=149 set_aside=3 seconds=0.50 began=19:26:40.071725 parse_and_stage=0.453 route_and_store=0.045 commit=0.003
+batch 97: lines=100 inserted=97 set_aside=2 seconds=0.43 began=19:26:45.066165 parse_and_stage=0.401 route_and_store=0.025 commit=0.004
+batch 98: lines=227 inserted=214 set_aside=4 seconds=0.52 began=19:26:50.073317 parse_and_stage=0.461 route_and_store=0.053 commit=0.003
+batch 99: lines=152 inserted=147 set_aside=3 seconds=0.48 began=19:26:55.083616 parse_and_stage=0.444 route_and_store=0.035 commit=0.004
+batch 100: lines=83 inserted=81 set_aside=1 seconds=0.46 began=19:27:00.081825 parse_and_stage=0.438 route_and_store=0.021 commit=0.004
+1. Last 8 batches
+ batch_id |  at_utc  | lines | inserted | dup_id | id_reused | other_set_aside 
+----------+----------+-------+----------+--------+-----------+-----------------
+      100 | 19:27:00 |    83 |       81 |      0 |         0 |               1
+       99 | 19:26:55 |   152 |      147 |      0 |         0 |               3
+       98 | 19:26:50 |   227 |      214 |      7 |         0 |               4
+       97 | 19:26:45 |   100 |       97 |      0 |         0 |               2
+       96 | 19:26:40 |   158 |      149 |      4 |         1 |               2
+       95 | 19:26:35 |   201 |      191 |      4 |         0 |               4
+       94 | 19:26:30 |    61 |       57 |      3 |         0 |               0
+       93 | 19:26:25 |   170 |      167 |      0 |         0 |               2
+(8 rows)
+
+2. Quarantine, new lines in the last 10 minutes and in total
+           reason            | last_10_min | total 
+-----------------------------+-------------+-------
+ truncated_row               |         188 |   188
+ suspected_content_duplicate |          68 |    74
+ id_reused                   |          51 |    51
+ bad_event_time              |          48 |    48
+ invalid_purchase_quantity   |           1 |     1
+(5 rows)
+
+3. Must all be ok, except seconds_since_last_batch
+ seconds_since_last_batch | every_line_accounted_for | scoreboard_equals_raw_events | events_stored 
+--------------------------+--------------------------+------------------------------+---------------
+                       16 | ok                       | ok                           |         15149
+(1 row)
+
+4. Database sessions on this database that are waiting or working
+ pid | state | wait_event_type | seconds | query 
+-----+-------+-----------------+---------+-------
+(0 rows)
+
+
+######## 2026-12-16T19:27:16Z block A5
+# A5
+docker compose exec -T spark pkill -TERM -f '^python3 .*stream_events.py'
+sleep 10; grep -E '^(stop|exit)' "$(ls -t $LOGS/job_*.log | head -1)"
+-------- output
+stop requested
+stopped
+exit=0
+
+######## 2026-12-16T19:27:26Z block P2
+# P2
+READ=$(mktemp -d)
+docker compose exec -T spark bash -c "cat $CK/sources/0/[0-9]*" | grep -o '"path":"[^"]*"' | sed 's/"$//; s#.*/##' | sort -u > "$READ.txt"
+(cd "$LANDING_DIR" && xargs cp -p -t "$READ") < "$READ.txt"
+echo "files read: $(wc -l < "$READ.txt"); landed, not read yet: $(ls "$LANDING_DIR" | grep '\.csv$' | sort | comm -23 - "$READ.txt" | wc -l)"
+python3 -I tools/oracle.py "$READ" --lines | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py --final-state
+rm -r "$READ" "$READ.txt"
+-------- output
+files read: 200; landed, not read yet: 0
+1. Batch counts against the oracle: skipped (--final-state)
+  OK   batches with unaccounted lines: 0
+2. Stored rows against the oracle, line by line
+  OK   raw_events: id, file, line, time, type, category, source, price: expected=15149 actual=15149 missing=0 unexpected=0
+  DIFF quarantine_events: reason, file, line, hash of the original text: expected=363 actual=362 missing=1 unexpected=0
+         missing: ('truncated_row', 'events_000098_20261216T192148.csv', 1, '8c2f4a510e10c5165ac8e3dd642565b7')
+3. PostgreSQL against itself
+  OK   scoreboard = raw_events by minute, category, event_type: expected=137 actual=137 missing=0 unexpected=0
+  OK   late_arrivals = raw_events more than 300 s late: expected=487 actual=487 missing=0 unexpected=0
+  OK   staging is empty: 0
+Scoreboard totals
+  add_to_cart  1969
+  checkout     63
+  purchase     376
+  view         12741
+  late_arrivals: logged=487 beyond_threshold=60
+RESULT: FAIL, 1 checks differ
+
+######## 2026-12-16T19:27:27Z block E3
+# E3
+db <<'SQL'
+\echo 'one query id, and batches = last - first + 1, means no batch was skipped'
+SELECT query_id, min(batch_id) AS first, max(batch_id) AS last, count(*) AS batches FROM processed_batches GROUP BY 1;
+\echo 'counted since the switch = stored since the switch'
+SELECT (SELECT sum(n) FROM scoreboard) - (SELECT sum(n) FROM scoreboard_v1) AS counted,
+       (SELECT count(*) FROM raw_events) - (SELECT sum(n) FROM scoreboard_v1) AS stored;
+SQL
+-------- output
+one query id, and batches = last - first + 1, means no batch was skipped
+               query_id               | first | last | batches 
+--------------------------------------+-------+------+---------
+ e9e3f18e-41c5-4ff4-8a65-aa95d0159cb8 |     0 |  100 |     101
+(1 row)
+
+counted since the switch = stored since the switch
+ counted | stored 
+---------+--------
+   10015 |  10015
+(1 row)
+
+
+######## 2026-12-16T19:33:38Z block F1
+# F1
+db -c "SELECT source_file, count(*) AS lines FROM quarantine_events WHERE reason = 'truncated_row' GROUP BY 1 HAVING count(*) > 5 ORDER BY 2 DESC"
+-------- output
+            source_file            | lines 
+-----------------------------------+-------
+ events_000098_20261216T192148.csv |    97
+ events_000166_20261216T192512.csv |    51
+(2 rows)
+

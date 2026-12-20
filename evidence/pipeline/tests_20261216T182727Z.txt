@@ -1,0 +1,73 @@
+Pipeline tests, 2026-12-16T18:27:27Z. Functional tests, not measurements.
+input: 60 files, 4776 lines; database kloudkart_test_595297
+
+TEST 1: one batch matches the oracle
+NOTICE:  database "kloudkart_test_595297" does not exist, skipping
+    started: query_id=d6376c65-961b-4276-91cd-943bde3a6a3f mode=once max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 0: lines=4776 inserted=4632 set_aside=60 seconds=10.20
+    stopped
+  PASS job exit code (0)
+    RESULT: PASS
+  PASS reconcile exit code (0)
+    4632 raw, 60 quarantined, 4632 on scoreboard, 1 batches; contents 7be35bf4c103812822930b3261a86f54
+
+TEST 2: batches of 7 files store the same as one batch
+    started: query_id=2d363108-42dd-445f-8ed7-a6b096e7a79c mode=once max_files=7 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 0: lines=561 inserted=545 set_aside=7 seconds=4.94
+    batch 1: lines=533 inserted=510 set_aside=13 seconds=1.22
+    batch 2: lines=591 inserted=577 set_aside=6 seconds=1.08
+    batch 3: lines=559 inserted=537 set_aside=5 seconds=0.92
+    batch 4: lines=638 inserted=620 set_aside=7 seconds=1.06
+    batch 5: lines=550 inserted=539 set_aside=4 seconds=0.82
+    batch 6: lines=550 inserted=533 set_aside=10 seconds=0.81
+    batch 7: lines=492 inserted=477 set_aside=4 seconds=0.86
+    batch 8: lines=302 inserted=294 set_aside=4 seconds=0.70
+    stopped
+  PASS job exit code (0)
+  PASS number of batches (9)
+    RESULT: PASS
+  PASS reconcile exit code (0)
+  PASS contents equal to test 1 (7be35bf4c103812822930b3261a86f54)
+
+TEST 3: a failure after staging stores nothing, and the retry is clean
+    started: query_id=23eb5f2a-09cf-4958-81aa-0877bfdab31b mode=once max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    psycopg.errors.UndefinedTable: relation "product_category" does not exist
+    psycopg.errors.UndefinedTable: relation "product_category" does not exist
+    psycopg.errors.UndefinedTable: relation "product_category" does not exist
+  PASS job exit code (1)
+  PASS staged lines left by the failed batch (4776)
+  PASS stored by the failed batch (0 raw, 0 quarantined, 0 on scoreboard, 0 batches)
+    started: query_id=23eb5f2a-09cf-4958-81aa-0877bfdab31b mode=once max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 0: lines=4776 inserted=4632 set_aside=60 seconds=10.97
+    stopped
+  PASS job exit code after the cause is removed (0)
+    RESULT: PASS
+  PASS reconcile exit code (0)
+  PASS contents equal to test 1 (7be35bf4c103812822930b3261a86f54)
+
+TEST 4: reconcile fails when rows are wrong
+      DIFF dup_id: oracle=26 postgres=27
+      DIFF lines: oracle=4776 postgres=4777 batches=1
+    RESULT: FAIL, 2 checks differ
+  PASS changed batch counter: exit code (1)
+    RESULT: PASS
+  PASS changed batch counter, --final-state: exit code (0)
+      DIFF scoreboard = raw_events by minute, category, event_type: expected=168 actual=168 missing=1 unexpected=1
+    RESULT: FAIL, 1 checks differ
+  PASS changed scoreboard row: exit code (1)
+      DIFF quarantine_events: reason, file, line, hash of the original text: expected=60 actual=60 missing=1 unexpected=1
+    RESULT: FAIL, 1 checks differ
+  PASS changed quarantine reason: exit code (1)
+
+TEST 5: continuous mode stops cleanly when asked
+    started: query_id=017c1642-c87b-4185-9186-028ba3c4db0b mode=every 5.0 s max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+    batch 0: lines=4776 inserted=4632 set_aside=60 seconds=11.75
+    stop requested
+    stopped
+  PASS job exit code (0)
+    RESULT: PASS
+  PASS reconcile exit code (0)
+  PASS contents equal to test 1 (7be35bf4c103812822930b3261a86f54)
+
+landing/: the 60 files still match the manifest
+RESULT: PASS

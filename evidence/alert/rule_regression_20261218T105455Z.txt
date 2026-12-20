@@ -1,0 +1,191 @@
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=0.0s waiting=1 completed_max=0.000s alert=off
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=25.0s waiting=1 completed_max=0.000s alert=off
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=31.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2 FIRED, email sent
+t=20s lag=31 -> FIRING: the live scoreboard is 31 s behind (t)
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=40.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=14.0s waiting=1 completed_max=0.000s alert=on clear_checks=1/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=20.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=14.0s waiting=1 completed_max=0.000s alert=on clear_checks=1/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=14.0s waiting=1 completed_max=0.000s alert=off CLEARED, email sent
+t=70s lag=14 -> CLEARED: the live scoreboard is up to date again (t)
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=14.0s waiting=1 completed_max=0.000s alert=off
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2 FIRED, email sent
+t=90s lag=50 -> FIRING: the live scoreboard is 50 s behind (t)
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2 REMINDER, email sent
+t=690s lag=50 -> STILL FIRING: the live scoreboard is 50 s behind (t)
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=50.0s waiting=1 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=10.0s waiting=1 completed_max=0.000s alert=on clear_checks=1/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=10.0s waiting=1 completed_max=0.000s alert=off CLEARED, email sent
+t=810s lag=10 -> CLEARED: the live scoreboard is up to date again (t)
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=0.0s waiting=1 completed_max=0.000s alert=off
+emails: 5
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=29.0s waiting=1 completed_max=0.000s alert=off
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z CHECK FAILED: OSError: simulated SMTP outage
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=0.0s waiting=0 completed_max=35.000s alert=on clear_checks=0/2 FIRED, email sent
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=0.0s waiting=0 completed_max=0.000s alert=on clear_checks=1/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z cannot read the database: Exception
+2026-12-18T10:55:02Z lag=159.0s waiting=2 completed_max=0.000s alert=on clear_checks=0/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=0.0s waiting=0 completed_max=0.000s alert=on clear_checks=1/2
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=0.0s waiting=0 completed_max=0.000s alert=off CLEARED, email sent
+2026-12-18T10:55:02Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-18T10:55:02Z lag=0.0s waiting=0 completed_max=0.000s alert=off
+PASS: 29 s waiting, 35 s completion, retry, restart, database outage, clear
+TEST EXIT CODE: 0

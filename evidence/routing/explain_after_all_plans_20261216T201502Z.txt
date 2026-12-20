@@ -1,0 +1,499 @@
+batch of 15832 lines, 3 rounds, 0.87 s in all; rolled back
+     0.067 s   7.7%  ROUTE_BY_LINE
+     0.005 s   0.6%  PREPARE: CREATE UNIQUE INDEX ON routed (ord)
+     0.021 s   2.4%  PREPARE: CREATE INDEX ON routed (event_id) WHERE outco
+     0.203 s  23.4%  PREPARE: ANALYZE routed
+     0.001 s   0.1%  PREPARE: CREATE TEMP TABLE stored (event_id text, even
+     0.003 s   0.3%  round 1 ROUTE_KNOWN_IDS
+     0.007 s   0.8%  round 1 ROUTE_KNOWN_CONTENT
+     0.297 s  34.2%  round 1 STORE_NEW
+     0.091 s  10.5%  round 1 MARK_STORED
+     0.018 s   2.1%  round 2 ROUTE_KNOWN_IDS
+     0.024 s   2.8%  round 2 ROUTE_KNOWN_CONTENT
+     0.007 s   0.8%  round 2 STORE_NEW
+     0.029 s   3.3%  round 2 MARK_STORED
+     0.017 s   2.0%  round 3 ROUTE_KNOWN_IDS
+     0.024 s   2.8%  round 3 ROUTE_KNOWN_CONTENT
+     0.006 s   0.8%  round 3 STORE_NEW
+     0.006 s   0.7%  round 3 MARK_STORED
+     0.007 s   0.8%  MOVE_SCOREBOARD
+     0.008 s   0.9%  LOG_LATE
+     0.018 s   2.1%  QUARANTINE_AND_COUNT
+     0.006 s   0.7%  CLEAR_STAGING
+
+== ROUTE_BY_LINE, 0.07 s
+  WindowAgg  (cost=16.63..16.66 rows=1 width=771) (actual time=37.633..45.486 rows=15832 loops=1)
+    Buffers: shared hit=32507, temp read=837 written=838
+    ->  Sort  (cost=16.63..16.63 rows=1 width=699) (actual time=37.603..39.794 rows=15832 loops=1)
+          Sort Key: s.landed_at, s.file_seq, s.source_file, s.line_no
+          Sort Method: external merge  Disk: 6696kB
+          Buffers: shared hit=32507, temp read=837 written=838
+          ->  Nested Loop Left Join  (cost=0.56..16.62 rows=1 width=699) (actual time=0.026..21.610 rows=15832 loops=1)
+                Buffers: shared hit=32498
+                ->  Index Scan using stg_events_pkey on stg_events s  (cost=0.41..8.43 rows=1 width=667) (actual time=0.017..5.976 rows=15832 loops=1)
+                      Index Cond: ((query_id = '57bd839b-aee5-4310-beb0-32101cd675c4'::text) AND (batch_id = '0'::smallint))
+                      Buffers: shared hit=1143
+                ->  Index Scan using product_category_pkey on product_category p  (cost=0.15..8.17 rows=1 width=64) (actual time=0.001..0.001 rows=1 loops=15832)
+                      Index Cond: (product_id = s.product_id)
+                      Buffers: shared hit=31355
+  Planning:
+    Buffers: shared hit=48
+  Planning Time: 0.172 ms
+  Execution Time: 65.595 ms
+
+== round 1 ROUTE_KNOWN_IDS, 0.00 s
+  Update on routed r  (cost=1590.56..3137.71 rows=0 width=0) (actual time=1.723..1.725 rows=0 loops=1)
+    Buffers: shared hit=1275, local hit=1
+    ->  Hash Join  (cost=1590.56..3137.71 rows=14109 width=44) (actual time=1.722..1.724 rows=0 loops=1)
+          Hash Cond: (r.event_id = e.event_id)
+          Buffers: shared hit=1275, local hit=1
+          ->  Seq Scan on routed r  (cost=0.00..1118.32 rows=15550 width=109) (actual time=0.005..0.005 rows=1 loops=1)
+                Filter: (outcome IS NULL)
+                Rows Removed by Filter: 1
+                Buffers: local hit=1
+          ->  Hash  (cost=1415.25..1415.25 rows=14025 width=390) (actual time=1.710..1.711 rows=0 loops=1)
+                Buckets: 16384  Batches: 1  Memory Usage: 128kB
+                Buffers: shared hit=1275
+                ->  Seq Scan on raw_events e  (cost=0.00..1415.25 rows=14025 width=390) (actual time=1.709..1.710 rows=0 loops=1)
+                      Buffers: shared hit=1275
+  Planning:
+    Buffers: shared hit=129
+  Planning Time: 0.257 ms
+  Execution Time: 1.748 ms
+
+== round 1 ROUTE_KNOWN_CONTENT, 0.01 s
+  Update on routed r  (cost=4971.99..5346.29 rows=0 width=0) (actual time=5.627..5.629 rows=0 loops=1)
+    Buffers: shared hit=1275, local hit=960
+    ->  Hash Join  (cost=4971.99..5346.29 rows=7604 width=109) (actual time=5.626..5.628 rows=0 loops=1)
+          Hash Cond: (f.ord = r.ord)
+          Buffers: shared hit=1275, local hit=960
+          ->  Hash Join  (cost=3655.77..4010.11 rows=7604 width=79) (actual time=0.979..0.980 rows=0 loops=1)
+                Hash Cond: (f.content_sig = e.content_sig)
+                Buffers: shared hit=1275
+                ->  Subquery Scan on f  (cost=2200.96..2430.78 rows=15207 width=106) (never executed)
+                      ->  Unique  (cost=2200.96..2278.71 rows=15207 width=56) (never executed)
+                            ->  Sort  (cost=2200.96..2239.83 rows=15550 width=56) (never executed)
+                                  Sort Key: routed.event_id, routed.ord
+                                  ->  Seq Scan on routed  (cost=0.00..1118.32 rows=15550 width=56) (never executed)
+                                        Filter: (outcome IS NULL)
+                ->  Hash  (cost=1452.31..1452.31 rows=200 width=38) (actual time=0.975..0.975 rows=0 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                      Buffers: shared hit=1275
+                      ->  HashAggregate  (cost=1450.31..1452.31 rows=200 width=38) (actual time=0.974..0.975 rows=0 loops=1)
+                            Group Key: e.content_sig
+                            Batches: 1  Memory Usage: 40kB
+                            Buffers: shared hit=1275
+                            ->  Seq Scan on raw_events e  (cost=0.00..1415.25 rows=14025 width=38) (actual time=0.972..0.972 rows=0 loops=1)
+                                  Buffers: shared hit=1275
+          ->  Hash  (cost=1118.32..1118.32 rows=15832 width=14) (actual time=4.641..4.641 rows=15832 loops=1)
+                Buckets: 16384  Batches: 1  Memory Usage: 871kB
+                Buffers: local hit=960
+                ->  Seq Scan on routed r  (cost=0.00..1118.32 rows=15832 width=14) (actual time=0.004..3.290 rows=15832 loops=1)
+                      Buffers: local hit=960
+  Planning:
+    Buffers: shared hit=14
+  Planning Time: 0.209 ms
+  Execution Time: 5.667 ms
+
+== round 1 STORE_NEW, 0.30 s
+  Insert on stored  (cost=8435.52..8435.56 rows=0 width=0) (actual time=293.579..293.583 rows=0 loops=1)
+    Buffers: shared hit=223504 dirtied=671 written=671, local hit=16686 dirtied=231 written=401, temp read=1233 written=1235
+    CTE ins
+      ->  Insert on raw_events  (cost=7764.18..8435.52 rows=2 width=410) (actual time=63.331..280.834 rows=15270 loops=1)
+            Conflict Resolution: NOTHING
+            Conflict Arbiter Indexes: raw_events_pkey
+            Tuples Inserted: 15270
+            Conflicting Tuples: 0
+            Buffers: shared hit=223504 dirtied=671 written=671, local hit=960, temp read=1233 written=1235
+            ->  Nested Loop Anti Join  (cost=7764.18..8435.52 rows=2 width=410) (actual time=63.200..144.559 rows=15270 loops=1)
+                  Buffers: shared hit=74765, local hit=960, temp read=1233 written=1235
+                  ->  Subquery Scan on o  (cost=7759.22..8264.60 rows=3 width=274) (actual time=63.153..82.947 rows=15270 loops=1)
+                        Filter: (((o.content_sig IS NULL) OR (o.ord = o.first_for_sig)) AND (o.ord = o.first_for_id))
+                        Rows Removed by Filter: 280
+                        Buffers: local hit=960, temp read=1233 written=1235
+                        ->  WindowAgg  (cost=7759.22..8031.35 rows=15550 width=405) (actual time=63.150..80.921 rows=15550 loops=1)
+                              Buffers: local hit=960, temp read=1233 written=1235
+                              ->  Sort  (cost=7759.22..7798.10 rows=15550 width=290) (actual time=63.137..68.468 rows=15550 loops=1)
+                                    Sort Key: routed.event_id
+                                    Sort Method: external merge  Disk: 4992kB
+                                    Buffers: local hit=960, temp read=1233 written=1235
+                                    ->  WindowAgg  (cost=4276.46..4548.58 rows=15550 width=290) (actual time=25.105..37.296 rows=15550 loops=1)
+                                          Buffers: local hit=960, temp read=609 written=610
+                                          ->  Sort  (cost=4276.46..4315.33 rows=15550 width=282) (actual time=25.090..28.098 rows=15550 loops=1)
+                                                Sort Key: routed.content_sig
+                                                Sort Method: external merge  Disk: 4872kB
+                                                Buffers: local hit=960, temp read=609 written=610
+                                                ->  Seq Scan on routed  (cost=0.00..1118.32 rows=15550 width=282) (actual time=0.004..4.214 rows=15550 loops=1)
+                                                      Filter: (outcome IS NULL)
+                                                      Rows Removed by Filter: 282
+                                                      Buffers: local hit=960
+                  ->  Bitmap Heap Scan on raw_events e  (cost=4.95..221.80 rows=70 width=32) (actual time=0.003..0.003 rows=0 loops=15270)
+                        Recheck Cond: (content_sig = o.content_sig)
+                        Heap Blocks: exact=29906
+                        Buffers: shared hit=74765
+                        ->  Bitmap Index Scan on raw_events_content_sig_idx  (cost=0.00..4.94 rows=70 width=0) (actual time=0.002..0.002 rows=2 loops=15270)
+                              Index Cond: (content_sig = o.content_sig)
+                              Buffers: shared hit=44859
+    ->  CTE Scan on ins  (cost=0.00..0.04 rows=2 width=148) (actual time=63.333..287.210 rows=15270 loops=1)
+          Buffers: shared hit=223504 dirtied=671 written=671, local hit=960, temp read=1233 written=1235
+  Planning:
+    Buffers: shared hit=36
+  Planning Time: 0.219 ms
+  Execution Time: 295.084 ms
+
+== round 1 MARK_STORED, 0.09 s
+  Update on routed r  (cost=3243.98..3481.09 rows=0 width=0) (actual time=90.380..90.382 rows=0 loops=1)
+    Buffers: local hit=93034 read=1996 dirtied=1951 written=2898
+    ->  Merge Join  (cost=3243.98..3481.09 rows=4113 width=44) (actual time=29.491..38.024 rows=15270 loops=1)
+          Merge Cond: ((r.source_file = s.source_file) AND (r.line_no = s.source_line))
+          Buffers: local hit=171 read=1019 written=823
+          ->  Sort  (cost=2200.96..2239.83 rows=15550 width=44) (actual time=8.249..8.971 rows=15550 loops=1)
+                Sort Key: r.source_file, r.line_no
+                Sort Method: quicksort  Memory: 1478kB
+                Buffers: local read=960 written=823
+                ->  Seq Scan on routed r  (cost=0.00..1118.32 rows=15550 width=44) (actual time=0.026..6.083 rows=15550 loops=1)
+                      Filter: (outcome IS NULL)
+                      Rows Removed by Filter: 282
+                      Buffers: local read=960 written=823
+          ->  Sort  (cost=1043.02..1069.47 rows=10580 width=42) (actual time=21.229..23.486 rows=15270 loops=1)
+                Sort Key: s.source_file, s.source_line
+                Sort Method: quicksort  Memory: 1458kB
+                Buffers: local hit=171 read=59
+                ->  Seq Scan on stored s  (cost=0.00..335.80 rows=10580 width=42) (actual time=0.012..1.229 rows=15270 loops=1)
+                      Buffers: local hit=171 read=59
+  Planning:
+    Buffers: shared hit=19
+  Planning Time: 0.128 ms
+  Execution Time: 90.414 ms
+
+== round 2 ROUTE_KNOWN_IDS, 0.02 s
+  Update on routed r  (cost=3451.97..8398.38 rows=0 width=0) (actual time=17.641..17.644 rows=0 loops=1)
+    Buffers: shared hit=1911, local hit=1006 read=1993 dirtied=237 written=341, temp read=131 written=131
+    ->  Hash Join  (cost=3451.97..8398.38 rows=21147 width=44) (actual time=10.149..16.768 rows=181 loops=1)
+          Hash Cond: (r.event_id = e.event_id)
+          Buffers: shared hit=1911, local hit=1 read=1888 written=315, temp read=131 written=131
+          ->  Seq Scan on routed r  (cost=0.00..2200.53 rows=30598 width=109) (actual time=0.026..5.866 rows=280 loops=1)
+                Filter: (outcome IS NULL)
+                Rows Removed by Filter: 15552
+                Buffers: local hit=1 read=1888 written=315
+          ->  Hash  (cost=2121.21..2121.21 rows=21021 width=390) (actual time=10.016..10.016 rows=15270 loops=1)
+                Buckets: 32768  Batches: 2  Memory Usage: 1400kB
+                Buffers: shared hit=1911, temp written=128
+                ->  Seq Scan on raw_events e  (cost=0.00..2121.21 rows=21021 width=390) (actual time=0.414..3.988 rows=15270 loops=1)
+                      Buffers: shared hit=1911
+  Planning Time: 0.105 ms
+  Execution Time: 17.676 ms
+
+== round 2 ROUTE_KNOWN_CONTENT, 0.02 s
+  Update on routed r  (cost=9290.89..10031.69 rows=0 width=0) (actual time=23.336..23.340 rows=0 loops=1)
+    Buffers: shared hit=1911, local hit=376 read=3888 dirtied=133 written=95
+    ->  Hash Join  (cost=9290.89..10031.69 rows=15049 width=109) (actual time=22.656..22.785 rows=76 loops=1)
+          Hash Cond: (f.ord = r.ord)
+          Buffers: shared hit=1911, local hit=39 read=3761 written=91
+          ->  Hash Join  (cost=6685.88..7387.17 rows=15049 width=79) (actual time=14.903..14.995 rows=76 loops=1)
+                Hash Cond: (f.content_sig = e.content_sig)
+                Buffers: shared hit=1911, local read=1900 written=11
+                ->  Subquery Scan on f  (cost=4507.62..4962.48 rows=30098 width=106) (actual time=5.274..5.324 rows=98 loops=1)
+                      Buffers: local read=1900 written=11
+                      ->  Unique  (cost=4507.62..4661.50 rows=30098 width=56) (actual time=5.262..5.288 rows=98 loops=1)
+                            Buffers: local read=1900 written=11
+                            ->  Sort  (cost=4507.62..4584.56 rows=30776 width=56) (actual time=5.261..5.268 rows=99 loops=1)
+                                  Sort Key: routed.event_id, routed.ord
+                                  Sort Method: quicksort  Memory: 33kB
+                                  Buffers: local read=1900 written=11
+                                  ->  Seq Scan on routed  (cost=0.00..2213.34 rows=30776 width=56) (actual time=0.043..5.192 rows=99 loops=1)
+                                        Filter: (outcome IS NULL)
+                                        Rows Removed by Filter: 15733
+                                        Buffers: local read=1900 written=11
+                ->  Hash  (cost=2175.76..2175.76 rows=200 width=38) (actual time=9.611..9.612 rows=14953 loops=1)
+                      Buckets: 16384 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 1165kB
+                      Buffers: shared hit=1911
+                      ->  HashAggregate  (cost=2173.76..2175.76 rows=200 width=38) (actual time=6.641..7.865 rows=14954 loops=1)
+                            Group Key: e.content_sig
+                            Batches: 1  Memory Usage: 2081kB
+                            Buffers: shared hit=1911
+                            ->  Seq Scan on raw_events e  (cost=0.00..2121.21 rows=21021 width=38) (actual time=0.444..3.764 rows=15270 loops=1)
+                                  Buffers: shared hit=1911
+          ->  Hash  (cost=2213.34..2213.34 rows=31334 width=14) (actual time=7.741..7.741 rows=15832 loops=1)
+                Buckets: 32768  Batches: 1  Memory Usage: 999kB
+                Buffers: local hit=39 read=1861 written=80
+                ->  Seq Scan on routed r  (cost=0.00..2213.34 rows=31334 width=14) (actual time=0.014..5.816 rows=15832 loops=1)
+                      Buffers: local hit=39 read=1861 written=80
+  Planning Time: 0.130 ms
+  Execution Time: 23.386 ms
+
+== round 2 STORE_NEW, 0.01 s
+  Insert on stored  (cost=17484.12..17484.18 rows=0 width=0) (actual time=5.875..5.878 rows=0 loops=1)
+    Buffers: shared hit=338 dirtied=1 written=1, local hit=98 read=1830 dirtied=3 written=124
+    CTE ins
+      ->  Insert on raw_events  (cost=15692.13..17484.12 rows=3 width=410) (actual time=5.465..5.831 rows=22 loops=1)
+            Conflict Resolution: NOTHING
+            Conflict Arbiter Indexes: raw_events_pkey
+            Tuples Inserted: 22
+            Conflicting Tuples: 0
+            Buffers: shared hit=338 dirtied=1 written=1, local hit=77 read=1827 written=123
+            ->  Nested Loop Anti Join  (cost=15692.13..17484.12 rows=3 width=410) (actual time=5.404..5.532 rows=22 loops=1)
+                  Buffers: shared hit=110, local hit=77 read=1827 written=123
+                  ->  Subquery Scan on o  (cost=15686.90..16689.23 rows=6 width=274) (actual time=5.373..5.395 rows=22 loops=1)
+                        Filter: (((o.content_sig IS NULL) OR (o.ord = o.first_for_sig)) AND (o.ord = o.first_for_id))
+                        Rows Removed by Filter: 1
+                        Buffers: local hit=77 read=1827 written=123
+                        ->  WindowAgg  (cost=15686.90..16226.62 rows=30841 width=405) (actual time=5.371..5.390 rows=23 loops=1)
+                              Buffers: local hit=77 read=1827 written=123
+                              ->  Sort  (cost=15686.90..15764.00 rows=30841 width=290) (actual time=5.367..5.370 rows=23 loops=1)
+                                    Sort Key: routed.event_id
+                                    Sort Method: quicksort  Memory: 32kB
+                                    Buffers: local hit=77 read=1827 written=123
+                                    ->  WindowAgg  (cost=8630.09..9169.81 rows=30841 width=290) (actual time=5.334..5.348 rows=23 loops=1)
+                                          Buffers: local hit=77 read=1827 written=123
+                                          ->  Sort  (cost=8630.09..8707.19 rows=30841 width=282) (actual time=5.326..5.328 rows=23 loops=1)
+                                                Sort Key: routed.content_sig
+                                                Sort Method: quicksort  Memory: 32kB
+                                                Buffers: local hit=77 read=1827 written=123
+                                                ->  Seq Scan on routed  (cost=0.00..2218.00 rows=30841 width=282) (actual time=0.123..5.296 rows=23 loops=1)
+                                                      Filter: (outcome IS NULL)
+                                                      Rows Removed by Filter: 15809
+                                                      Buffers: local hit=77 read=1827 written=123
+                  ->  Bitmap Heap Scan on raw_events e  (cost=5.23..310.97 rows=105 width=32) (actual time=0.005..0.005 rows=0 loops=22)
+                        Recheck Cond: (content_sig = o.content_sig)
+                        Heap Blocks: exact=44
+                        Buffers: shared hit=110
+                        ->  Bitmap Index Scan on raw_events_content_sig_idx  (cost=0.00..5.20 rows=105 width=0) (actual time=0.004..0.004 rows=2 loops=22)
+                              Index Cond: (content_sig = o.content_sig)
+                              Buffers: shared hit=66
+    ->  CTE Scan on ins  (cost=0.00..0.06 rows=3 width=148) (actual time=5.467..5.838 rows=22 loops=1)
+          Buffers: shared hit=338 dirtied=1 written=1, local hit=77 read=1827 written=123
+  Planning Time: 0.302 ms
+  Execution Time: 5.930 ms
+
+== round 2 MARK_STORED, 0.03 s
+  Update on routed r  (cost=5565.48..5958.41 rows=0 width=0) (actual time=27.977..27.979 rows=0 loops=1)
+    Buffers: local hit=101 read=2170 dirtied=38 written=14
+    ->  Merge Join  (cost=5565.48..5958.41 rows=8193 width=44) (actual time=26.067..27.704 rows=22 loops=1)
+          Merge Cond: ((r.source_file = s.source_file) AND (r.line_no = s.source_line))
+          Buffers: local hit=2 read=2133 written=12
+          ->  Sort  (cost=4517.59..4594.69 rows=30841 width=44) (actual time=4.935..4.938 rows=23 loops=1)
+                Sort Key: r.source_file, r.line_no
+                Sort Method: quicksort  Memory: 26kB
+                Buffers: local hit=1 read=1903 written=12
+                ->  Seq Scan on routed r  (cost=0.00..2218.00 rows=30841 width=44) (actual time=0.096..4.921 rows=23 loops=1)
+                      Filter: (outcome IS NULL)
+                      Rows Removed by Filter: 15809
+                      Buffers: local hit=1 read=1903 written=12
+          ->  Sort  (cost=1047.89..1074.46 rows=10626 width=42) (actual time=20.976..21.681 rows=14655 loops=1)
+                Sort Key: s.source_file, s.source_line
+                Sort Method: quicksort  Memory: 1460kB
+                Buffers: local hit=1 read=230
+                ->  Seq Scan on stored s  (cost=0.00..337.26 rows=10626 width=42) (actual time=0.009..1.454 rows=15292 loops=1)
+                      Buffers: local hit=1 read=230
+  Planning Time: 0.065 ms
+  Execution Time: 28.003 ms
+
+== round 3 ROUTE_KNOWN_IDS, 0.02 s
+  Update on routed r  (cost=3454.22..8432.48 rows=0 width=0) (actual time=16.739..16.740 rows=0 loops=1)
+    Buffers: shared hit=1912, local hit=3 read=1909 dirtied=3 written=3, temp read=130 written=130
+    ->  Hash Join  (cost=3454.22..8432.48 rows=21159 width=44) (actual time=16.673..16.686 rows=1 loops=1)
+          Hash Cond: (r.event_id = e.event_id)
+          Buffers: shared hit=1912, local read=1906 written=3, temp read=130 written=130
+          ->  Seq Scan on routed r  (cost=0.00..2220.33 rows=30873 width=109) (actual time=0.242..6.311 rows=1 loops=1)
+                Filter: (outcome IS NULL)
+                Rows Removed by Filter: 15831
+                Buffers: local read=1906 written=3
+          ->  Hash  (cost=2122.32..2122.32 rows=21032 width=390) (actual time=9.652..9.652 rows=15292 loops=1)
+                Buckets: 32768  Batches: 2  Memory Usage: 1401kB
+                Buffers: shared hit=1912, temp written=128
+                ->  Seq Scan on raw_events e  (cost=0.00..2122.32 rows=21032 width=390) (actual time=0.416..3.819 rows=15292 loops=1)
+                      Buffers: shared hit=1912
+  Planning Time: 0.106 ms
+  Execution Time: 16.771 ms
+
+== round 3 ROUTE_KNOWN_CONTENT, 0.02 s
+  Update on routed r  (cost=9315.18..10058.29 rows=0 width=0) (actual time=23.257..23.261 rows=0 loops=1)
+    Buffers: shared hit=1912, local hit=1 read=3811 written=3
+    ->  Hash Join  (cost=9315.18..10058.29 rows=15096 width=109) (actual time=23.255..23.259 rows=0 loops=1)
+          Hash Cond: (f.ord = r.ord)
+          Buffers: shared hit=1912, local hit=1 read=3811 written=3
+          ->  Hash Join  (cost=6701.94..7405.42 rows=15096 width=79) (actual time=15.643..15.646 rows=0 loops=1)
+                Hash Cond: (f.content_sig = e.content_sig)
+                Buffers: shared hit=1912, local read=1906
+                ->  Subquery Scan on f  (cost=4522.54..4978.82 rows=30192 width=106) (actual time=5.073..5.074 rows=0 loops=1)
+                      Buffers: local read=1906
+                      ->  Unique  (cost=4522.54..4676.90 rows=30192 width=56) (actual time=5.072..5.072 rows=0 loops=1)
+                            Buffers: local read=1906
+                            ->  Sort  (cost=4522.54..4599.72 rows=30873 width=56) (actual time=5.071..5.071 rows=0 loops=1)
+                                  Sort Key: routed.event_id, routed.ord
+                                  Sort Method: quicksort  Memory: 25kB
+                                  Buffers: local read=1906
+                                  ->  Seq Scan on routed  (cost=0.00..2220.33 rows=30873 width=56) (actual time=5.059..5.059 rows=0 loops=1)
+                                        Filter: (outcome IS NULL)
+                                        Rows Removed by Filter: 15832
+                                        Buffers: local read=1906
+                ->  Hash  (cost=2176.90..2176.90 rows=200 width=38) (actual time=10.562..10.563 rows=14975 loops=1)
+                      Buckets: 16384 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 1167kB
+                      Buffers: shared hit=1912
+                      ->  HashAggregate  (cost=2174.90..2176.90 rows=200 width=38) (actual time=6.748..8.467 rows=14976 loops=1)
+                            Group Key: e.content_sig
+                            Batches: 1  Memory Usage: 2081kB
+                            Buffers: shared hit=1912
+                            ->  Seq Scan on raw_events e  (cost=0.00..2122.32 rows=21032 width=38) (actual time=0.433..3.802 rows=15292 loops=1)
+                                  Buffers: shared hit=1912
+          ->  Hash  (cost=2220.33..2220.33 rows=31433 width=14) (actual time=7.604..7.604 rows=15832 loops=1)
+                Buckets: 32768  Batches: 1  Memory Usage: 999kB
+                Buffers: local hit=1 read=1905 written=3
+                ->  Seq Scan on routed r  (cost=0.00..2220.33 rows=31433 width=14) (actual time=0.011..5.717 rows=15832 loops=1)
+                      Buffers: local hit=1 read=1905 written=3
+  Planning Time: 0.126 ms
+  Execution Time: 23.307 ms
+
+== round 3 STORE_NEW, 0.01 s
+  Insert on stored  (cost=17500.57..17500.63 rows=0 width=0) (actual time=5.406..5.409 rows=0 loops=1)
+    Buffers: local read=1906
+    CTE ins
+      ->  Insert on raw_events  (cost=15707.25..17500.57 rows=3 width=410) (actual time=5.404..5.407 rows=0 loops=1)
+            Conflict Resolution: NOTHING
+            Conflict Arbiter Indexes: raw_events_pkey
+            Tuples Inserted: 0
+            Conflicting Tuples: 0
+            Buffers: local read=1906
+            ->  Nested Loop Anti Join  (cost=15707.25..17500.57 rows=3 width=410) (actual time=5.403..5.406 rows=0 loops=1)
+                  Buffers: local read=1906
+                  ->  Subquery Scan on o  (cost=15702.02..16705.40 rows=6 width=274) (actual time=5.402..5.404 rows=0 loops=1)
+                        Filter: (((o.content_sig IS NULL) OR (o.ord = o.first_for_sig)) AND (o.ord = o.first_for_id))
+                        Buffers: local read=1906
+                        ->  WindowAgg  (cost=15702.02..16242.30 rows=30873 width=405) (actual time=5.402..5.403 rows=0 loops=1)
+                              Buffers: local read=1906
+                              ->  Sort  (cost=15702.02..15779.21 rows=30873 width=290) (actual time=5.401..5.402 rows=0 loops=1)
+                                    Sort Key: routed.event_id
+                                    Sort Method: quicksort  Memory: 25kB
+                                    Buffers: local read=1906
+                                    ->  WindowAgg  (cost=8638.54..9178.82 rows=30873 width=290) (actual time=5.397..5.398 rows=0 loops=1)
+                                          Buffers: local read=1906
+                                          ->  Sort  (cost=8638.54..8715.72 rows=30873 width=282) (actual time=5.396..5.396 rows=0 loops=1)
+                                                Sort Key: routed.content_sig
+                                                Sort Method: quicksort  Memory: 25kB
+                                                Buffers: local read=1906
+                                                ->  Seq Scan on routed  (cost=0.00..2220.33 rows=30873 width=282) (actual time=5.392..5.393 rows=0 loops=1)
+                                                      Filter: (outcome IS NULL)
+                                                      Rows Removed by Filter: 15832
+                                                      Buffers: local read=1906
+                  ->  Bitmap Heap Scan on raw_events e  (cost=5.23..310.98 rows=105 width=32) (never executed)
+                        Recheck Cond: (content_sig = o.content_sig)
+                        ->  Bitmap Index Scan on raw_events_content_sig_idx  (cost=0.00..5.20 rows=105 width=0) (never executed)
+                              Index Cond: (content_sig = o.content_sig)
+    ->  CTE Scan on ins  (cost=0.00..0.06 rows=3 width=148) (actual time=5.405..5.405 rows=0 loops=1)
+          Buffers: local read=1906
+  Planning Time: 0.270 ms
+  Execution Time: 5.463 ms
+
+== round 3 MARK_STORED, 0.01 s
+  Update on routed r  (cost=5570.43..5963.68 rows=0 width=0) (actual time=5.587..5.589 rows=0 loops=1)
+    Buffers: local read=1906
+    ->  Merge Join  (cost=5570.43..5963.68 rows=8201 width=44) (actual time=5.586..5.587 rows=0 loops=1)
+          Merge Cond: ((r.source_file = s.source_file) AND (r.line_no = s.source_line))
+          Buffers: local read=1906
+          ->  Sort  (cost=4522.54..4599.72 rows=30873 width=44) (actual time=5.585..5.586 rows=0 loops=1)
+                Sort Key: r.source_file, r.line_no
+                Sort Method: quicksort  Memory: 25kB
+                Buffers: local read=1906
+                ->  Seq Scan on routed r  (cost=0.00..2220.33 rows=30873 width=44) (actual time=5.581..5.582 rows=0 loops=1)
+                      Filter: (outcome IS NULL)
+                      Rows Removed by Filter: 15832
+                      Buffers: local read=1906
+          ->  Sort  (cost=1047.89..1074.46 rows=10626 width=42) (never executed)
+                Sort Key: s.source_file, s.source_line
+                ->  Seq Scan on stored s  (cost=0.00..337.26 rows=10626 width=42) (never executed)
+  Planning Time: 0.085 ms
+  Execution Time: 5.614 ms
+
+== MOVE_SCOREBOARD, 0.01 s
+  Insert on scoreboard b  (cost=470.08..483.37 rows=0 width=0) (actual time=6.587..6.587 rows=0 loops=1)
+    Conflict Resolution: UPDATE
+    Conflict Arbiter Indexes: scoreboard_pkey
+    Tuples Inserted: 355
+    Conflicting Tuples: 0
+    Buffers: shared hit=2330 dirtied=4 written=3, local read=231
+    ->  HashAggregate  (cost=470.08..483.37 rows=1063 width=80) (actual time=5.186..5.238 rows=355 loops=1)
+          Group Key: date_trunc('minute'::text, stored.event_time), stored.category, stored.event_type
+          Batches: 1  Memory Usage: 129kB
+          Buffers: local read=231
+          ->  Seq Scan on stored  (cost=0.00..363.82 rows=10626 width=72) (actual time=0.023..2.756 rows=15292 loops=1)
+                Buffers: local read=231
+  Planning:
+    Buffers: shared hit=25
+  Planning Time: 0.090 ms
+  Execution Time: 6.645 ms
+
+== LOG_LATE, 0.01 s
+  Insert on late_arrivals  (cost=0.00..487.80 rows=0 width=0) (actual time=3.480..3.480 rows=0 loops=1)
+    Buffers: shared hit=1636 dirtied=3 written=3, local hit=231
+    ->  Seq Scan on stored  (cost=0.00..487.80 rows=3542 width=37) (actual time=0.023..2.464 rows=489 loops=1)
+          Filter: (EXTRACT(epoch FROM (landed_at - event_time)) > '300'::numeric)
+          Rows Removed by Filter: 14803
+          Buffers: local hit=231
+  Planning Time: 0.048 ms
+  Trigger for constraint late_arrivals_event_id_fkey: time=3.568 calls=489
+  Execution Time: 7.088 ms
+
+== QUARANTINE_AND_COUNT, 0.02 s
+  Update on processed_batches b  (cost=5500.85..5508.96 rows=1 width=190) (actual time=16.930..16.939 rows=1 loops=1)
+    Buffers: shared hit=1521 dirtied=7 written=7, local read=4043
+    CTE held
+      ->  Seq Scan on routed routed_1  (cost=0.00..2495.37 rows=185 width=427) (actual time=0.062..6.610 rows=216 loops=1)
+            Filter: (outcome = ANY ('{truncated_row,unexpected_columns,bad_event_time,unmapped_value,invalid_purchase_quantity,id_reused,suspected_content_duplicate}'::text[]))
+            Rows Removed by Filter: 15616
+            Buffers: local read=1906
+    CTE q
+      ->  Insert on quarantine_events  (cost=10.67..13.44 rows=185 width=148) (actual time=6.863..8.572 rows=216 loops=1)
+            Conflict Resolution: NOTHING
+            Conflict Arbiter Indexes: quarantine_events_reason_line_key
+            Tuples Inserted: 216
+            Conflicting Tuples: 0
+            Buffers: shared hit=1517 dirtied=7 written=7, local read=1906
+            ->  Subquery Scan on "*SELECT*"  (cost=10.67..13.44 rows=185 width=148) (actual time=6.741..6.795 rows=216 loops=1)
+                  Buffers: local read=1906
+                  ->  Sort  (cost=10.67..11.13 rows=185 width=148) (actual time=6.739..6.758 rows=216 loops=1)
+                        Sort Key: held.ord
+                        Sort Method: quicksort  Memory: 76kB
+                        Buffers: local read=1906
+                        ->  CTE Scan on held  (cost=0.00..3.70 rows=185 width=148) (actual time=0.064..6.675 rows=216 loops=1)
+                              Buffers: local read=1906
+    InitPlan 3 (returns $3)
+      ->  Aggregate  (cost=363.82..363.83 rows=1 width=8) (actual time=1.834..1.835 rows=1 loops=1)
+            Buffers: local read=231
+            ->  Seq Scan on stored  (cost=0.00..337.26 rows=10626 width=0) (actual time=0.010..1.256 rows=15292 loops=1)
+                  Buffers: local read=231
+    InitPlan 4 (returns $4)
+      ->  Aggregate  (cost=4.16..4.17 rows=1 width=8) (actual time=0.032..0.033 rows=1 loops=1)
+            ->  CTE Scan on held held_1  (cost=0.00..3.70 rows=185 width=0) (actual time=0.001..0.022 rows=216 loops=1)
+    ->  Nested Loop  (cost=2624.03..2632.14 rows=1 width=190) (actual time=16.906..16.912 rows=1 loops=1)
+          Buffers: shared hit=1519 dirtied=7 written=7, local read=4043
+          ->  Nested Loop  (cost=2613.39..2621.44 rows=1 width=78) (actual time=6.240..6.244 rows=1 loops=1)
+                Buffers: shared hit=2, local read=1906
+                ->  Index Scan using processed_batches_pkey on processed_batches b  (cost=0.15..8.17 rows=1 width=6) (actual time=0.005..0.006 rows=1 loops=1)
+                      Index Cond: ((query_id = '57bd839b-aee5-4310-beb0-32101cd675c4'::text) AND (batch_id = '0'::smallint))
+                      Buffers: shared hit=2
+                ->  Subquery Scan on seen  (cost=2613.24..2613.26 rows=1 width=72) (actual time=6.234..6.235 rows=1 loops=1)
+                      Buffers: local read=1906
+                      ->  Aggregate  (cost=2613.24..2613.25 rows=1 width=24) (actual time=6.228..6.229 rows=1 loops=1)
+                            Buffers: local read=1906
+                            ->  Seq Scan on routed  (cost=0.00..2220.33 rows=31433 width=12) (actual time=0.008..3.836 rows=15832 loops=1)
+                                  Buffers: local read=1906
+          ->  Subquery Scan on s  (cost=10.64..10.66 rows=1 width=152) (actual time=8.788..8.789 rows=1 loops=1)
+                Buffers: shared hit=1517 dirtied=7 written=7, local read=1906
+                ->  Aggregate  (cost=10.64..10.65 rows=1 width=64) (actual time=8.781..8.782 rows=1 loops=1)
+                      Buffers: shared hit=1517 dirtied=7 written=7, local read=1906
+                      ->  CTE Scan on q  (cost=0.00..3.70 rows=185 width=32) (actual time=6.864..8.716 rows=216 loops=1)
+                            Buffers: shared hit=1517 dirtied=7 written=7, local read=1906
+  Planning:
+    Buffers: shared hit=71
+  Planning Time: 0.288 ms
+  Execution Time: 17.004 ms
+
+== CLEAR_STAGING, 0.01 s
+  Delete on stg_events  (cost=0.41..8.43 rows=0 width=0) (actual time=5.499..5.500 rows=0 loops=1)
+    Buffers: shared hit=16972
+    ->  Index Scan using stg_events_pkey on stg_events  (cost=0.41..8.43 rows=1 width=6) (actual time=0.013..3.145 rows=15832 loops=1)
+          Index Cond: ((query_id = '57bd839b-aee5-4310-beb0-32101cd675c4'::text) AND (batch_id = '0'::smallint))
+          Buffers: shared hit=1140
+  Planning Time: 0.050 ms
+  Execution Time: 5.513 ms

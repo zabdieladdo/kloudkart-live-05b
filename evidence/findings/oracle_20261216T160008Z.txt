@@ -1,0 +1,147 @@
+
+=== 1. Outcome of every line ===
+     58  header_line
+     10  truncated_row
+     12  bad_event_time
+      1  invalid_purchase_quantity
+     26  id_duplicate_identical
+     11  id_reused
+     24  suspected_content_duplicate
+   4634  inserted
+   4776  TOTAL; physical lines counted separately=4776; equal=True
+
+=== 2. Outcome by event_type (header and truncated lines have no reliable type) ===
+  outcome                                view  add_to_cart     checkout     purchase   total
+  bad_event_time                           11            0            0            1      12
+  invalid_purchase_quantity                 0            0            0            1       1
+  id_duplicate_identical                   21            5            0            0      26
+  id_reused                                10            0            0            1      11
+  suspected_content_duplicate              24            0            0            0      24
+  inserted                               3927          582           21          104    4634
+  total                                  3993          587           21          107    4708
+
+=== 3. Inserted rows by canonical category and event_type ===
+  category                         view  add_to_cart     checkout     purchase   total
+  Phones and Accessories           1273          183            6           33    1495
+  Appliances                        897          137            7           33    1074
+  Fashion                           893          127            2           17    1039
+  Groceries                         864          135            6           21    1026
+  total                            3927          582           21          104    4634
+
+=== 4. purchase and checkout rows that are not inserted ===
+rows=128 inserted=125 not inserted=3
+  bad_event_time: events_000029_20261216T152055.csv line 42: ['e-c5b0899d67df5', 'not_a_date', 's-8ff0fa7bda', '', '9014', 'Appliances', 'PURCHASE', '1', '2435.47', 'GHS', 'ios', 'Accra']
+  id_reused: events_000046_20261216T152146.csv line 44: ['e-a86171160dac1', '2026-12-16 15:21:28', 's-97da833184', '', '9008', 'Phones and Accessories', 'purchase', '1', '2702.68', 'GHS', 'android', 'Accra']
+      against events_000029_20261216T152055.csv line 10: ['e-a86171160dac1', '2026-12-16 15:20:34', 's-940257b5a2', 'c-155306', '9023', 'Groceries', 'view', '1', '283.55', 'GHS', 'android', 'Takoradi']
+  invalid_purchase_quantity: events_000051_20261216T152201.csv line 41: ['e-cb74503bb9f01', '2026-12-16T15:22:01+00:00', 's-fae60a85c3', 'c-190136', '9003', 'Phones and Accessories', 'purchase', '-1', '680.72', 'GHS', 'ios', 'Tema']
+
+=== 5. Rows stopped by rules 5 to 7, with the earlier row ===
+-- id_duplicate_identical: 26; in the same file as the earlier row=26
+  add_to_cart e-ee5d5930e2dc9 events_000006_20261216T151946.csv line 55  <- e-ee5d5930e2dc9 events_000006_20261216T151946.csv line 48
+  view e-842260138d032 events_000006_20261216T151946.csv line 57  <- e-842260138d032 events_000006_20261216T151946.csv line 10
+  add_to_cart e-999ca282582b7 events_000009_20261216T151955.csv line 32  <- e-999ca282582b7 events_000009_20261216T151955.csv line 2
+  view e-a56b29e7de36a events_000009_20261216T151955.csv line 51  <- e-a56b29e7de36a events_000009_20261216T151955.csv line 38
+  view e-0a1363b278808 events_000009_20261216T151955.csv line 65  <- e-0a1363b278808 events_000009_20261216T151955.csv line 29
+  view e-abf3b43655554 events_000016_20261216T152016.csv line 77  <- e-abf3b43655554 events_000016_20261216T152016.csv line 11
+  view e-cf2b84ef82d4b events_000024_20261216T152040.csv line 86  <- e-cf2b84ef82d4b events_000024_20261216T152040.csv line 81
+  view e-106c5bdb04c15 events_000024_20261216T152040.csv line 89  <- e-106c5bdb04c15 events_000024_20261216T152040.csv line 5
+  view e-633d06a96b253 events_000024_20261216T152040.csv line 105  <- e-633d06a96b253 events_000024_20261216T152040.csv line 18
+  view e-dc6d63e14f122 events_000024_20261216T152040.csv line 107  <- e-dc6d63e14f122 events_000024_20261216T152040.csv line 38
+  view e-0558f2b8e9f13 events_000025_20261216T152043.csv line 34  <- e-0558f2b8e9f13 events_000025_20261216T152043.csv line 17
+  view e-db976566aa4c9 events_000025_20261216T152043.csv line 42  <- e-db976566aa4c9 events_000025_20261216T152043.csv line 29
+  view e-08bb68668b838 events_000025_20261216T152043.csv line 54  <- e-08bb68668b838 events_000025_20261216T152043.csv line 36
+  view e-df238f52ee7e1 events_000027_20261216T152049.csv line 21  <- e-df238f52ee7e1 events_000027_20261216T152049.csv line 19
+  view e-a0a7ed618a307 events_000027_20261216T152049.csv line 61  <- e-a0a7ed618a307 events_000027_20261216T152049.csv line 13
+  view e-6ebf9ec78626b events_000027_20261216T152049.csv line 72  <- e-6ebf9ec78626b events_000027_20261216T152049.csv line 57
+  add_to_cart e-02b45fc8b8992 events_000030_20261216T152058.csv line 72  <- e-02b45fc8b8992 events_000030_20261216T152058.csv line 2
+  view e-aee6110528119 events_000030_20261216T152058.csv line 90  <- e-aee6110528119 events_000030_20261216T152058.csv line 49
+  view e-9e47938d83831 events_000031_20261216T152101.csv line 29  <- e-9e47938d83831 events_000031_20261216T152101.csv line 19
+  view e-d4cbd0d7cedde events_000031_20261216T152101.csv line 60  <- e-d4cbd0d7cedde events_000031_20261216T152101.csv line 9
+  view e-2aef47cd2efb6 events_000031_20261216T152101.csv line 65  <- e-2aef47cd2efb6 events_000031_20261216T152101.csv line 56
+  view e-0564dc2976eb1 events_000031_20261216T152101.csv line 93  <- e-0564dc2976eb1 events_000031_20261216T152101.csv line 80
+  view e-f41c0127e1d0e events_000056_20261216T152216.csv line 7  <- e-f41c0127e1d0e events_000056_20261216T152216.csv line 4
+  add_to_cart e-7672ca3b4dbf9 events_000056_20261216T152216.csv line 18  <- e-7672ca3b4dbf9 events_000056_20261216T152216.csv line 17
+  view e-9376124d0b632 events_000056_20261216T152216.csv line 24  <- e-9376124d0b632 events_000056_20261216T152216.csv line 11
+  add_to_cart e-7672ca3b4dbf9 events_000056_20261216T152216.csv line 30  <- e-7672ca3b4dbf9 events_000056_20261216T152216.csv line 17
+-- id_reused: 11; in the same file as the earlier row=0
+  view e-d2a624282fcc7 events_000010_20261216T151958.csv line 36  <- e-d2a624282fcc7 events_000002_20261216T151934.csv line 66
+  view e-eec9a5ac151de events_000014_20261216T152010.csv line 2  <- e-eec9a5ac151de events_000006_20261216T151946.csv line 25
+  view e-31b3c2c3aff53 events_000014_20261216T152010.csv line 4  <- e-31b3c2c3aff53 events_000005_20261216T151943.csv line 12
+  view e-f3b1603d29b9a events_000014_20261216T152010.csv line 36  <- e-f3b1603d29b9a events_000002_20261216T151934.csv line 51
+  view e-a46572dea6d9e events_000031_20261216T152101.csv line 21  <- e-a46572dea6d9e events_000011_20261216T152001.csv line 98
+  view e-a8267ad8ad56c events_000031_20261216T152101.csv line 77  <- e-a8267ad8ad56c events_000014_20261216T152010.csv line 32
+  view e-880fb5a2eeb8b events_000031_20261216T152101.csv line 86  <- e-880fb5a2eeb8b events_000010_20261216T151958.csv line 19
+  view e-58d7410309841 events_000043_20261216T152137.csv line 24  <- e-58d7410309841 events_000026_20261216T152046.csv line 83
+  view e-af6aa40d30c66 events_000043_20261216T152137.csv line 83  <- e-af6aa40d30c66 events_000037_20261216T152119.csv line 45
+  purchase e-a86171160dac1 events_000046_20261216T152146.csv line 44  <- e-a86171160dac1 events_000029_20261216T152055.csv line 10
+  view e-7b6b803e2c180 events_000050_20261216T152158.csv line 105  <- e-7b6b803e2c180 events_000044_20261216T152140.csv line 24
+-- suspected_content_duplicate: 24; in the same file as the earlier row=3
+  view e-bd551718c863d events_000003_20261216T151937.csv line 89  <- e-d2a624282fcc7 events_000002_20261216T151934.csv line 66
+      columns written differently: [('event_time', '2026-12-16 15:19:18', '1797434358596'), ('event_type', 'view', 'View')]
+  view e-4735d565cb2f9 events_000004_20261216T151940.csv line 43  <- e-e6ef117d42f8e events_000004_20261216T151940.csv line 28
+      columns written differently: [('event_time', '2026-12-16T15:19:21+00:00', '2026-12-16 15:19:21'), ('event_type', 'PAGE_VIEW', 'View')]
+  view e-6cb7ac4c96007 events_000005_20261216T151943.csv line 30  <- e-3d396fcbed452 events_000004_20261216T151940.csv line 39
+      columns written differently: [('event_type', 'view', 'View')]
+  view e-b056069c90f9a events_000005_20261216T151943.csv line 55  <- e-3ca1a5bdfa337 events_000004_20261216T151940.csv line 15
+      columns written differently: [('event_time', '2026-12-16 15:19:26', '1797434366600'), ('event_type', 'PAGE_VIEW', 'view')]
+  view e-776d64dc6084f events_000005_20261216T151943.csv line 70  <- e-328d3a3fa8826 events_000002_20261216T151934.csv line 82
+      columns written differently: []
+  view e-1d6996fc902a6 events_000007_20261216T151949.csv line 84  <- e-db53cf5cd5fd8 events_000005_20261216T151943.csv line 41
+      columns written differently: []
+  view e-b4a2a982bb345 events_000011_20261216T152001.csv line 39  <- e-49b3c850e61ff events_000010_20261216T151958.csv line 73
+      columns written differently: []
+  view e-78a1a4941fcb1 events_000011_20261216T152001.csv line 96  <- e-f025ea35f76b4 events_000007_20261216T151949.csv line 71
+      columns written differently: []
+  view e-dce323a9ca0ca events_000012_20261216T152004.csv line 11  <- e-891b7f9fbb3f8 events_000009_20261216T151955.csv line 82
+      columns written differently: [('event_type', 'View', 'product_view')]
+  view e-a0b36e12ce230 events_000012_20261216T152004.csv line 15  <- e-15eb32605bd98 events_000011_20261216T152001.csv line 88
+      columns written differently: [('event_time', '1797434380609', '2026-12-16 15:19:40'), ('event_type', 'PAGE_VIEW', 'view')]
+  view e-72c0ae34ed52b events_000017_20261216T152019.csv line 89  <- e-6cff1c810d41b events_000016_20261216T152016.csv line 63
+      columns written differently: [('event_type', 'PAGE_VIEW', 'view')]
+  view e-5cbce8beea146 events_000018_20261216T152022.csv line 86  <- e-00709da5a0f14 events_000015_20261216T152013.csv line 87
+      columns written differently: [('event_time', '2026-12-16T15:20:02+00:00', '2026-12-16 15:20:02'), ('event_type', 'PAGE_VIEW', 'View')]
+  view e-ba21b90ea64e0 events_000021_20261216T152031.csv line 69  <- e-7e96b3de27ca6 events_000017_20261216T152019.csv line 12
+      columns written differently: [('event_time', '2026-12-16 15:20:16', '1797434416623'), ('event_type', 'PAGE_VIEW', 'view')]
+  view e-136d4bd9d4e55 events_000024_20261216T152040.csv line 13  <- e-a31ff03ecaa76 events_000019_20261216T152025.csv line 48
+      columns written differently: [('event_type', 'view', 'PAGE_VIEW')]
+  view e-a45fd04df146b events_000026_20261216T152046.csv line 81  <- e-dc6d63e14f122 events_000024_20261216T152040.csv line 38
+      columns written differently: []
+  view e-aa8b171c72667 events_000030_20261216T152058.csv line 99  <- e-2a007f8905787 events_000024_20261216T152040.csv line 39
+      columns written differently: [('event_type', 'view', 'PAGE_VIEW')]
+  view e-b643cba4342cc events_000035_20261216T152113.csv line 8  <- e-8a6e156e12eca events_000032_20261216T152104.csv line 2
+      columns written differently: [('event_type', 'PAGE_VIEW', 'view')]
+  view e-6994f5e665fe1 events_000047_20261216T152149.csv line 86  <- e-9ccb1a9a08b5d events_000043_20261216T152137.csv line 9
+      columns written differently: [('event_type', 'View', 'PAGE_VIEW')]
+  view e-c89d47ef118f6 events_000048_20261216T152152.csv line 49  <- e-84adf37a67f41 events_000046_20261216T152146.csv line 17
+      columns written differently: [('event_type', 'view', 'View')]
+  view e-3d7aa3e299cd2 events_000050_20261216T152158.csv line 55  <- e-6a6d6d5ad164f events_000050_20261216T152158.csv line 34
+      columns written differently: [('event_type', 'PAGE_VIEW', 'view')]
+  view e-acdabdb26a74b events_000056_20261216T152216.csv line 35  <- e-dbbe2057a411c events_000050_20261216T152158.csv line 113
+      columns written differently: [('event_type', 'View', 'view')]
+  view e-0e85a4c78e5d9 events_000057_20261216T152219.csv line 95  <- e-d9e493515cd23 events_000055_20261216T152213.csv line 17
+      columns written differently: [('event_type', 'view', 'PAGE_VIEW')]
+  view e-4ae35e3d27f91 events_000058_20261216T152222.csv line 95  <- e-e95a8d4f7294e events_000058_20261216T152222.csv line 33
+      columns written differently: []
+  view e-0991a38c1c98d events_000059_20261216T152225.csv line 27  <- e-ad581d80d37fa events_000056_20261216T152216.csv line 38
+      columns written differently: [('event_type', 'View', 'view')]
+
+=== 6. Limits of the content rule ===
+rows reaching rule 7=4658; without a signature=107 (blank session_id=31, dd/mm/yyyy time=76)
+inserted rows still sharing session, product, event_type and second: groups=2 extra rows=2
+    events_000003_20261216T151937.csv line 77: ['e-32d02d281ffbb', '2026-12-16 15:19:15', 's-cbe22909d5', 'c-174296', '9024', 'Groceries', 'View', '-1', '254.35', 'GHS', 'desktop', 'Ho']
+    events_000004_20261216T151940.csv line 55: ['e-4308905579ad8', '2026-12-16T15:19:15+00:00', 's-cbe22909d5', 'c-174296', '9024', 'Groceries', 'View', '1', '254.35', 'GHS', 'desktop', 'Ho']
+    --
+    events_000010_20261216T151958.csv line 10: ['e-38d9bd1ef7885', '2026-12-16 15:19:50', 's-1c4e16d65f', 'c-196911', '9007', 'Phones and Accessories', 'view', '1', '1033.50', 'GHS', 'mobile_web', 'Ho']
+    events_000013_20261216T152007.csv line 38: ['e-50f6db88c8768', '2026-12-16 15:19:50', 's-1c4e16d65f', 'c-196911', '9007', 'Phones and Accessories', 'view', '1', '103350', 'GHp', 'mobile_web', 'Ho']
+    --
+
+=== 7. Attributes of inserted rows ===
+  later than 1800 s                    22  view=20 add_to_cart=2 checkout=0 purchase=0
+  later than 300 s                    151  view=124 add_to_cart=24 checkout=0 purchase=3
+  priced in GHp                        51  view=44 add_to_cart=6 checkout=0 purchase=1
+  unusable price                       33  view=28 add_to_cart=4 checkout=1 purchase=0
+  quantity <= 0                        29  view=24 add_to_cart=5 checkout=0 purchase=0
+  blank product_id                     24  view=19 add_to_cart=4 checkout=0 purchase=1
+  five-digit product_id                10  view=9 add_to_cart=1 checkout=0 purchase=0
+  blank session_id                     31  view=28 add_to_cart=3 checkout=0 purchase=0
+  event date before 2026-12-16 UTC     11  view=9 add_to_cart=2 checkout=0 purchase=0

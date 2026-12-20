@@ -1,0 +1,180 @@
+# Kloud Kart live scoreboard (Lab 5B)
+
+A streaming job reads the shop's event files as they land, sets bad lines aside with a reason, stores each event once in PostgreSQL, and keeps a per-minute scoreboard of views, cart adds, checkouts and purchases by category. A freshness alert emails when the scoreboard falls behind.
+
+## Prerequisites and checks
+
+Use Bash on Ubuntu with Git, Python 3 and Docker Compose. Install the host checker in an activated virtual environment with `python3 -m pip install -r requirements-dev.txt`. The [Spark image](spark/Dockerfile) provides Spark 4.1.3 and psycopg 3.3.6 for the job. The CSV path needs no host Spark installation.
+
+Run `bash run_all.sh check` for project lint, shell syntax, fixture integrity, alert rules and benchmark guards. With the services ready and the writer stopped, `bash run_all.sh integration` runs those checks and then the pipeline tests. The supplied event generator is unchanged and can be checked separately with `ruff check event_generator.py` and `ruff format --check event_generator.py`.
+
+For shutdown, follow A5 in the [runbook](runbook.md), stop the separate alert monitor if running, then use `docker compose stop` to retain the data.
+
+Read the [findings](data_findings.md), [client memo](client_memo.md), [improvement](improvement.md) and [latency report](latency_report.md).
+
+## Tested on
+
+Ubuntu on WSL, Python 3.14.4 on the host, Python 3.10.12 in the job container and Ruff 0.17.8. The Dockerfile installs psycopg with the binary package pinned to 3.3.6. The folder generator uses the standard library. The supplied generator remains unchanged.
+
+On 18 December, [12 scenarios and 96 assertions passed](evidence/pipeline/tests_20261218T110535Z.txt). Separately, [17 benchmark checks passed](evidence/benchmark/guards_20261218T111711Z.txt). These are local results. The earlier simulated clean checkout covered 69 assertions.
+
+To check the monitor, run `python3 evidence/alert/rule_check.py` offline. With db, spark and Mailpit running, use `bash tests/check_completed_alert.sh`. The [completed-file test](evidence/alert/completed_alert_20261218T105455Z.txt) used synthetic timestamps. A 35 s ledger delay triggered an email with zero files waiting. Two healthy checks cleared it. The [offline test](evidence/alert/rule_regression_20261218T105455Z.txt) covers retries and read failures. A ledger timestamp is recorded just before commit, so it can underestimate time to visibility.
+
+## Versions and limits
+
+| Part | Version | Limit |
+|---|---|---|
+| Spark (`spark/Dockerfile`, image `apache/spark:4.1.3-scala2.13-java17-python3-ubuntu`) | 4.1.3, Scala 2.13, Java 17 | container 2 CPU / 4 GB, driver 2 GB (`SPARK_CPUS`, `SPARK_MEM_LIMIT`, `SPARK_DRIVER_MEMORY`) |
+| PostgreSQL JDBC driver | 42.7.13 | |
+| PostgreSQL (`postgres:16`) | 16 | none set by the supplied compose |
+| Mail catcher (alerts profile, `axllent/mailpit:v1.31.3`) | 1.31.3 | 0.5 CPU / 256 MB |
+
+The supplied compose also defines a Redpanda service (`redpandadata/redpanda:v26.2.3`, 1 CPU / 1.5 GB) under the `kafka` profile, for the stretch task. It is not started and nothing here uses it.
+
+The limits are the supplied ones. Changing one needs an ADR and a note in `latency_report.md`.
+
+Documentation is pinned to these versions:
+
+- [Spark 4.1.3 Structured Streaming](https://spark.apache.org/docs/4.1.3/structured-streaming-programming-guide.html)
+- [PostgreSQL 16](https://www.postgresql.org/docs/16/index.html)
+
+## What you need
+
+- Linux or WSL, with the repository on the Linux filesystem (not `/mnt/c`).
+- Docker with Compose.
+- `python3` on the host, for the feed generator and the checking tools. Host tools use the standard library only.
+- Port 4040 free for the Spark UI. Stop any other stack that uses it first.
+
+## Reproduce from a fresh clone
+
+### 1. Settings
+
+```bash
+cd kloudkart-live-05b          # the repository folder, from git clone or the submitted archive
+cp .env.example .env
+```
+
+Open `.env` in an editor and set `POSTGRES_PASSWORD` and `PGPASSWORD` to the same value of your choice. `.env` is ignored by Git (`git check-ignore -v .env` shows the rule). Never commit it, paste it, or put the value in code. The code reads credentials from the `PG*` environment variables only.
+
+### 2. Start the stack
+
+```bash
+docker compose up -d --build
+docker compose ps            # db and spark running
+```
+
+### 3. Create the tables, in order
+
+`sql/001` to `sql/006` are re-runnable:
+
+| File | Creates |
+|---|---|
+| `sql/001_schema.sql` | Events, quarantine, batch ledger, scoreboard, late-arrival log |
+| `sql/002_product_category.sql` | The product list |
+| `sql/003_staging.sql` | The staging table |
+| `sql/004_extra_column.sql` | The 13th-column field |
+| `sql/005_ingested_files.sql` | The file ledger that the alert reads |
+| `sql/006_missing_event_id.sql` | Missing-ID counter and reconciliation view |
+
+Stop writers before applying 006. Check existing raw IDs first with the read-only query in the migration. If it returns rows, preserve the old database and replay retained inputs into a fresh pair for comparison before cutover. The migration leaves history untouched. Empty IDs and IDs made entirely of ASCII whitespace go to quarantine before they can claim a content signature. The existing policy still holds a second ID with the same session, product, event type and second for review, even when quantities differ. Confirm genuine repeat purchases with Finance.
+
+```bash
+for f in sql/0*.sql; do docker compose exec -T db psql -U kloudkart -d kloudkart -v ON_ERROR_STOP=1 -q -f - < "$f"; done
+```
+
+### 4. Start the job, then the feed
+
+```bash
+LOG=evidence/job_logs/job_$(date -u +%Y%m%dT%H%M%SZ).log; mkdir -p evidence/job_logs
+nohup docker compose exec -T spark bash -c 'spark-submit /opt/kloudkart/jobs/stream_events.py; echo "exit=$?"' > "$LOG" 2>&1 < /dev/null &
+python3 event_generator.py --cohort cohort_1 --out ./landing --minutes 3
+grep -E '^(started|batch)' "$LOG" | tail -3
+```
+
+This is the same as runbook blocks A1 to A4. The job reads `./landing` every 5 s. Landed files are read-only evidence: never edit, rename or delete them.
+
+### 5. Prove the numbers
+
+Run this with the job idle (no file landing). It compares every stored row with an independent reading of the files and exits 1 on any difference:
+
+```bash
+python3 -I tools/oracle.py ./landing --lines | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py
+```
+
+### 6. Stop the job
+
+```bash
+docker compose exec -T spark pkill -TERM -f '^python3 .*stream_events.py'
+```
+
+### 7. Tests
+
+```bash
+bash tests/run_pipeline_tests.sh
+```
+
+The suite runs 12 tests on a throwaway database and copies of the files, then removes them:
+
+- one batch against the oracle;
+- batches of 7;
+- a failure after staging;
+- reconcile catching wrong rows;
+- a clean stop and a hard kill;
+- the first file to land winning a reused id;
+- the column-width rule;
+- the single-process engine;
+- an unknown event type.
+- blank purchase IDs, valid same-second purchases and replay under a new filename.
+
+- Test 12 checks the same 12 synthetic purchases in both engines. Prices are parsed at four decimal places, converted from pesewas when applicable, then rounded half up to two places. A price outside the positive numeric(12,2) range or an unsupported currency leaves the original text and a flagged NULL. The purchase still counts. Report the missing price count before using a sales total.
+
+Output: `evidence/pipeline/tests_<UTC>.txt`. Exit code 1 if any check fails.
+
+**Input:** the 60 sample files ship with the repository in `tests/fixtures/landing_60/`, with their checksums in `tests/fixtures/landing_60.sha256`. They are the same files as the diagnosis sample (`evidence/findings/landing_manifest_20261216T153053Z.sha256`).
+
+The suite checks them against the manifest and copies them to a temporary folder. It then sets each copy's modification time from the clock in its file name (`events_<seq>_<yyyymmddThhmmss>.csv`, UTC), so landing order and lateness are the same on every machine. It never reads `landing/`.
+
+Figures that depend on arrival times are compared job against oracle under those same times, not against a fixed count. With file-name times the oracle expects 151 late rows; the original arrival times gave 157 (`data_findings.md` F-05).
+
+Earlier 17 December simulated clean checkout, before Tests 11 and 12: the tracked and new files only, `.env` made from `.env.example`, no `landing/`. Result: `evidence/pipeline/tests_clean_checkout_20261217T075521Z.txt`: RESULT PASS, 69 checks, 0 failures.
+
+The December 16 rehearsal ended with a one-line quarantine mismatch. Later fresh rebuild checks passed. Preserve each instructor drill separately and document one in `postmortem.md` after it occurs.
+
+### 8. Measurements (optional, a few minutes each)
+
+Run `bash tests/check_benchmark_guards.sh` for offline checks. Benchmarks need Bash, flock, an idle Spark service and a running database. Run one at a time. The latency and load scripts switch the Spark service to a fresh folder and database, then restore Compose defaults. Stop writers first. Keep the baseline configuration in .env. Set KK_COHORT to override cohort_1 and KK_DB_ROLE or KK_ADMIN_DB to override the default kloudkart admin connection. The writer still uses the configured PG variables.
+
+A load probe that times out waiting for visibility is evidence of a breached target. Inspect the probe log and the reported lower bound. An unexpected probe failure, writer exit, drain timeout or reconciliation failure invalidates a run. Check the command exit status before using any summary.
+
+
+| Command | What it measures | Evidence |
+|---|---|---|
+| `bash tools/run_latency.sh <name>` | Landed-to-queryable time, cold and warm, in a fresh pair `landing_<name>` / `kloudkart_<name>` | `evidence/latency/` |
+| `bash tools/run_load.sh spark\|single <rows per second>` | One 3-minute load step | `evidence/load/` |
+| `python3 tools/load_summary.py --brief evidence/load` | The load table | |
+| `bash tests/check_completed_alert.sh` | Synthetic completed-file breach and recovery | `evidence/alert/` |
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Streaming job | `jobs/stream_events.py` |
+| Routing rules, one transaction per batch | `jobs/routing.py` |
+| Shared line-width rule | `jobs/feed_format.py` |
+| Reconcile | `jobs/reconcile.py` |
+| Status checks used by the runbook | `sql/verify_status.sql` |
+| Independent oracle | `tools/oracle.py` |
+| Freshness alert | `tools/freshness_check.py`; start it with runbook block H1 |
+| Single-process engine (comparison only) | `tools/single_process_ingest.py` |
+| On-call guide: start, stop, check, alert, both drills, when a checkpoint may be deleted | `runbook.md` |
+| Drill 2 rehearsal only | `evidence/runbook/drill2_example/`. Use the runbook to prepare the assigned change separately. |
+| Data diagnosis | `data_findings.md` |
+| Latency report | `latency_report.md` |
+| Decisions | [Writes](decisions/ADR-001-postgresql-writes.md), [duplicates](decisions/ADR-002-duplicate-safety.md), [late data](decisions/ADR-003-late-data.md), [sizing](decisions/ADR-004-is-spark-justified.md) |
+| Improvement beyond the brief | `improvement.md` |
+| Memo to the client | `client_memo.md` |
+| Raw evidence, UTC-stamped | `evidence/<topic>/` |
+
+## Fresh pairs
+
+Every measurement runs in its own pair: a landing folder and a database of the same name (`landing_<name>` and `kloudkart_<name>`), with a checkpoint per database. Runbook block A1 sets the pair. Always change both together. The default pair is `./landing` with `kloudkart`.

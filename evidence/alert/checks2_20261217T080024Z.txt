@@ -1,0 +1,92 @@
+2026-12-17T08:00:46Z started: fire above 30 s, clear at 15 s or below on 2 checks in a row, remind every 600 s, check every 10 s
+2026-12-17T08:00:46Z lag=0.0s waiting=0 alert=off
+2026-12-17T08:00:56Z lag=0.0s waiting=0 alert=off
+2026-12-17T08:01:06Z lag=0.0s waiting=0 alert=off
+2026-12-17T08:01:16Z lag=0.0s waiting=1 alert=off
+2026-12-17T08:01:26Z lag=4.1s waiting=2 alert=off
+2026-12-17T08:01:36Z lag=0.0s waiting=0 alert=off
+2026-12-17T08:01:46Z lag=0.1s waiting=1 alert=off
+2026-12-17T08:01:56Z lag=1.1s waiting=1 alert=off
+2026-12-17T08:02:06Z lag=5.1s waiting=2 alert=off
+2026-12-17T08:02:16Z lag=15.1s waiting=6 alert=off
+2026-12-17T08:02:26Z lag=25.1s waiting=9 alert=off
+2026-12-17T08:02:36Z lag=35.1s waiting=12 alert=on clear_checks=0/2 FIRED, email sent
+2026-12-17T08:02:46Z lag=45.1s waiting=16 alert=on clear_checks=0/2
+2026-12-17T08:02:56Z lag=55.1s waiting=19 alert=on clear_checks=0/2
+2026-12-17T08:03:06Z lag=65.1s waiting=22 alert=on clear_checks=0/2
+2026-12-17T08:03:16Z lag=75.1s waiting=26 alert=on clear_checks=0/2
+2026-12-17T08:03:26Z lag=85.1s waiting=29 alert=on clear_checks=0/2
+2026-12-17T08:03:36Z lag=95.1s waiting=32 alert=on clear_checks=0/2
+2026-12-17T08:03:46Z lag=105.1s waiting=36 alert=on clear_checks=0/2
+2026-12-17T08:03:56Z lag=115.1s waiting=39 alert=on clear_checks=0/2
+2026-12-17T08:04:06Z lag=125.2s waiting=42 alert=on clear_checks=0/2
+2026-12-17T08:04:16Z lag=135.2s waiting=46 alert=on clear_checks=0/2
+2026-12-17T08:04:26Z lag=145.2s waiting=49 alert=on clear_checks=0/2
+2026-12-17T08:04:36Z lag=155.2s waiting=52 alert=on clear_checks=0/2
+2026-12-17T08:04:46Z lag=165.2s waiting=56 alert=on clear_checks=0/2
+2026-12-17T08:04:56Z lag=175.2s waiting=59 alert=on clear_checks=0/2
+2026-12-17T08:05:06Z lag=185.2s waiting=62 alert=on clear_checks=0/2
+2026-12-17T08:05:16Z lag=195.2s waiting=66 alert=on clear_checks=0/2
+2026-12-17T08:05:26Z lag=205.2s waiting=69 alert=on clear_checks=0/2
+2026-12-17T08:05:36Z lag=215.2s waiting=72 alert=on clear_checks=0/2
+2026-12-17T08:05:46Z lag=225.2s waiting=76 alert=on clear_checks=0/2
+2026-12-17T08:05:56Z lag=235.2s waiting=79 alert=on clear_checks=0/2
+2026-12-17T08:06:06Z lag=245.2s waiting=82 alert=on clear_checks=0/2
+2026-12-17T08:06:16Z lag=255.2s waiting=86 alert=on clear_checks=0/2
+2026-12-17T08:06:26Z lag=265.2s waiting=89 alert=on clear_checks=0/2
+2026-12-17T08:06:36Z lag=275.3s waiting=92 alert=on clear_checks=0/2
+2026-12-17T08:06:46Z lag=285.3s waiting=96 alert=on clear_checks=0/2
+2026-12-17T08:06:56Z lag=295.3s waiting=99 alert=on clear_checks=0/2
+2026-12-17T08:07:06Z lag=305.3s waiting=102 alert=on clear_checks=0/2
+2026-12-17T08:07:16Z lag=315.3s waiting=106 alert=on clear_checks=0/2
+2026-12-17T08:07:26Z lag=325.3s waiting=109 alert=on clear_checks=0/2
+2026-12-17T08:07:36Z lag=335.3s waiting=112 alert=on clear_checks=0/2
+2026-12-17T08:07:46Z lag=345.3s waiting=116 alert=on clear_checks=0/2
+2026-12-17T08:07:56Z lag=355.3s waiting=119 alert=on clear_checks=0/2
+2026-12-17T08:08:06Z lag=365.3s waiting=122 alert=on clear_checks=0/2
+2026-12-17T08:08:16Z lag=375.3s waiting=125 alert=on clear_checks=0/2
+2026-12-17T08:08:26Z lag=385.3s waiting=129 alert=on clear_checks=0/2
+2026-12-17T08:08:36Z lag=395.4s waiting=132 alert=on clear_checks=0/2
+2026-12-17T08:08:46Z lag=405.4s waiting=135 alert=on clear_checks=0/2
+2026-12-17T08:08:56Z lag=415.4s waiting=139 alert=on clear_checks=0/2
+2026-12-17T08:09:06Z lag=425.4s waiting=142 alert=on clear_checks=0/2
+2026-12-17T08:09:16Z lag=435.4s waiting=145 alert=on clear_checks=0/2
+2026-12-17T08:09:26Z lag=445.4s waiting=149 alert=on clear_checks=0/2
+2026-12-17T08:09:36Z lag=455.4s waiting=152 alert=on clear_checks=0/2
+2026-12-17T08:09:46Z lag=465.4s waiting=155 alert=on clear_checks=0/2
+2026-12-17T08:09:56Z lag=475.4s waiting=159 alert=on clear_checks=0/2
+2026-12-17T08:10:07Z lag=485.4s waiting=162 alert=on clear_checks=0/2
+2026-12-17T08:10:17Z lag=495.4s waiting=165 alert=on clear_checks=0/2
+2026-12-17T08:10:27Z lag=505.4s waiting=169 alert=on clear_checks=0/2
+2026-12-17T08:10:37Z lag=515.5s waiting=172 alert=on clear_checks=0/2
+2026-12-17T08:10:47Z lag=525.5s waiting=175 alert=on clear_checks=0/2
+2026-12-17T08:10:57Z lag=535.5s waiting=179 alert=on clear_checks=0/2
+2026-12-17T08:11:07Z lag=545.5s waiting=182 alert=on clear_checks=0/2
+2026-12-17T08:11:17Z lag=555.5s waiting=185 alert=on clear_checks=0/2
+2026-12-17T08:11:27Z lag=565.5s waiting=189 alert=on clear_checks=0/2
+2026-12-17T08:11:37Z lag=575.5s waiting=192 alert=on clear_checks=0/2
+2026-12-17T08:11:47Z lag=585.5s waiting=195 alert=on clear_checks=0/2
+2026-12-17T08:11:57Z lag=595.5s waiting=199 alert=on clear_checks=0/2
+2026-12-17T08:12:07Z lag=605.5s waiting=202 alert=on clear_checks=0/2
+2026-12-17T08:12:17Z lag=615.5s waiting=205 alert=on clear_checks=0/2
+2026-12-17T08:12:27Z lag=625.5s waiting=209 alert=on clear_checks=0/2
+2026-12-17T08:12:37Z lag=635.5s waiting=212 alert=on clear_checks=0/2 REMINDER, email sent
+2026-12-17T08:12:47Z lag=645.6s waiting=215 alert=on clear_checks=0/2
+2026-12-17T08:12:57Z lag=655.6s waiting=219 alert=on clear_checks=0/2
+2026-12-17T08:13:07Z lag=665.6s waiting=222 alert=on clear_checks=0/2
+2026-12-17T08:13:17Z lag=0.0s waiting=0 alert=on clear_checks=1/2
+2026-12-17T08:13:27Z lag=1.0s waiting=1 alert=off CLEARED, email sent
+2026-12-17T08:13:37Z lag=2.0s waiting=1 alert=off
+2026-12-17T08:13:47Z lag=0.0s waiting=0 alert=off
+2026-12-17T08:13:57Z lag=1.0s waiting=1 alert=off
+2026-12-17T08:14:07Z lag=2.0s waiting=1 alert=off
+2026-12-17T08:14:17Z lag=0.0s waiting=0 alert=off
+2026-12-17T08:14:27Z lag=1.0s waiting=1 alert=off
+2026-12-17T08:14:37Z lag=2.0s waiting=1 alert=off
+2026-12-17T08:14:47Z lag=0.0s waiting=0 alert=off
+2026-12-17T08:14:57Z lag=1.0s waiting=1 alert=off
+2026-12-17T08:15:07Z lag=2.0s waiting=1 alert=off
+2026-12-17T08:15:17Z lag=0.0s waiting=0 alert=off
+2026-12-17T08:15:27Z lag=0.0s waiting=0 alert=off
+2026-12-17T08:15:37Z lag=0.0s waiting=0 alert=off
+2026-12-17T08:15:47Z lag=0.0s waiting=0 alert=off

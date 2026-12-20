@@ -1,0 +1,12 @@
+ Container kloudkart-live-05b-spark-run-8abdc5d2310d Creating 
+ Container kloudkart-live-05b-spark-run-8abdc5d2310d Created 
+spark_3328 run 1: rows=20 raw=16.02s board=16.02s
+spark_3328 run 2: rows=20 raw=19.03s board=19.03s
+spark_3328 run 3: rows=20 raw=20.79s board=20.79s
+spark_3328 run 4: rows=20 raw=21.34s board=21.34s
+spark_3328 run 5: rows=20 raw=24.56s board=24.56s
+spark_3328 run 6: rows=20 raw=26.32s board=26.32s
+spark_3328 run 7: rows=20 raw=30.57s board=30.57s
+spark_3328 run 8: rows=20 raw=23.08s board=23.08s
+spark_3328 run 9: rows=20 raw=2.33s board=2.33s
+spark_3328 run 10: rows=20 raw=4.81s board=4.81s

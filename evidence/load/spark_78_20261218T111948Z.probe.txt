@@ -1,0 +1,12 @@
+ Container kloudkart-live-05b-spark-run-cd81b121cbcf Creating 
+ Container kloudkart-live-05b-spark-run-cd81b121cbcf Created 
+spark_78 run 1: rows=20 raw=2.25s board=2.25s
+spark_78 run 2: rows=20 raw=4.75s board=4.75s
+spark_78 run 3: rows=20 raw=3.75s board=3.75s
+spark_78 run 4: rows=20 raw=2.75s board=2.75s
+spark_78 run 5: rows=20 raw=1.75s board=1.75s
+spark_78 run 6: rows=20 raw=6.25s board=6.25s
+spark_78 run 7: rows=20 raw=4.50s board=4.50s
+spark_78 run 8: rows=20 raw=3.50s board=3.50s
+spark_78 run 9: rows=20 raw=2.50s board=2.50s
+spark_78 run 10: rows=20 raw=1.51s board=1.51s

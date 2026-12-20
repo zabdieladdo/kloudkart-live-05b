@@ -1,0 +1,23 @@
+Width rule checks, 20261217T073812Z. Oracle (tools/oracle.py, same rule as jobs/feed_format.py), no database.
+
+1. landing_rb1 (200 files, 10-minute run): outcome, has a 13th value
+      48  bad_event_time 
+     131  dup_id 
+     193  header_line 
+      51  id_reused 
+   15198  inserted 
+      94  inserted with 13th value
+       1  invalid_purchase_quantity 
+      76  suspected_content_duplicate 
+      40  truncated_row 
+
+2. A made-up file with a header of 14 names (12 documented + ab_variant,cohort):
+  | event_id,event_time,session_id,customer_id,product_id,category,event_type,quantity,unit_price,currency,device,city,ab_variant,cohort
+  | x1,2026-12-16 10:00:01,s-1,c-1,9001,Phones and Accessories,view,1,10.00,GHS,ios,Accra,A,c1
+  | x2,2026-12-16 10:00:02,s-2,c-1,9001,Phones and Accessories,view,1,10.00,GHS,ios,Accra,A
+  | x3,2026-12-16 10:00:03,s-3,c-1,9001,Phones and Accessories,view,1,10.00,GHS,ios,Accra
+  outcomes:
+  line 1,header_line
+  line 2,unexpected_columns
+  line 3,truncated_row
+  line 4,truncated_row

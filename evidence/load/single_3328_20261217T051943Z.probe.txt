@@ -1,0 +1,12 @@
+ Container kloudkart-live-05b-spark-run-21de0d6b4f6f Creating 
+ Container kloudkart-live-05b-spark-run-21de0d6b4f6f Created 
+single_3328 run 1: rows=20 raw=6.26s board=6.26s
+single_3328 run 2: rows=20 raw=5.52s board=5.52s
+single_3328 run 3: rows=20 raw=5.03s board=5.03s
+single_3328 run 4: rows=20 raw=3.77s board=3.77s
+single_3328 run 5: rows=20 raw=2.78s board=2.78s
+single_3328 run 6: rows=20 raw=6.79s board=6.79s
+single_3328 run 7: rows=20 raw=6.29s board=6.29s
+single_3328 run 8: rows=20 raw=6.79s board=6.79s
+single_3328 run 9: rows=20 raw=4.55s board=4.55s
+single_3328 run 10: rows=20 raw=3.84s board=3.84s

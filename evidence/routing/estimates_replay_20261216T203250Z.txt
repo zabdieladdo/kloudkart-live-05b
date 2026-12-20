@@ -1,0 +1,10 @@
+evidence/routing/explain_replay_20261216T203250Z.txt: worst estimate gap per statement; limit 100x
+  round 0  YES   15832.0x   0.090 s  ROUTE_BY_LINE   [WindowAgg: expected 1, got 15832]
+  round 1  no        1.0x   0.090 s  ROUTE_KNOWN_IDS
+  round 1  YES     400.2x   0.020 s  ROUTE_KNOWN_CONTENT   [Sort: expected 30419, got 76]
+  round 1  YES   30501.0x   0.010 s  STORE_NEW   [WindowAgg: expected 30501, got 0]
+  round 1  YES     460.0x   0.000 s  MARK_STORED   [Seq Scan on stored s: expected 460, got 0]
+  round 0  YES     460.0x   0.000 s  MOVE_SCOREBOARD   [Seq Scan on stored: expected 460, got 0]
+  round 0  YES     153.0x   0.000 s  LOG_LATE   [Seq Scan on stored: expected 153, got 0]
+  round 0  YES     460.0x   0.020 s  QUARANTINE_AND_COUNT   [Seq Scan on stored: expected 460, got 0]
+  round 0  YES   15832.0x   0.010 s  CLEAR_STAGING   [Index Scan using stg_events_pkey on stg_events: expected 1, got 15832]

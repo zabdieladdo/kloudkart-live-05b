@@ -1,0 +1,11 @@
+cohort   : cohort_1
+landing  : /home/zabdieladdo/projects/kloudkart-live-05b/landing_load_single_26
+duration : 3 min, paced to ~26 events/s
+Ctrl-C to stop.
+
+  50 batches, 3992 rows, 26 events/s so far
+
+achieved 26 events/s against a target of 26, over 181.5s. Well short of the target means the generator itself is the bottleneck.
+
+60 file(s), 4718 row(s) written.
+Row counts are per file as written. What reaches your tables is your problem to account for.

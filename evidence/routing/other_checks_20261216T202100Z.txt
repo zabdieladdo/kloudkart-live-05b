@@ -1,0 +1,32 @@
+1. Two batches of 100 files: the second finds data already in raw_events
+batch 0: lines=7992 inserted=7731 set_aside=107 seconds=7.33 began=20:21:11.934724 parse_and_stage=6.858 route_and_store=0.470 commit=0.007
+batch 1: lines=7840 inserted=7561 set_aside=109 seconds=2.70 began=20:21:20.878497 parse_and_stage=2.189 route_and_store=0.510 commit=0.005
+RESULT: PASS
+2. Database without sql/004: job, then sql/ applied, then the same checkpoint
+exit=1
+pyspark.errors.exceptions.captured.AnalysisException: [COLUMN_NOT_DEFINED_IN_TABLE] "BOOLEAN" column `is_too_long` is not defined in table `stg_events`, defined table columns are: `query_id`, `batch_id`, `source_file`, `
+stored 0
+batch 0: lines=15832 inserted=15292 set_aside=216 seconds=8.64 began=20:21:51.000307 parse_and_stage=7.675 route_and_store=0.963 commit=0.006
+RESULT: PASS
+3. Runbook blocks E1, E2 and F1 after the renumbering, on the throwaway database
+-- E1
+psql:<stdin>:6: NOTICE:  table "scoreboard_v2" does not exist, skipping
+total in v2, in the old scoreboard, in raw_events: all three must match
+  v2   |  old  |  raw  
+-------+-------+-------
+ 15292 | 15292 | 15292
+(1 row)
+
+rows that differ between v2 and the old scoreboard added up to the new rule: must be 0
+ count 
+-------
+     0
+(1 row)
+
+-- E2
+switched at 2026-12-16T20:22:37Z
+-- F1
+ source_file | reason | lines 
+-------------+--------+-------
+(0 rows)
+

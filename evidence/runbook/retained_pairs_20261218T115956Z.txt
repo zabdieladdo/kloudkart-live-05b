@@ -1,0 +1,48 @@
+Checking ./landing_load_spark_78 against kloudkart_load_spark_78
+191 /tmp/tmp.PGfJQ1wRC8/cutoff_kloudkart_load_spark_78_20261218T115957Z.txt
+Cutoff files 191, committed files 191
+1. Batch counts against the oracle: skipped (--final-state)
+  OK   batches with unaccounted lines: 0
+2. Stored rows against the oracle, line by line
+  OK   raw_events: id, file, line, time, type, category, source, price, quantity, extra value: expected=13895 actual=13895 missing=0 unexpected=0
+  OK   quarantine_events: reason, file, line, hash of the original text: expected=270 actual=270 missing=0 unexpected=0
+3. PostgreSQL against itself
+  OK   scoreboard = raw_events by minute, category, event_type: expected=258 actual=258 missing=0 unexpected=0
+  OK   late_arrivals = raw_events more than 300 s late: expected=445 actual=445 missing=0 unexpected=0
+  OK   quantity is NULL exactly when it is flagged invalid: 0
+  OK   price flags and currency agree with stored values: 0
+  OK   staging is empty: 0
+Scoreboard totals
+  add_to_cart  1799
+  checkout     58
+  purchase     345
+  view         11693
+  late_arrivals: logged=445 beyond_threshold=53
+RESULT: PASS
+P2 complete
+PASS kloudkart_load_spark_78
+Checking ./landing_load_single_78 against kloudkart_load_single_78
+191 /tmp/tmp.PGfJQ1wRC8/cutoff_kloudkart_load_single_78_20261218T115958Z.txt
+Cutoff files 191, committed files 191
+1. Batch counts against the oracle: skipped (--final-state)
+  OK   batches with unaccounted lines: 0
+2. Stored rows against the oracle, line by line
+  OK   raw_events: id, file, line, time, type, category, source, price, quantity, extra value: expected=13860 actual=13860 missing=0 unexpected=0
+  OK   quarantine_events: reason, file, line, hash of the original text: expected=305 actual=305 missing=0 unexpected=0
+3. PostgreSQL against itself
+  OK   scoreboard = raw_events by minute, category, event_type: expected=256 actual=256 missing=0 unexpected=0
+  OK   late_arrivals = raw_events more than 300 s late: expected=445 actual=445 missing=0 unexpected=0
+  OK   quantity is NULL exactly when it is flagged invalid: 0
+  OK   price flags and currency agree with stored values: 0
+  OK   staging is empty: 0
+Scoreboard totals
+  add_to_cart  1799
+  checkout     58
+  purchase     345
+  view         11658
+  late_arrivals: logged=445 beyond_threshold=53
+RESULT: PASS
+P2 complete
+PASS kloudkart_load_single_78
+RESULT: PASS
+REHEARSAL EXIT CODE: 0

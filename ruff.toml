@@ -1,0 +1,2 @@
+# Keep host tools and container scripts compatible with Python 3.10.
+target-version = "py310"

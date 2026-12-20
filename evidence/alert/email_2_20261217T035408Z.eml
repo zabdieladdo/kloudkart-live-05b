@@ -1,0 +1,20 @@
+Message-ID: <2XeMjBRuFzneXItbFIp5oq@mailpit>
+Return-Path: <freshness@kloudkart.example>
+Received: from [172.21.0.5] (freshness_kloudkart_alert1.kloudkart-live-05b_default. [172.21.0.5])
+        by 432e881bd25d (Mailpit) with SMTP
+        for <oncall@kloudkart.example>; Thu, 17 Dec 2026 03:58:10 +0000 (UTC)
+From: freshness@kloudkart.example
+To: oncall@kloudkart.example
+Subject: CLEARED: the live scoreboard is up to date again (kloudkart_alert1)
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+The live scoreboard is up to date again.
+
+Checked at:     2026-12-17T03:58:10Z
+Lag now:        1 s, 1 file(s) waiting
+Alert fired at: 2026-12-17T03:57:30Z
+Longest lag:    93 s
+
+Next: prove that nothing was lost or counted twice (runbook.md, section 4).

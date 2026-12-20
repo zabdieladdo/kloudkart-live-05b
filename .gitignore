@@ -1,5 +1,16 @@
+.venv/
+.ruff_cache/
 .env
 landing/
 checkpoints/
 __pycache__/
 *.pyc
+*:Zone.Identifier
+landing_live/
+landing_lat1/
+landing_rb1/
+landing_load*/
+landing_alert*/
+landing_lat*/
+alert_state/
+/landing_*/

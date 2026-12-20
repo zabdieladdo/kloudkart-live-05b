@@ -1,0 +1,18 @@
+evidence/routing/explain_empty_db_20261216T203250Z.txt: worst estimate gap per statement; limit 100x
+  round 0  YES   15832.0x   0.080 s  ROUTE_BY_LINE   [WindowAgg: expected 1, got 15832]
+  round 1  YES     111.0x   0.000 s  ROUTE_KNOWN_IDS   [Nested Loop: expected 111, got 0]
+  round 1  YES    7604.0x   0.010 s  ROUTE_KNOWN_CONTENT   [Hash Join: expected 7604, got 0]
+  round 1  YES    5090.0x   0.640 s  STORE_NEW   [Insert on raw_events: expected 3, got 15270]
+  round 1  no        3.7x   0.460 s  MARK_STORED
+  round 2  YES     109.3x   0.030 s  ROUTE_KNOWN_IDS   [Seq Scan on routed r: expected 30598, got 280]
+  round 2  YES     310.9x   0.050 s  ROUTE_KNOWN_CONTENT   [Sort: expected 30776, got 99]
+  round 2  YES    1340.9x   0.030 s  STORE_NEW   [WindowAgg: expected 30841, got 23]
+  round 2  YES    1340.9x   0.150 s  MARK_STORED   [Sort: expected 30841, got 23]
+  round 3  YES   30873.0x   0.030 s  ROUTE_KNOWN_IDS   [Seq Scan on routed r: expected 30873, got 1]
+  round 3  YES   30873.0x   0.110 s  ROUTE_KNOWN_CONTENT   [Sort: expected 30873, got 0]
+  round 3  YES   30873.0x   0.030 s  STORE_NEW   [WindowAgg: expected 30873, got 0]
+  round 3  YES   30873.0x   0.020 s  MARK_STORED   [Sort: expected 30873, got 0]
+  round 0  no        3.0x   0.020 s  MOVE_SCOREBOARD
+  round 0  no        7.2x   0.010 s  LOG_LATE
+  round 0  no        2.0x   0.040 s  QUARANTINE_AND_COUNT
+  round 0  YES   15832.0x   0.020 s  CLEAR_STAGING   [Index Scan using stg_events_pkey on stg_events: expected 1, got 15832]
