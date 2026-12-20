@@ -39,4 +39,4 @@
 - **Product categories.** No authoritative product list was supplied.
 - **A full sale or trading day.** Every test ran for minutes.
 - **Recovery from a surprise failure.** Recovery has been rehearsed, but not yet tested in an unannounced drill.
-- **A different feed arrangement.** I did not test replacing the current file feed with a message queue.
+- **A different feed arrangement.** In a short test, sending events through a message queue instead of files stored the same events and totals, and events sent twice were not counted twice. It ran for minutes on one test machine, so I would not switch before the sale.

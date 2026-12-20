@@ -1,0 +1,11 @@
+# k1_byte_check, started 2026-12-20T13:54:53Z
+# command: bash tools/kafka_proofs.sh k1-check
+# evidence file: evidence/kafka/k1_byte_check_20261220T135453Z.txt
+window files named by the batch_file header: 30, first events_000032_20261220T135234.csv, last events_000061_20261220T135401.csv
+first-line headers dropped: 28; lines with a CRLF ending (compared without it): 2291
+lines in the window files (minus first-line headers): 2291
+messages consumed: 2291
+lines with no identical message: 0; messages with no identical line: 0
+cksum of sorted window lines:     412714336 250658
+cksum of sorted consumed values:  412714336 250658
+BYTE CHECK: PASS

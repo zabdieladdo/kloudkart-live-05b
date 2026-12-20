@@ -1,0 +1,15 @@
+# k7_partitions, started 2026-12-20T14:07:19Z
+# command: bash tools/kafka_proofs.sh k7
+# evidence file: evidence/kafka/k7_partitions_20261220T140719Z.txt
+## consumed the whole topic: 9423 records
+messages per partition: {'0': 3284, '1': 3112, '2': 3027}
+messages with no key (blank session_id), per partition: {'0': 16, '1': 25, '2': 21}
+distinct session keys: 1818; keys found in more than one partition: 0
+distinct event_ids: 4680; event_ids under more than one session_id: 12
+  of those, event_ids found in more than one partition: 10
+event_ids found in more than one partition (any reason): 24
+## docker stats --no-stream at 2026-12-20T14:07:19Z
+NAME                            CPU %     MEM USAGE / LIMIT     MEM %
+kloudkart-live-05b-redpanda-1   7.32%     197.9MiB / 1.5GiB     12.88%
+kloudkart-live-05b-spark-1      0.00%     10.64MiB / 4GiB       0.26%
+kloudkart_analytics             0.10%     93.94MiB / 15.49GiB   0.59%

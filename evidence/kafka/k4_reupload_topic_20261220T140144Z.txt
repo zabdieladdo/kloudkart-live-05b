@@ -1,0 +1,41 @@
+# k4_reupload_topic, started 2026-12-20T14:01:44Z
+# command: bash tools/kafka_proofs.sh k4-topic
+# evidence file: evidence/kafka/k4_reupload_topic_20261220T140144Z.txt
+## before (last batch 30)
+raw_events 4648 855fab13625c
+scoreboard 200 136524789b26 sum_n=4648
+quarantine_events 2450 7de67864cf7b
+late_arrivals 159 0b3d4d51f39a
+processed_batches 31 lines=7132 inserted=4648 dup_id=26 dup_quarantined=8
+checks 0 batches with unaccounted lines scoreboard total = raw_events, staging rows 0
+  events_000060_20261220T135358.csv  ->  topic shopper-events (56 messages)
+  events_000061_20261220T135401.csv  ->  topic shopper-events (50 messages)
+## published again: 2291 messages; on the topic now: 9423
+window files named by the batch_file header: 30, first events_000032_20261220T135234.csv, last events_000061_20261220T135401.csv
+first-line headers dropped: 28; lines with a CRLF ending (compared without it): 2291
+lines in the window files (minus first-line headers): 2291
+messages consumed: 2291
+lines with no identical message: 0; messages with no identical line: 0
+cksum of sorted window lines:     412714336 250658
+cksum of sorted consumed values:  412714336 250658
+BYTE CHECK: PASS
+query 98fefb07-cf48-4b56-923f-9910828a8d86 in kloudkart_kafka: 9423 lines accounted (waited for 9423)
+## after
+raw_events 4648 855fab13625c
+scoreboard 200 136524789b26 sum_n=4648
+quarantine_events 2452 40186aaa8bcd
+late_arrivals 159 0b3d4d51f39a
+processed_batches 34 lines=9423 inserted=4648 dup_id=2293 dup_quarantined=30
+checks 0 batches with unaccounted lines scoreboard total = raw_events, staging rows 0
+## outcomes of the batches that read the second publish
+lines 2291
+header_line 0
+inserted 0
+dup_id 2267
+dup_quarantined 22
+newly_quarantined 2
+## docker stats --no-stream at 2026-12-20T14:02:09Z
+NAME                            CPU %     MEM USAGE / LIMIT     MEM %
+kloudkart-live-05b-redpanda-1   6.45%     196.3MiB / 1.5GiB     12.78%
+kloudkart-live-05b-spark-1      2.28%     1.043GiB / 4GiB       26.09%
+kloudkart_analytics             0.00%     77.44MiB / 15.49GiB   0.49%

@@ -1,0 +1,58 @@
+# setup 2026-12-20T13:50:34Z
+$ rpk topic create shopper-events -p 3
+TOPIC           STATUS
+shopper-events  OK
+$ rpk topic describe shopper-events
+SUMMARY
+=======
+NAME        shopper-events
+PARTITIONS  3
+REPLICAS    1
+
+CONFIGS
+=======
+KEY                                   VALUE          SOURCE
+cleanup.policy                        delete         DEFAULT_CONFIG
+compression.type                      producer       DEFAULT_CONFIG
+delete.retention.ms                   -1             DEFAULT_CONFIG
+flush.bytes                           262144         DEFAULT_CONFIG
+flush.ms                              100            DEFAULT_CONFIG
+initial.retention.local.target.bytes  -1             DEFAULT_CONFIG
+initial.retention.local.target.ms     -1             DEFAULT_CONFIG
+max.compaction.lag.ms                 9223372036854  DEFAULT_CONFIG
+max.message.bytes                     1048576        DEFAULT_CONFIG
+message.timestamp.after.max.ms        3600000        DEFAULT_CONFIG
+message.timestamp.before.max.ms       9223372036854  DEFAULT_CONFIG
+message.timestamp.type                CreateTime     DEFAULT_CONFIG
+min.cleanable.dirty.ratio             0.5            DEFAULT_CONFIG
+min.compaction.lag.ms                 0              DEFAULT_CONFIG
+redpanda.iceberg.mode                 disabled       DEFAULT_CONFIG
+redpanda.leaders.preference           none           DEFAULT_CONFIG
+redpanda.remote.allowgaps             false          DEFAULT_CONFIG
+redpanda.remote.delete                true           DEFAULT_CONFIG
+redpanda.remote.read                  false          DEFAULT_CONFIG
+redpanda.remote.write                 false          DEFAULT_CONFIG
+redpanda.schema.registry.context      .              DEFAULT_CONFIG
+redpanda.storage.mode                 unset          DEFAULT_CONFIG
+redpanda.storage.mode.impl            unset          DEFAULT_CONFIG
+retention.bytes                       -1             DEFAULT_CONFIG
+retention.local.target.bytes          -1             DEFAULT_CONFIG
+retention.local.target.ms             86400000       DEFAULT_CONFIG
+retention.ms                          604800000      DEFAULT_CONFIG
+segment.bytes                         134217728      DEFAULT_CONFIG
+segment.ms                            1209600000     DEFAULT_CONFIG
+write.caching                         true           DEFAULT_CONFIG
+$ rpk version
+rpk version: v26.2.3
+Git ref:     3c9fc8dd623e (12-character prefix)
+Build date:  2026 Sep 17 20 21 16 Thu
+OS/Arch:     linux/amd64
+Go version:  go1.26.5
+
+Redpanda Cluster
+  node-0  v26.2.3 - 3c9fc8dd623e (12-character prefix)
+$ ls /opt/spark/jars (kafka, pool2)
+commons-pool2-2.12.1.jar
+kafka-clients-3.9.1.jar
+spark-sql-kafka-0-10_2.13-4.1.3.jar
+spark-token-provider-kafka-0-10_2.13-4.1.3.jar

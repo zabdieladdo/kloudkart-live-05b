@@ -22,6 +22,8 @@ Setup timings from one clean-clone run on this machine, with the Spark image alr
 
 Clean-clone runs on 20 December, each in a new folder cloned from `main`. Commit `e2640e1` ran steps 1 to 7 and both `run_all.sh` modes and passed, after two workarounds for the `landing/` and `checkpoints/` folders that the README now removes ([record](evidence/pipeline/clean_clone_e2640e1_20261220.md)). Commit `ec67017` ran steps 1 to 6 and `run_all.sh check` and passed with no workaround except the folder name in the `cd` line ([record](evidence/pipeline/clean_clone_ec67017_20261220.md)). Neither run covered step 8, the alert profile or a cold image build, and the second did not repeat step 7. Commits after `ec67017` change documentation and evidence only, except for hygiene fixes in three test scripts: a timestamped test database name and named mail settings in `tests/check_completed_alert.sh`, a rate variable in `tests/check_runbook_pair.sh`, and a comment in `tests/check_benchmark_guards.sh`. I re-ran those three tests in the original checkout and all passed, including the alert test with the alerts profile ([result](evidence/pipeline/hygiene_rerun_20261220.txt)). That re-run was not a clean clone.
 
+The queue-swap stretch (section "Stretch: queue swap") ran on 20 December in the original checkout, not in a clean clone, with the broker started for those runs only and stopped afterwards ([evidence index](evidence/kafka/README.md)).
+
 To check the monitor, run `python3 evidence/alert/rule_check.py` offline. With db, spark and Mailpit running, use `bash tests/check_completed_alert.sh`. The [completed-file test](evidence/alert/completed_alert_20261218T105455Z.txt) used synthetic timestamps. A 35 s ledger delay triggered an email with zero files waiting. Two healthy checks cleared it. The [offline test](evidence/alert/rule_regression_20261218T105455Z.txt) covers retries and read failures. A ledger timestamp is recorded just before commit, so it can underestimate time to visibility.
 
 ## Versions and limits
@@ -33,7 +35,7 @@ To check the monitor, run `python3 evidence/alert/rule_check.py` offline. With d
 | PostgreSQL (`postgres:16`) | 16 (the server measured here was 16.16) | none set by the supplied compose |
 | Mail catcher (alerts profile, `axllent/mailpit:v1.31.3`) | 1.31.3 | 0.5 CPU / 256 MB |
 
-The supplied compose also defines a Redpanda service (`redpandadata/redpanda:v26.2.3`, 1 CPU / 1.5 GB) under the `kafka` profile, for the stretch task. It is not started and nothing here uses it.
+The supplied compose also defines a Redpanda service (`redpandadata/redpanda:v26.2.3`, 1 CPU / 1.5 GB) under the `kafka` profile, for the stretch task. Only the queue-swap stretch uses it (section "Stretch: queue swap"); the folder path and every measurement ran with it stopped.
 
 **Supplied compose file, unchanged.** The supplied `docker-compose.yml` uses the floating tag `postgres:16` and publishes the PostgreSQL, Spark UI and Mailpit ports on all network interfaces. I left both as supplied. It is meant for a single local machine, so do not run it on a shared or public network: the database password is the only protection. For any other deployment, pin the full image tag and publish the ports on `127.0.0.1` only. On 20 Dec 2026 the local `postgres:16` image was PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1), created 2026-12-16, digest `sha256:a58e0deb74f7f4e9241cabc21dc18b9ba9d1e6d311fe099edbfd52fc8692c811`, read with `docker image inspect`. I did not record the digest during earlier runs, so I cannot show that every run used this exact image. To pin it in your own copy of the compose file, use `postgres:16.16` or that digest.
 
@@ -53,6 +55,7 @@ Documentation is pinned to these versions:
 
 - [Spark 4.1.3 Structured Streaming](https://spark.apache.org/docs/4.1.3/structured-streaming-programming-guide.html)
 - [PostgreSQL 16](https://www.postgresql.org/docs/16/index.html)
+- [Spark 4.1.3 Kafka integration](https://spark.apache.org/docs/4.1.3/streaming/structured-streaming-kafka-integration.html) and [Redpanda 26.2 topic properties](https://docs.redpanda.com/streaming/26.2/reference/properties/topic-properties/), for the stretch only
 
 ## What you need
 
@@ -214,10 +217,29 @@ A load probe that times out waiting for visibility is evidence of a breached tar
 | Drill 2 rehearsal only | `evidence/runbook/drill2_example/`. Use the runbook to prepare the assigned change separately. |
 | Data diagnosis | `data_findings.md` |
 | Latency report | `latency_report.md` |
-| Decisions | [Writes](decisions/ADR-001-postgresql-writes.md), [duplicates](decisions/ADR-002-duplicate-safety.md), [late data](decisions/ADR-003-late-data.md), [sizing](decisions/ADR-004-is-spark-justified.md) |
+| Decisions | [Writes](decisions/ADR-001-postgresql-writes.md), [duplicates](decisions/ADR-002-duplicate-safety.md), [late data](decisions/ADR-003-late-data.md), [sizing](decisions/ADR-004-is-spark-justified.md), [queue swap](decisions/ADR-005-queue-swap.md) |
+| Queue-swap stretch: entry point, proof runner, evidence | `jobs/stream_events_kafka.py`, `tools/kafka_proofs.sh`, `evidence/kafka/` |
 | Improvement beyond the brief | `improvement.md` |
 | Memo to the client | `client_memo.md` |
 | Raw evidence, UTC-stamped | `evidence/<topic>/` |
+
+## Stretch: queue swap
+
+Optional, not needed for anything above. `jobs/stream_events_kafka.py` reads the `shopper-events` topic and passes each message to the same parsing, routing and transactional write as `jobs/stream_events.py`, which it imports unchanged. The decision and the results are in [ADR-005](decisions/ADR-005-queue-swap.md); every proof is listed in the [evidence index](evidence/kafka/README.md).
+
+The generator needs a Kafka client on the host for `--sink kafka`. It is kept out of `requirements-dev.txt`: `python3 -m pip install -r requirements-kafka.txt` inside `.venv`.
+
+Stop every Spark job first (runbook A5): the proofs never run two jobs at once.
+
+```bash
+docker compose --profile kafka up -d --no-deps redpanda
+docker compose --profile kafka exec redpanda rpk topic create shopper-events -p 3
+python3 event_generator.py --cohort cohort_1 --out ./landing_kafka_src --minutes 3
+bash tools/kafka_proofs.sh k1-publish     # then: k0, k2, kdiff, k2-live, k3, k4-topic, stop, k4-folder, k5a, k5b, k6, k7, k2-truth
+docker compose --profile kafka stop redpanda
+```
+
+`k2-truth` reconciles a live run with the generator's truth manifest (`--emit-truth PATH`, an option the generator's `--help` does not list); the manifest is written outside the repository. Each step refuses to reuse a database or folder that already exists, and writes `evidence/kafka/<step>_<UTC>.txt`. The job alone, once the broker and a database with the tables (step 3) exist: `docker compose exec -e PGDATABASE=<database> spark spark-submit /opt/kloudkart/jobs/stream_events_kafka.py`. Its checkpoint is `stream_events_kafka_<database>`, separate from the folder job's. A new checkpoint starts from the earliest message still on the topic.
 
 ## Fresh pairs
 

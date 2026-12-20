@@ -1,0 +1,2 @@
+# Host only: the supplied generator needs a Kafka client for --sink kafka (the queue-swap stretch).
+kafka-python==3.0.11

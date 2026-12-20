@@ -1,0 +1,16 @@
+# regression 2026-12-20T14:07:38Z
+$ git diff --name-only
+(empty: no tracked file changed)
+$ git status --short
+?? decisions/ADR-005-queue-swap.md
+?? evidence/kafka/
+?? jobs/stream_events_kafka.py
+?? requirements-kafka.txt
+?? tools/kafka_proofs.sh
+$ PATH=.venv/bin:$PATH bash run_all.sh check
+PASS active writer
+PASS run_load propagates database error through tee
+PASS run_latency propagates database error through tee
+RESULT: PASS
+Offline checks passed
+exit=0

@@ -1,0 +1,10 @@
+# file ledger and source line on the topic path, 2026-12-20T14:09:21Z, database kloudkart_kafka
+ ledger_rows | ledger_rows_not_one_line | distinct_sources_stored | stored_rows_line_not_1 |            example            
+-------------+--------------------------+-------------------------+------------------------+-------------------------------
+        9423 |                        0 |                    4648 |                      0 | shopper-events:0:000000000000
+(1 row)
+
+K3 offset arithmetic (from k2_live_run_* 'offsets after' and k3 'offsets of batch'):
+  batch 14: (1460-1377)+(1366-1296)+(1288-1240) = 201 = lines=201 in the restarted log
+  batch 15: (1620-1460)+(1523-1366)+(1407-1288) = 436 = lines=436
+  batch 16: (1773-1620)+(1669-1523)+(1551-1407) = 443 = lines=443

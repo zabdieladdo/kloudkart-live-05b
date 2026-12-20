@@ -1,0 +1,189 @@
+# kdiff, started 2026-12-20T13:56:12Z
+# command: bash tools/kafka_proofs.sh kdiff
+# evidence file: evidence/kafka/kdiff_20261220T135612Z.txt
+raw_events               folder=2263  topic=2263  same=2263  folder_only=0    topic_only=0
+raw_events_event_id      folder=2263  topic=2263  same=2263  folder_only=0    topic_only=0
+scoreboard               folder=100   topic=100   same=100   folder_only=0    topic_only=0
+quarantine_reason_line   folder=24    topic=24    same=24    folder_only=0    topic_only=0
+late_arrivals            folder=74    topic=76    same=0     folder_only=74   topic_only=76
+late_arrivals_event_id   folder=74    topic=76    same=74    folder_only=0    topic_only=2
+## quarantine by reason: folder | topic
+bad_event_time 9 9
+id_reused 2 2
+invalid_purchase_quantity 1 1
+suspected_content_duplicate 10 10
+truncated_row 2 2
+## outcomes in processed_batches: folder | topic
+bad_event_time 9 9
+dup_id 4 4
+dup_quarantined 0 0
+header_line 28 0
+id_reused 2 2
+inserted 2263 2263
+invalid_purchase_quantity 1 1
+missing_event_id 0 0
+suspected_content_duplicate 10 10
+truncated_row 2 2
+unexpected_columns 0 0
+unmapped_value 0 0
+## late_arrivals rows that differ (event_id|delay_seconds|beyond_threshold)
+folder only:
+  e-02606bacb706d|68400|t
+  e-06269ecd4ea26|1380|f
+  e-17aaf8de2951c|1260|f
+  e-199086d2d4ceb|36000|t
+  e-19ab675abd38d|1140|f
+  e-1c0a02e39980c|1440|f
+  e-1c7693239a2e7|840|f
+  e-217155a3f43ef|480|f
+  e-250a8711a72db|600|f
+  e-26409f8c2bad5|1140|f
+  e-2bdddef7dec15|50400|t
+  e-2c26f7d6baab6|1440|f
+  e-34bcfc0b95a57|50400|t
+  e-38bcb0eb0a773|360|f
+  e-396129b0e9739|300|f
+  e-3ab9fda443921|540|f
+  e-3c4cee9b9d914|720|f
+  e-3d523625a82eb|360|f
+  e-3e83e182db508|14400|t
+  e-40cd6735aa3df|1020|f
+  e-42143784c3e6d|720|f
+  e-480820f9d6d7b|540|f
+  e-55a0839ff7be7|100800|t
+  e-586170da6249b|68400|t
+  e-6141369d93c6d|420|f
+  e-65a5bb986c4d8|480|f
+  e-671aab8c981b0|840|f
+  e-68073d56ce46b|1440|f
+  e-6c7657f483fde|600|f
+  e-6e61d34278620|1260|f
+  e-787b5893d38db|900|f
+  e-7cb3f0b9e363b|1140|f
+  e-7d875e12c483e|420|f
+  e-7da492cbcd714|300|f
+  e-7f45edc822447|660|f
+  e-850b436a7168d|1260|f
+  e-87724b55d30f7|300|f
+  e-88adc02b0755c|780|f
+  e-88d6b3620d3c3|18000|t
+  e-8c7a45a0f211d|1440|f
+  e-9210d78e03b45|1200|f
+  e-943c9dd21df14|960|f
+  e-94bdf19c735a2|360|f
+  e-9c5362ed64999|540|f
+  e-a70c1e53d2f2c|780|f
+  e-acba8d2d538b3|1080|f
+  e-afdfe7a3674c5|43200|t
+  e-b85a6186a5e44|600|f
+  e-b98d537384c65|1440|f
+  e-befd5e6b66e5b|50400|t
+  e-bfc04866873f0|660|f
+  e-c08feb022e377|61200|t
+  e-c71b183f63e9b|960|f
+  e-c77ea5646f2f9|540|f
+  e-c8af04edd943c|1320|f
+  e-c8e6c735ef358|68400|t
+  e-ca8664c0fa16b|960|f
+  e-cb26f32f8ba73|1140|f
+  e-cb732e2e0bd56|1080|f
+  e-ce78832d0cea9|960|f
+  e-d04ce696d7a1d|960|f
+  e-d16805562c7e1|960|f
+  e-d22992c1e3749|660|f
+  e-d265fe22b2a14|900|f
+  e-e3145ae7b1f6a|900|f
+  e-e3fca981f7112|1020|f
+  e-e9f6761dd964a|1200|f
+  e-effaa7582e31e|420|f
+  e-f41c0127e1d0e|1080|f
+  e-f7562713d4c93|780|f
+  e-f906de46caa16|1200|f
+  e-faf4344b28a54|1320|f
+  e-fbd4d1aa93ee1|300|f
+  e-fd9b459fabd1f|780|f
+topic only:
+  e-02606bacb706d|68459|t
+  e-06269ecd4ea26|1424|f
+  e-17aaf8de2951c|1371|f
+  e-199086d2d4ceb|36080|t
+  e-19ab675abd38d|1251|f
+  e-1c0a02e39980c|1487|f
+  e-1c7693239a2e7|923|f
+  e-217155a3f43ef|529|f
+  e-22021e34944aa|323|f
+  e-250a8711a72db|693|f
+  e-26409f8c2bad5|1199|f
+  e-2bdddef7dec15|50511|t
+  e-2c26f7d6baab6|1523|f
+  e-34bcfc0b95a57|50449|t
+  e-38bcb0eb0a773|432|f
+  e-396129b0e9739|398|f
+  e-3ab9fda443921|602|f
+  e-3c4cee9b9d914|795|f
+  e-3d523625a82eb|417|f
+  e-3e83e182db508|14511|t
+  e-40cd6735aa3df|1131|f
+  e-42143784c3e6d|790|f
+  e-480820f9d6d7b|594|f
+  e-55a0839ff7be7|100914|t
+  e-586170da6249b|68441|t
+  e-6141369d93c6d|529|f
+  e-65a5bb986c4d8|537|f
+  e-671aab8c981b0|954|f
+  e-68073d56ce46b|1489|f
+  e-6c7657f483fde|685|f
+  e-6e61d34278620|1330|f
+  e-787b5893d38db|1011|f
+  e-7cb3f0b9e363b|1192|f
+  e-7d875e12c483e|534|f
+  e-7da492cbcd714|411|f
+  e-7f45edc822447|722|f
+  e-7fef853d14465|312|f
+  e-850b436a7168d|1317|f
+  e-87724b55d30f7|393|f
+  e-88adc02b0755c|821|f
+  e-88d6b3620d3c3|18103|t
+  e-8c7a45a0f211d|1525|f
+  e-9210d78e03b45|1249|f
+  e-943c9dd21df14|999|f
+  e-94bdf19c735a2|458|f
+  e-9c5362ed64999|587|f
+  e-a70c1e53d2f2c|873|f
+  e-acba8d2d538b3|1165|f
+  e-afdfe7a3674c5|43301|t
+  e-b85a6186a5e44|672|f
+  e-b98d537384c65|1484|f
+  e-befd5e6b66e5b|50501|t
+  e-bfc04866873f0|719|f
+  e-c08feb022e377|61275|t
+  e-c71b183f63e9b|1074|f
+  e-c77ea5646f2f9|623|f
+  e-c8af04edd943c|1408|f
+  e-c8e6c735ef358|68462|t
+  e-ca8664c0fa16b|1025|f
+  e-cb26f32f8ba73|1187|f
+  e-cb732e2e0bd56|1139|f
+  e-ce78832d0cea9|1019|f
+  e-d04ce696d7a1d|1022|f
+  e-d16805562c7e1|1043|f
+  e-d22992c1e3749|769|f
+  e-d265fe22b2a14|944|f
+  e-e3145ae7b1f6a|1001|f
+  e-e3fca981f7112|1067|f
+  e-e9f6761dd964a|1309|f
+  e-effaa7582e31e|485|f
+  e-f41c0127e1d0e|1132|f
+  e-f7562713d4c93|827|f
+  e-f906de46caa16|1278|f
+  e-faf4344b28a54|1405|f
+  e-fbd4d1aa93ee1|398|f
+  e-fd9b459fabd1f|865|f
+## landed_at: topic (message timestamp) minus folder (file modification time), per stored event
+## a difference between two arrival clocks for the same rows, not a latency measurement
+events 2263, seconds min 38.965, mean 77.785, max 114.238
+## docker stats --no-stream at 2026-12-20T13:56:15Z
+NAME                            CPU %     MEM USAGE / LIMIT    MEM %
+kloudkart-live-05b-redpanda-1   0.43%     194.7MiB / 1.5GiB    12.68%
+kloudkart-live-05b-spark-1      1.59%     1.3GiB / 4GiB        32.50%
+kloudkart_analytics             0.24%     73.3MiB / 15.49GiB   0.46%
