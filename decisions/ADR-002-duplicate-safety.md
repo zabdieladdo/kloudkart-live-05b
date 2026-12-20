@@ -55,7 +55,7 @@ Each incoming line receives one outcome according to the first applicable rule:
 
 A repeat of an already quarantined line is recorded as `dup_quarantined` rather than creating another quarantine record.
 
-Test 11 in `evidence/pipeline/tests_20261218T110535Z.txt` exercises a case outside the original sample. Three blank identifiers are quarantined before claiming a signature. The valid purchases p1 and p3 count once each after replay. The second valid ID p2 shares p1’s signature but differs in quantity. It stays available for review. A genuine second purchase could therefore be missed. Finance should resolve these candidates against order records before sign-off.
+Test 11 in `evidence/pipeline/tests_20261218T131816Z.txt` exercises a case outside the original sample. Three blank identifiers are quarantined before claiming a signature. The valid purchases p1 and p3 count once each after replay. The second valid ID p2 shares p1’s signature but differs in quantity. It stays available for review. A genuine second purchase could therefore be missed. Finance should resolve these candidates against order records before sign-off.
 
 The order matters. For example, one of the 12 reused identifiers in the original sample has an unreadable timestamp. It is quarantined as `bad_event_time`, not `id_reused`, because timestamp validation occurs first.
 

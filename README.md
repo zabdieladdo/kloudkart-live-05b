@@ -16,7 +16,7 @@ Read the [findings](data_findings.md), [client memo](client_memo.md), [improveme
 
 Ubuntu on WSL, Python 3.14.4 on the host, Python 3.10.12 in the job container and Ruff 0.17.8. The Dockerfile installs psycopg with the binary package pinned to 3.3.6. The folder generator uses the standard library. The supplied generator remains unchanged.
 
-On 18 December, [12 scenarios and 96 assertions passed](evidence/pipeline/tests_20261218T110535Z.txt). Separately, [17 benchmark checks passed](evidence/benchmark/guards_20261218T111711Z.txt). These are local results. The earlier simulated clean checkout covered 69 assertions.
+On 18 December, [12 scenarios and 96 assertions passed](evidence/pipeline/tests_20261218T131816Z.txt). Separately, [17 benchmark checks passed](evidence/benchmark/guards_20261218T111711Z.txt). These are local results. The earlier simulated clean checkout covered 69 assertions.
 
 To check the monitor, run `python3 evidence/alert/rule_check.py` offline. With db, spark and Mailpit running, use `bash tests/check_completed_alert.sh`. The [completed-file test](evidence/alert/completed_alert_20261218T105455Z.txt) used synthetic timestamps. A 35 s ledger delay triggered an email with zero files waiting. Two healthy checks cleared it. The [offline test](evidence/alert/rule_regression_20261218T105455Z.txt) covers retries and read failures. A ledger timestamp is recorded just before commit, so it can underestimate time to visibility.
 
