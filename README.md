@@ -4,11 +4,11 @@ A streaming job reads the shop's event files as they land, sets bad lines aside 
 
 ## Prerequisites and checks
 
-Use Bash on Ubuntu with Git, Python 3 and Docker Compose. Install the host checker in an activated virtual environment with `python3 -m pip install -r requirements-dev.txt`. The [Spark image](spark/Dockerfile) provides Spark 4.1.3 and psycopg 3.3.6 for the job. The CSV path needs no host Spark installation. The versions the image provides are recorded in `requirements-image.txt`; that file is a record, not something to install on the host.
+Use Bash on Ubuntu with Git, Python 3 and Docker Compose. Install the host checker in a virtual environment: `python3 -m venv .venv && . .venv/bin/activate && python3 -m pip install -r requirements-dev.txt`. Ubuntu refuses a system-wide pip install, so the environment is needed, and `.venv/` is ignored by Git. `bash run_all.sh check` needs it: `ruff: command not found` means the environment is not active. The [Spark image](spark/Dockerfile) provides Spark 4.1.3 and psycopg 3.3.6 for the job. The CSV path needs no host Spark installation. The versions the image provides are recorded in `requirements-image.txt`; that file is a record, not something to install on the host.
 
 Run `bash run_all.sh check` for project lint, shell syntax, fixture integrity, alert rules and benchmark guards. With the services ready and the writer stopped, `bash run_all.sh integration` runs those checks and then the pipeline tests. The supplied event generator is unchanged and can be checked separately with `ruff check event_generator.py` and `ruff format --check event_generator.py`.
 
-For shutdown, follow A5 in the [runbook](runbook.md), stop the separate alert monitor if running, then use `docker compose stop` to retain the data.
+For shutdown, follow A5 in the [runbook](runbook.md), stop the separate alert monitor if running, then use `docker compose stop` to retain the data. After step 6, `docker compose stop` can show the Spark container exiting with code 137: Docker ends it after a 10-second wait. The data is kept.
 
 Read the [findings](data_findings.md), [client memo](client_memo.md), [improvement](improvement.md), [latency report](latency_report.md) and [runbook](runbook.md).
 
@@ -17,6 +17,8 @@ Read the [findings](data_findings.md), [client memo](client_memo.md), [improveme
 Ubuntu on WSL, Python 3.14.4 on the host, Python 3.10.12 in the job container and Ruff 0.17.8. The Dockerfile installs psycopg with the binary package pinned to 3.3.6. The folder generator uses the standard library. The supplied generator remains unchanged.
 
 On 18 December, [12 scenarios and 96 assertions passed](evidence/pipeline/tests_20261218T131816Z.txt). Separately, [17 benchmark checks passed](evidence/benchmark/guards_20261218T111711Z.txt). These are local results. The earlier simulated clean checkout covered 69 assertions.
+
+Setup timings from one clean-clone run on this machine, with the Spark image already built, so not a cold-build time: step 4 about 3 minutes (the feed), step 7 about 6.5 minutes, `bash run_all.sh integration` about 5.5 minutes.
 
 To check the monitor, run `python3 evidence/alert/rule_check.py` offline. With db, spark and Mailpit running, use `bash tests/check_completed_alert.sh`. The [completed-file test](evidence/alert/completed_alert_20261218T105455Z.txt) used synthetic timestamps. A 35 s ledger delay triggered an email with zero files waiting. Two healthy checks cleared it. The [offline test](evidence/alert/rule_regression_20261218T105455Z.txt) covers retries and read failures. A ledger timestamp is recorded just before commit, so it can underestimate time to visibility.
 
@@ -47,7 +49,8 @@ Documentation is pinned to these versions:
 - Linux or WSL, with the repository on the Linux filesystem (not `/mnt/c`).
 - Docker with Compose.
 - `python3` on the host, for the feed generator and the checking tools. Host tools use the standard library only.
-- Ports 5432 (database), 4040 (Spark UI) and, for the alert inbox, 8025 and 1025 free. Stop any other stack that uses them first.
+- Ports 5432 (database) and 4040 (Spark UI) free for steps 1 to 7, and 8025 and 1025 for the alert inbox. Stop any other stack that uses them first.
+- Only one copy of this project can run at a time: the supplied compose gives the database a fixed container name.
 
 ## Reproduce from a fresh clone
 
@@ -56,9 +59,26 @@ Documentation is pinned to these versions:
 ```bash
 cd kloudkart-live-05b          # the repository folder, from git clone or the submitted archive
 cp .env.example .env
+mkdir -p landing checkpoints
+chmod a+rwx checkpoints
+```
+
+Create both folders now, before the first `docker compose up`. If Docker creates them it makes them owned by root: the generator then cannot write to `landing/` and the job cannot write to `checkpoints/`. The job runs as a non-root user inside the container and writes to `checkpoints/`, which is why that folder must be writable. Both folders are ignored by Git.
+
+If you already ran `docker compose up` without these folders, they belong to root. Fix them from inside the container (the same fix as in the clean-clone run):
+
+```bash
+docker compose exec -T -u root spark chown "$(id -u):$(id -g)" /opt/kloudkart/landing
+docker compose exec -T -u root spark chown 185:185 /opt/kloudkart/checkpoints
 ```
 
 Open `.env` in an editor and set `POSTGRES_PASSWORD` and `PGPASSWORD` to the same value of your choice. `.env` is ignored by Git (`git check-ignore -v .env` shows the rule). Never commit it, paste it, or put the value in code. The code reads credentials from the `PG*` environment variables only.
+
+To set both without opening an editor or printing the value:
+
+```bash
+pw=$(openssl rand -hex 16); sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$pw/; s/^PGPASSWORD=.*/PGPASSWORD=$pw/" .env; unset pw
+```
 
 ### 2. Start the stack
 
@@ -97,6 +117,8 @@ grep -E '^(started|batch)' "$LOG" | tail -3
 
 This is the same as runbook blocks A1 to A4. The job reads `./landing` every 5 s. Landed files are read-only evidence: never edit, rename or delete them.
 
+The feed takes 3 minutes. A working job prints `started:` and `batch N:` lines. If the last command prints nothing, the job did not start: run `tail -5 "$LOG"`. An `exit=1` with a permission error means the folders in step 1 were not created first.
+
 ### 5. Prove the numbers
 
 Wait about 15 seconds after the feed stops, so the job has read the last files. Run this with the job idle (no file landing). It compares every stored row with an independent reading of the files and exits 1 on any difference:
@@ -104,6 +126,8 @@ Wait about 15 seconds after the feed stops, so the job has read the last files. 
 ```bash
 python3 -I tools/oracle.py ./landing --lines | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py
 ```
+
+Success is `RESULT: PASS` and exit code 0. In the clean-clone run the 3-minute feed gave 4632 raw events, 60 quarantine rows and 157 late arrivals. Another run may differ.
 
 ### 6. Stop the job
 
@@ -116,6 +140,8 @@ docker compose exec -T spark pkill -TERM -f '^python3 .*stream_events.py'
 ```bash
 bash tests/run_pipeline_tests.sh
 ```
+
+The suite takes about 6.5 minutes. Its output contains three `RESULT: FAIL` lines, all in test 4: it changes stored rows on purpose to show that reconcile notices. The run passed if the last line is `RESULT: PASS`.
 
 The suite runs 12 tests on a throwaway database and copies of the files, then removes them:
 
@@ -144,7 +170,7 @@ Figures that depend on arrival times are compared job against oracle under those
 
 Earlier 17 December simulated clean checkout, before Tests 11 and 12: the tracked and new files only, `.env` made from `.env.example`, no `landing/`. Result: `evidence/pipeline/tests_clean_checkout_20261217T075521Z.txt`: RESULT PASS, 69 checks, 0 failures.
 
-The December 16 rehearsal ended with a one-line quarantine mismatch. Later fresh rebuild checks passed. Preserve each instructor drill separately and document one in `postmortem.md` after it occurs.
+[postmortem.md](postmortem.md) records the recovery rehearsals of 16 to 18 December. They were rehearsals, not instructor drills. Preserve each instructor drill separately and add it there after it occurs.
 
 ### 8. Measurements (optional, a few minutes each)
 
@@ -172,6 +198,7 @@ A load probe that times out waiting for visibility is evidence of a breached tar
 | Freshness alert | `tools/freshness_check.py`; start it with runbook block H1 |
 | Single-process engine (comparison only) | `tools/single_process_ingest.py` |
 | On-call guide: start, stop, check, alert, both drills, when a checkpoint may be deleted | `runbook.md` |
+| Recovery rehearsals, 16 to 18 December | `postmortem.md` |
 | Drill 2 rehearsal only | `evidence/runbook/drill2_example/`. Use the runbook to prepare the assigned change separately. |
 | Data diagnosis | `data_findings.md` |
 | Latency report | `latency_report.md` |
