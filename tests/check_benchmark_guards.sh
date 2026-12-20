@@ -15,7 +15,8 @@ expect_failure() {
     echo "PASS $label"
 }
 
-# Only the guarded helper calls below use these simulated responses.
+# Deliberate overrides: tools/benchmark_common.sh defines inlog and sql, and wait_for_writer
+# and wait_for_drain call them by these names. These stubs replace the real helpers for this test only.
 inlog() { grep -q "$1" "$scratch/log"; }
 sql() { echo 12; }
 echo 'started: test' > "$scratch/log"

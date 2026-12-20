@@ -4,12 +4,15 @@
 # Synthetic ledger timestamps exercise the monitor, not Spark throughput.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-readonly database="kk_alert_test_${BASHPID}_${RANDOM}"
+readonly database="kk_alert_test_$(date -u +%Y%m%d_%H%M%S)"
 readonly scratch="/tmp/$database"
 readonly role=kloudkart
+readonly smtp_host=mailpit
+readonly smtp_port=1025
+readonly alert_to=oncall@kloudkart.example
 admin() { docker compose exec -T db psql -XqAt -v ON_ERROR_STOP=1 -U "$role" -d kloudkart "$@"; }
 query() { docker compose exec -T db psql -XqAt -v ON_ERROR_STOP=1 -U "$role" -d "$database" "$@"; }
-spark() { docker compose exec -T -e PGDATABASE="$database" -e LANDING_DIR="$scratch" -e SMTP_HOST=mailpit -e SMTP_PORT=1025 -e ALERT_TO=oncall@kloudkart.example spark "$@"; }
+spark() { docker compose exec -T -e PGDATABASE="$database" -e LANDING_DIR="$scratch" -e SMTP_HOST="$smtp_host" -e SMTP_PORT="$smtp_port" -e ALERT_TO="$alert_to" spark "$@"; }
 cleanup() {
     spark rm -rf -- "$scratch" || echo "Check leftover scratch folder $scratch" >&2
     admin -c "DROP DATABASE $database" || echo "Check leftover database $database" >&2
