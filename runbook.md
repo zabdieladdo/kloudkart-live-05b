@@ -359,10 +359,10 @@ docker compose exec -T spark pgrep -af '[s]tream_events.py|[p]yspark' || echo "N
 1. **Write down the UTC time.** Run A1, then A5. Files keep landing and wait.
 2. **Write the new rule as SQL.** This example counts per 5 minutes. Change the lines marked `RULE`. Keep the column names so that readers' queries still work. Create the directory with `mkdir -p drills` before saving both files. The examples below apply only to additive event counts.
 
-`drills/006_scoreboard_v2.sql` (not in `sql/`: A3 runs every `sql/0*.sql`, so a file there would run on the next A3 or on any new database)
+Create `drills/scoreboard_v2_build.sql` from this block (it is not in the repository, and not in `sql/`: A3 runs every `sql/0*.sql`, so a file there would run on the next A3 or on any new database)
 
 ```sql
--- 006
+-- scoreboard_v2_build
 \set ON_ERROR_STOP on
 SELECT to_regclass('scoreboard_v1') IS NULL AS migration_required \gset
 \if :migration_required
@@ -383,10 +383,10 @@ COMMIT;
 \endif
 ```
 
-`drills/007_scoreboard_switch.sql`
+Create `drills/scoreboard_v2_switch.sql` from this block (not in the repository).
 
 ```sql
--- 007
+-- scoreboard_v2_switch
 \set ON_ERROR_STOP on
 SELECT to_regclass('scoreboard_v1') IS NULL AS migration_required \gset
 BEGIN;
@@ -417,7 +417,7 @@ COMMIT;
 ```bash
 # E1
 mkdir -p drills
-db -q -f - < drills/006_scoreboard_v2.sql
+db -q -f - < drills/scoreboard_v2_build.sql
 db <<'SQL'
 \echo 'total in v2, in the old scoreboard, in raw_events: all three must match'
 SELECT (SELECT sum(n) FROM scoreboard_v2) AS v2, (SELECT sum(n) FROM scoreboard) AS old, (SELECT count(*) FROM raw_events) AS raw;
@@ -437,7 +437,7 @@ SQL
 
 ```bash
 # E2
-db -q -f - < drills/007_scoreboard_switch.sql && echo "switched at $(date -u +%FT%TZ)"
+db -q -f - < drills/scoreboard_v2_switch.sql && echo "switched at $(date -u +%FT%TZ)"
 ```
 
 6. **Prove no gap and no double count.** When the job has caught up, run P0, wait for catch-up, then A5, P2 and E3. Confirm the new writer processes fresh files after the switch. Resume with A4 only after every check passes.

@@ -9,6 +9,7 @@
 # TEST 6 kills the job with SIGKILL twice over: inside the routing transaction, and after that
 # transaction but before Spark recorded the batch (produced by removing the test checkpoint's last commit).
 # Output: evidence/pipeline/tests_<UTC>.txt. Exit code 1 if any test fails.
+# No -e on purpose: every test runs and each failure is counted; the script exits 1 at the end if any check failed.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONDONTWRITEBYTECODE=1

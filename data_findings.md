@@ -268,7 +268,7 @@ Counted events by category. The category comes from the product when the product
 
 ### Follow-up validation outside the original sample
 
-On 18 December, Test 11 verified that empty and whitespace-only IDs go to quarantine before duplicate checks. Test 12 verified that all 12 synthetic purchases count, including eight with unusable prices. Both engines preserved overflow text and converted two valid pesewa amounts. These are synthetic cases and add no rows to the original 4,776-line diagnosis. Evidence is in `evidence/pipeline/tests_20261218T110535Z.txt`.
+On 18 December, Test 11 verified that empty and whitespace-only IDs go to quarantine before duplicate checks. Test 12 verified that all 12 synthetic purchases count, including eight with unusable prices. Both engines preserved overflow text and converted two valid pesewa amounts. These are synthetic cases and add no rows to the original 4,776-line diagnosis. Evidence is in `evidence/pipeline/tests_20261218T131816Z.txt`.
 
 ### F-12: Some prices are formatted text or missing — Severity: Low
 

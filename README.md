@@ -10,13 +10,13 @@ Run `bash run_all.sh check` for project lint, shell syntax, fixture integrity, a
 
 For shutdown, follow A5 in the [runbook](runbook.md), stop the separate alert monitor if running, then use `docker compose stop` to retain the data.
 
-Read the [findings](data_findings.md), [client memo](client_memo.md), [improvement](improvement.md) and [latency report](latency_report.md).
+Read the [findings](data_findings.md), [client memo](client_memo.md), [improvement](improvement.md), [latency report](latency_report.md) and [runbook](runbook.md).
 
 ## Tested on
 
 Ubuntu on WSL, Python 3.14.4 on the host, Python 3.10.12 in the job container and Ruff 0.17.8. The Dockerfile installs psycopg with the binary package pinned to 3.3.6. The folder generator uses the standard library. The supplied generator remains unchanged.
 
-On 18 December, [12 scenarios and 96 assertions passed](evidence/pipeline/tests_20261218T110535Z.txt). Separately, [17 benchmark checks passed](evidence/benchmark/guards_20261218T111711Z.txt). These are local results. The earlier simulated clean checkout covered 69 assertions.
+On 18 December, [12 scenarios and 96 assertions passed](evidence/pipeline/tests_20261218T131816Z.txt). Separately, [17 benchmark checks passed](evidence/benchmark/guards_20261218T111711Z.txt). These are local results. The earlier simulated clean checkout covered 69 assertions.
 
 To check the monitor, run `python3 evidence/alert/rule_check.py` offline. With db, spark and Mailpit running, use `bash tests/check_completed_alert.sh`. The [completed-file test](evidence/alert/completed_alert_20261218T105455Z.txt) used synthetic timestamps. A 35 s ledger delay triggered an email with zero files waiting. Two healthy checks cleared it. The [offline test](evidence/alert/rule_regression_20261218T105455Z.txt) covers retries and read failures. A ledger timestamp is recorded just before commit, so it can underestimate time to visibility.
 
@@ -26,10 +26,12 @@ To check the monitor, run `python3 evidence/alert/rule_check.py` offline. With d
 |---|---|---|
 | Spark (`spark/Dockerfile`, image `apache/spark:4.1.3-scala2.13-java17-python3-ubuntu`) | 4.1.3, Scala 2.13, Java 17 | container 2 CPU / 4 GB, driver 2 GB (`SPARK_CPUS`, `SPARK_MEM_LIMIT`, `SPARK_DRIVER_MEMORY`) |
 | PostgreSQL JDBC driver | 42.7.13 | |
-| PostgreSQL (`postgres:16`) | 16 | none set by the supplied compose |
+| PostgreSQL (`postgres:16`) | 16 (the server measured here was 16.16) | none set by the supplied compose |
 | Mail catcher (alerts profile, `axllent/mailpit:v1.31.3`) | 1.31.3 | 0.5 CPU / 256 MB |
 
 The supplied compose also defines a Redpanda service (`redpandadata/redpanda:v26.2.3`, 1 CPU / 1.5 GB) under the `kafka` profile, for the stretch task. It is not started and nothing here uses it.
+
+**Supplied compose file, unchanged.** The supplied `docker-compose.yml` uses the floating tag `postgres:16` and publishes the PostgreSQL, Spark UI and Mailpit ports on all network interfaces. I left both as supplied. It is meant for a single local machine, so do not run it on a shared or public network: the database password is the only protection. For any other deployment, pin the full image tag and publish the ports on `127.0.0.1` only.
 
 The limits are the supplied ones. Changing one needs an ADR and a note in `latency_report.md`.
 
@@ -43,7 +45,7 @@ Documentation is pinned to these versions:
 - Linux or WSL, with the repository on the Linux filesystem (not `/mnt/c`).
 - Docker with Compose.
 - `python3` on the host, for the feed generator and the checking tools. Host tools use the standard library only.
-- Port 4040 free for the Spark UI. Stop any other stack that uses it first.
+- Ports 5432 (database), 4040 (Spark UI) and, for the alert inbox, 8025 and 1025 free. Stop any other stack that uses them first.
 
 ## Reproduce from a fresh clone
 
@@ -76,11 +78,11 @@ docker compose ps            # db and spark running
 | `sql/005_ingested_files.sql` | The file ledger that the alert reads |
 | `sql/006_missing_event_id.sql` | Missing-ID counter and reconciliation view |
 
-Stop writers before applying 006. Check existing raw IDs first with the read-only query in the migration. If it returns rows, preserve the old database and replay retained inputs into a fresh pair for comparison before cutover. The migration leaves history untouched. Empty IDs and IDs made entirely of ASCII whitespace go to quarantine before they can claim a content signature. The existing policy still holds a second ID with the same session, product, event type and second for review, even when quantities differ. Confirm genuine repeat purchases with Finance.
-
 ```bash
 for f in sql/0*.sql; do docker compose exec -T db psql -U kloudkart -d kloudkart -v ON_ERROR_STOP=1 -q -f - < "$f"; done
 ```
+
+**Upgrading a database that already holds data.** Stop writers before applying 006. Check existing raw IDs first with the read-only query in the migration. If it returns rows, preserve the old database and replay retained inputs into a fresh pair for comparison before cutover. The migration leaves history untouched. Empty IDs and IDs made entirely of ASCII whitespace go to quarantine before they can claim a content signature. The existing policy still holds a second ID with the same session, product, event type and second for review, even when quantities differ. Confirm genuine repeat purchases with Finance.
 
 ### 4. Start the job, then the feed
 
@@ -115,18 +117,20 @@ bash tests/run_pipeline_tests.sh
 
 The suite runs 12 tests on a throwaway database and copies of the files, then removes them:
 
-- one batch against the oracle;
-- batches of 7;
-- a failure after staging;
-- reconcile catching wrong rows;
-- a clean stop and a hard kill;
-- the first file to land winning a reused id;
-- the column-width rule;
-- the single-process engine;
-- an unknown event type.
-- blank purchase IDs, valid same-second purchases and replay under a new filename.
+1. one batch against the oracle;
+2. batches of 7 files;
+3. a failure after staging;
+4. reconcile catching wrong rows;
+5. a clean stop;
+6. a hard kill and restart;
+7. the first file to land winning a reused ID;
+8. the column-width rule;
+9. the single-process engine against Spark;
+10. an unknown event type;
+11. blank purchase IDs, valid same-second purchases and replay under a new filename;
+12. price precision and conversion in both engines.
 
-- Test 12 checks the same 12 synthetic purchases in both engines. Prices are parsed at four decimal places, converted from pesewas when applicable, then rounded half up to two places. A price outside the positive numeric(12,2) range or an unsupported currency leaves the original text and a flagged NULL. The purchase still counts. Report the missing price count before using a sales total.
+Test 12 checks the same 12 synthetic purchases in both engines. Prices are parsed at four decimal places, converted from pesewas when applicable, then rounded half up to two places. A price outside the positive numeric(12,2) range or an unsupported currency leaves the original text and a flagged NULL. The purchase still counts. Report the missing price count before using a sales total.
 
 Output: `evidence/pipeline/tests_<UTC>.txt`. Exit code 1 if any check fails.
 
@@ -142,10 +146,9 @@ The December 16 rehearsal ended with a one-line quarantine mismatch. Later fresh
 
 ### 8. Measurements (optional, a few minutes each)
 
-Run `bash tests/check_benchmark_guards.sh` for offline checks. Benchmarks need Bash, flock, an idle Spark service and a running database. Run one at a time. The latency and load scripts switch the Spark service to a fresh folder and database, then restore Compose defaults. Stop writers first. Keep the baseline configuration in .env. Set KK_COHORT to override cohort_1 and KK_DB_ROLE or KK_ADMIN_DB to override the default kloudkart admin connection. The writer still uses the configured PG variables.
+Run `bash tests/check_benchmark_guards.sh` for offline checks. Benchmarks need Bash, flock, an idle Spark service and a running database. Run one at a time. The latency and load scripts switch the Spark service to a fresh folder and database, then restore Compose defaults. Stop writers first. Keep the baseline configuration in `.env`. Set `KK_COHORT` to override `cohort_1` and `KK_DB_ROLE` or `KK_ADMIN_DB` to override the default `kloudkart` admin connection. The writer still uses the configured PG variables.
 
 A load probe that times out waiting for visibility is evidence of a breached target. Inspect the probe log and the reported lower bound. An unexpected probe failure, writer exit, drain timeout or reconciliation failure invalidates a run. Check the command exit status before using any summary.
-
 
 | Command | What it measures | Evidence |
 |---|---|---|

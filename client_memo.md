@@ -1,6 +1,6 @@
 # Can we use the live scoreboard for the fashion sale?
 
-**To Nana Adjei, Head of Operations**
+**To Nana Adjei, Head of Operations**  
 **From Zabdiel Addo · 18 December 2026**
 
 **Use the scoreboard for the trial, with a freshness check before each decision.** Have the analyst compare views, cart additions and purchases by category each minute. If cart additions rise while purchases stay flat, check whether shoppers can complete payment before changing the discount. The counts alone cannot tell us why shoppers stopped.
@@ -13,9 +13,18 @@
 
 ## Are we paying for the right size?
 
-The current system has more capacity than today’s traffic requires. At three times normal traffic, the slowest of ten checks took 6.25 seconds on the current system and 4.75 seconds on a smaller alternative. Both beat the 30-second target. Each test ran for three minutes with two processor cores and 4 GB of memory for processing. The database had no resource limit. We have yet to verify a full sale or a full trading day.
+The current system has more capacity than today’s traffic requires. At today’s traffic, new events normally appear in about four seconds, and the slowest test, a cold start, took 9.25 seconds. At three times normal traffic, the slowest of ten checks took 6.25 seconds on the current system and 4.75 seconds on a smaller alternative. Both beat the 30-second target. Each test ran for three minutes with two processor cores and 4 GB of memory for processing. The database had no resource limit.
 
 Keep the current system for the trial. Consider switching after the smaller option passes interruption and recovery tests. We also reduced processing time for a backlog of 200 files from about 38 seconds to 9 seconds once processing was underway. Restart time is additional.
+
+## What I could not verify
+
+- **Agreement with Finance.** No Finance total was available to compare with our purchase count.
+- **What “checkout” means.** The 21 checkout events are counted separately until it is defined.
+- **Product categories.** No authoritative product list was supplied.
+- **A full sale or trading day.** Every test ran for minutes.
+- **Recovery from a surprise failure.** Recovery has been rehearsed, but not yet tested in an unannounced drill.
+- **A different feed arrangement.** I did not test replacing the current file feed with a message queue.
 
 ## Before the sale
 
