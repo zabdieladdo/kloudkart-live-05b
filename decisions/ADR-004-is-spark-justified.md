@@ -1,12 +1,12 @@
-# Is Spark justified at this volume?
-
-ADR-004 · Reviewed 18 December 2026
+# ADR-004: Spark is not justified at this volume; keep it for the trial because the lab requires it
 
 - **Status:** Accepted
 - **Date:** 2026-12-17
 - **Decision owner:** Zabdiel Addo
 
 ## Context
+
+Reviewed on 18 December 2026, when the direct test of projected growth (below) was added.
 
 The brief asks whether this job needs Spark at all (Brief fact). The normal feed delivers about 26 rows a second (Observed, `evidence/load/summary_table_20261217T052329Z.md`). The brief asks for the system to be driven past tripling, and past a flash sale on top of that. A flash sale roughly doubles traffic (generator help text), so that is about 6 times the normal rate, or 156 rows a second.
 
@@ -33,7 +33,7 @@ The [17 December rate table](../evidence/load/summary_brief_20261217T070346Z.md)
 
 Memory peaks: Spark 1,174 to 1,658 MiB, single process 22 to 25 MiB, PostgreSQL up to 1,684 MiB. The 17 December steps are in [L]. The 18 December comparison follows below.
 
-## Direct test of projected growth
+### Direct test of projected growth
 
 On 18 December each engine ran for three minutes with 2 CPUs and 4 GB. PostgreSQL had no CPU or memory cap. Both generators delivered 78 rows/s. Physical landed rates include headers and canaries. Each run used a fresh folder and database.
 
@@ -46,7 +46,7 @@ On 18 December each engine ran for three minutes with 2 CPUs and 4 GB. PostgreSQ
 | Drain time | 0.8 s | 0.8 s |
 | Physical lines / accepted events | 14,462 / 13,895 | 14,462 / 13,860 |
 
-### Why the accepted event counts differ
+#### Why the accepted event counts differ
 
 Both runs processed 191 files and 14,462 physical lines. Spark accepted 13,895 events and the single process accepted 13,860. Both reconciled with zero unaccounted lines.
 
@@ -56,9 +56,9 @@ Every changed outcome occurred at a corresponding position where only the timest
 
 Both runs accepted 345 of 353 purchase candidates. Each recorded five duplicate IDs, one reused ID, one invalid timestamp and one invalid quantity.
 
-**Decision:** Use these runs for capacity comparisons and shared-input integration tests for processing equivalence. Finance reconciliation remains unverified.
+**How to use these runs:** use them for capacity comparisons and shared-input integration tests for processing equivalence. Finance reconciliation remains unverified.
 
-**Residual risk:** Genuine repeated actions within the same second may be quarantined as suspected duplicates.
+**Residual risk:** genuine repeated actions within the same second may be quarantined as suspected duplicates.
 
 **Evidence:** evidence/benchmark/triple_volume_comparison_20261218T114607Z.txt
 
@@ -66,15 +66,11 @@ Sources are `evidence/load/spark_78_20261218T111948Z.txt` and `evidence/load/sin
 
 ## Decision
 
-**No.** A single process met the freshness target at today’s rate and at three times that rate. At 78 rows/s it used about 98% less peak job-container memory. It had four files waiting when the feed stopped and cleared them within the measured 0.8 s drain. For a new deployment I would use the simpler service with a five-second polling interval, a durable file ledger, transactional writes, automatic restart, reconciliation and freshness monitoring. Polling once per minute can leave a newly landed file waiting longer than 30 seconds before processing even starts.
+**No.** A single process met the freshness target at today's rate and at three times that rate, so volume does not justify Spark. I keep Spark as the delivered pipeline because the lab requires it, and its checkpoint gives a replayable file source. The duplicate safety does not depend on the checkpoint. It comes from the batch and ingested-file tables and `ON CONFLICT` (ADR-001, ADR-002).
 
-Keep the tested streaming service for the trial until the simpler service passes equivalent incident recovery and sustained-load tests.
+At 78 rows/s the single process used about 98% less peak job-container memory. It had four files waiting when the feed stopped and cleared them within the measured 0.8 s drain. For a new deployment I would use the simpler service with a five-second polling interval, a durable file ledger, transactional writes, automatic restart, reconciliation and freshness monitoring. Polling once per minute can leave a newly landed file waiting longer than 30 seconds before processing even starts. Keep the tested streaming service for the trial until the simpler service passes equivalent incident recovery and sustained-load tests.
 
-I keep Spark as the delivered pipeline because the lab requires it, and its checkpoint gives a replayable file source. The duplicate safety does not depend on the checkpoint. It comes from the batch and ingested-file tables and `ON CONFLICT` (ADR-001, ADR-002).
-
-**When to reconsider.** No tested rate established a performance advantage for Spark. The first measured Spark miss was at 3,328 rows/s. The single process passed there and missed at 6,656 rows/s. These points bound failures on this machine. They do not identify the exact crossover or prove what extra capacity would buy. Reassess above 1,664 sustained rows/s and test distributed processing if one reader becomes the bottleneck while the database has headroom.
-
-**Queue decision, 18 December 2026.** Keep the folder feed for the trial. Revisit a queue if producers need independent buffering, multiple consumers or controlled replay. Require equivalent replay and recovery evidence before changing sources. The optional queue implementation was outside this test.
+**Queue decision, 18 December 2026.** Keep the folder feed for the trial. Revisit a queue if producers need independent buffering, multiple consumers or controlled replay. Require equivalent replay and recovery evidence before changing sources. The optional queue implementation was outside this test. It was tested separately on 20 December 2026: see [ADR-005](ADR-005-queue-swap.md).
 
 ## Alternatives considered
 
@@ -82,23 +78,23 @@ I keep Spark as the delivered pipeline because the lab requires it, and its chec
 
 - **How it would work:** the current job, with its checkpoint and micro-batches.
 - **Why it is attractive:** it is what the course teaches. It scales to more machines if the feed ever outgrows one, and it comes with a checkpoint and a UI.
-- **Why rejected as the client recommendation:** the worst canary took longer and memory use was higher at every measured rate. The JVM takes 8 s to start, and the 2 cores were nearly full at 128 times the normal rate. Its checkpoint is a second record that must agree with the database (runbook section 8).
+- **Why rejected:** as the client recommendation, the worst canary took longer and memory use was higher at every measured rate. The JVM takes 8 s to start, and the 2 cores were nearly full at 128 times the normal rate. Its checkpoint is a second record that must agree with the database (runbook section 8).
 
 ### Alternative B: a single plain Python process
 
 - **How it would work:** `tools/single_process_ingest.py`, run as a service.
 - **Why it is attractive:** faster at every step, 22–25 MiB peak memory, no checkpoint. Its record of read files is in the same transaction as the events, and it uses the same routing code.
-- **Why it is not the delivered pipeline:** the brief requires Spark Structured Streaming. It has only been run in tests and in this load test, never through a drill.
+- **Why rejected:** as the delivered pipeline, because the brief requires Spark Structured Streaming. It has only been run in tests and in this load test, never through a drill.
 
 ## Consequences
 
 - **What this buys:** lower measured memory use with the same routing rules. Operating costs were not measured.
 - **What this costs:** a second program to keep the same as the Spark job. The routing code is shared; the parsing is not.
-- **Cost of a wrong sizing decision.** A promotion could outpace ingestion, leaving the analyst with out-of-date counts. The short tests reconciled after draining. They cannot establish recovery under every failure.
-
-- **What would make me revisit this:** traffic above 64 times today's (1,664 rows/s) for more than a few minutes. Another trigger is a database that holds months of events and gets slower to route into. Not measured: every step started from an empty database.
-
-**When the decision changes.** At 3,328 requested rows/s the single process still met the target while Spark missed it. At 6,656 both missed. No tested rate justified switching to Spark for speed. Above 1,664 sustained rows/s I would repeat the comparison with a populated database and a full promotion window. I would switch for capacity only if Spark met the target and reconciled at a sustained rate where the single process failed.
+- **What it costs the client if I am wrong:** a promotion could outpace ingestion, leaving the analyst with out-of-date counts. The short tests reconciled after draining. They cannot establish recovery under every failure.
+- **What would make me revisit this:**
+  - Traffic above 64 times today's (1,664 rows/s) for more than a few minutes. Another trigger is a database that holds months of events and gets slower to route into. Not measured: every step started from an empty database.
+  - **When to reconsider.** No tested rate established a performance advantage for Spark. The first measured Spark miss was at 3,328 rows/s. The single process passed there and missed at 6,656 rows/s. These points bound failures on this machine. They do not identify the exact crossover or prove what extra capacity would buy. Reassess above 1,664 sustained rows/s and test distributed processing if one reader becomes the bottleneck while the database has headroom.
+  - **When the decision changes.** At 3,328 requested rows/s the single process still met the target while Spark missed it. At 6,656 both missed. No tested rate justified switching to Spark for speed. Above 1,664 sustained rows/s I would repeat the comparison with a populated database and a full promotion window. I would switch for capacity only if Spark met the target and reconciled at a sustained rate where the single process failed.
 
 ## What this survives
 
