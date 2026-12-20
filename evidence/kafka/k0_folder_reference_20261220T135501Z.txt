@@ -1,0 +1,65 @@
+# k0_folder_reference, started 2026-12-20T13:55:01Z
+# command: bash tools/kafka_proofs.sh k0
+# evidence file: evidence/kafka/k0_folder_reference_20261220T135501Z.txt
+## landing_kafka_ref: 30 files, 2319 lines (copied with cp -p from landing_kafka_src)
+created kloudkart_kafka_ref and applied: sql/001_schema.sql sql/002_product_category.sql sql/003_staging.sql sql/004_extra_column.sql sql/005_ingested_files.sql sql/006_missing_event_id.sql 
+$ PGDATABASE=kloudkart_kafka_ref LANDING_DIR=/tmp/kloudkart_kafka_ref_20261220T135501Z/landing spark-submit /opt/kloudkart/jobs/stream_events.py --once
+started: database=kloudkart_kafka_ref checkpoint=/opt/kloudkart/checkpoints/stream_events_kloudkart_kafka_ref query_id=dbb54fc6-5a3e-440b-8fcb-827bb396291a mode=once max_files=1000 spark=4.1.3 master=local[2] shuffle_partitions=2 timezone=UTC ansi=true driver_memory=2g
+batch 0: lines=2319 inserted=2263 set_aside=24 seconds=7.33 began=13:55:11.516491 parse_and_stage=7.153 route_and_store=0.175 commit=0.007
+stopped
+## reconcile (oracle on landing_kafka_ref against kloudkart_kafka_ref)
+1. Batch counts against the oracle
+  OK   header_line: oracle=28 postgres=28
+  OK   truncated_row: oracle=2 postgres=2
+  OK   unexpected_columns: oracle=0 postgres=0
+  OK   missing_event_id: oracle=0 postgres=0
+  OK   bad_event_time: oracle=9 postgres=9
+  OK   unmapped_value: oracle=0 postgres=0
+  OK   invalid_purchase_quantity: oracle=1 postgres=1
+  OK   dup_id: oracle=4 postgres=4
+  OK   id_reused: oracle=2 postgres=2
+  OK   suspected_content_duplicate: oracle=10 postgres=10
+  OK   dup_quarantined: oracle=0 postgres=0
+  OK   inserted: oracle=2263 postgres=2263
+  OK   lines: oracle=2319 postgres=2319 batches=1
+  OK   batches with unaccounted lines: 0
+2. Stored rows against the oracle, line by line
+  OK   raw_events: id, file, line, time, type, category, source, price, quantity, extra value: expected=2263 actual=2263 missing=0 unexpected=0
+  OK   quarantine_events: reason, file, line, hash of the original text: expected=24 actual=24 missing=0 unexpected=0
+3. PostgreSQL against itself
+  OK   scoreboard = raw_events by minute, category, event_type: expected=100 actual=100 missing=0 unexpected=0
+  OK   late_arrivals = raw_events more than 300 s late: expected=74 actual=74 missing=0 unexpected=0
+  OK   quantity is NULL exactly when it is flagged invalid: 0
+  OK   price flags and currency agree with stored values: 0
+  OK   staging is empty: 0
+Scoreboard totals
+  add_to_cart  298
+  checkout     8
+  purchase     50
+  view         1907
+  late_arrivals: logged=74 beyond_threshold=12
+RESULT: PASS
+## reconcile --final-state
+1. Batch counts against the oracle: skipped (--final-state)
+  OK   batches with unaccounted lines: 0
+2. Stored rows against the oracle, line by line
+  OK   raw_events: id, file, line, time, type, category, source, price, quantity, extra value: expected=2263 actual=2263 missing=0 unexpected=0
+  OK   quarantine_events: reason, file, line, hash of the original text: expected=24 actual=24 missing=0 unexpected=0
+3. PostgreSQL against itself
+  OK   scoreboard = raw_events by minute, category, event_type: expected=100 actual=100 missing=0 unexpected=0
+  OK   late_arrivals = raw_events more than 300 s late: expected=74 actual=74 missing=0 unexpected=0
+  OK   quantity is NULL exactly when it is flagged invalid: 0
+  OK   price flags and currency agree with stored values: 0
+  OK   staging is empty: 0
+Scoreboard totals
+  add_to_cart  298
+  checkout     8
+  purchase     50
+  view         1907
+  late_arrivals: logged=74 beyond_threshold=12
+RESULT: PASS
+## docker stats --no-stream at 2026-12-20T13:55:20Z
+NAME                            CPU %     MEM USAGE / LIMIT     MEM %
+kloudkart-live-05b-redpanda-1   0.46%     194.5MiB / 1.5GiB     12.66%
+kloudkart-live-05b-spark-1      0.00%     2.848MiB / 4GiB       0.07%
+kloudkart_analytics             0.02%     60.98MiB / 15.49GiB   0.38%

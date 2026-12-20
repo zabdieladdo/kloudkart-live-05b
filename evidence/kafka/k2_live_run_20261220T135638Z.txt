@@ -1,0 +1,57 @@
+# k2_live_run, started 2026-12-20T13:56:38Z
+# command: bash tools/kafka_proofs.sh k2-live 1
+# evidence file: evidence/kafka/k2_live_run_20261220T135638Z.txt
+## offsets before
+0 0 782
+1 0 756
+2 0 753
+## query 98fefb07-cf48-4b56-923f-9910828a8d86 had accounted 2291 lines
+
+20 file(s), 1622 row(s) written.
+Row counts are per file as written. What reaches your tables is your problem to account for.
+## offsets after
+0 0 1377
+1 0 1296
+2 0 1240
+## published during the live run: 1622 messages
+query 98fefb07-cf48-4b56-923f-9910828a8d86 in kloudkart_kafka: 3913 lines accounted (waited for 3913)
+## lines accounted for the live run: 1622 of 1622 published
+LIVE RECONCILE BY OFFSETS: PASS
+## consumed the live range: 1622 records
+## outcomes for the whole query so far
+outcome bad_event_time 10
+outcome dup_id 10
+outcome dup_quarantined 0
+outcome header_line 0
+outcome id_reused 6
+outcome inserted 3853
+outcome invalid_purchase_quantity 1
+outcome missing_event_id 0
+outcome suspected_content_duplicate 25
+outcome truncated_row 8
+outcome unexpected_columns 0
+outcome unmapped_value 0
+query 98fefb07-cf48-4b56-923f-9910828a8d86 14 3913 3853
+raw_events 3853 51ccf72a0aa7
+scoreboard 161 511acc2153c2 sum_n=3853
+processed_batches 14 lines=3913 inserted=3853 dup_id=10 dup_quarantined=0
+checks 0 batches with unaccounted lines scoreboard total = raw_events, staging rows 0
+batch 0: lines=2291 inserted=2263 set_aside=24 seconds=7.57 began=13:55:37.493550 parse_and_stage=7.327 route_and_store=0.235 commit=0.006
+batch 1: lines=106 inserted=106 set_aside=0 seconds=2.17 began=13:56:40.063314 parse_and_stage=2.138 route_and_store=0.026 commit=0.005
+batch 2: lines=95 inserted=94 set_aside=1 seconds=1.98 began=13:56:45.066806 parse_and_stage=1.957 route_and_store=0.023 commit=0.004
+batch 3: lines=143 inserted=138 set_aside=5 seconds=1.52 began=13:56:50.064357 parse_and_stage=1.481 route_and_store=0.033 commit=0.003
+batch 4: lines=157 inserted=154 set_aside=1 seconds=1.98 began=13:56:55.056691 parse_and_stage=1.946 route_and_store=0.032 commit=0.004
+batch 5: lines=53 inserted=53 set_aside=0 seconds=1.82 began=13:57:00.056328 parse_and_stage=1.794 route_and_store=0.022 commit=0.004
+batch 6: lines=195 inserted=190 set_aside=2 seconds=1.53 began=13:57:05.052508 parse_and_stage=1.493 route_and_store=0.034 commit=0.004
+batch 7: lines=142 inserted=138 set_aside=4 seconds=1.78 began=13:57:10.051642 parse_and_stage=1.746 route_and_store=0.032 commit=0.003
+batch 8: lines=46 inserted=43 set_aside=3 seconds=1.77 began=13:57:15.047954 parse_and_stage=1.737 route_and_store=0.031 commit=0.005
+batch 9: lines=143 inserted=139 set_aside=4 seconds=1.55 began=13:57:20.051120 parse_and_stage=1.520 route_and_store=0.029 commit=0.004
+batch 10: lines=216 inserted=212 set_aside=3 seconds=1.78 began=13:57:25.048494 parse_and_stage=1.718 route_and_store=0.053 commit=0.004
+batch 11: lines=118 inserted=117 set_aside=1 seconds=1.78 began=13:57:30.047244 parse_and_stage=1.737 route_and_store=0.034 commit=0.004
+batch 12: lines=106 inserted=105 set_aside=1 seconds=1.57 began=13:57:35.045522 parse_and_stage=1.540 route_and_store=0.030 commit=0.003
+batch 13: lines=102 inserted=101 set_aside=1 seconds=1.68 began=13:57:40.042175 parse_and_stage=1.648 route_and_store=0.029 commit=0.003
+## docker stats --no-stream at 2026-12-20T13:57:49Z
+NAME                            CPU %     MEM USAGE / LIMIT     MEM %
+kloudkart-live-05b-redpanda-1   0.45%     195.4MiB / 1.5GiB     12.72%
+kloudkart-live-05b-spark-1      1.32%     1.369GiB / 4GiB       34.22%
+kloudkart_analytics             0.15%     74.11MiB / 15.49GiB   0.47%

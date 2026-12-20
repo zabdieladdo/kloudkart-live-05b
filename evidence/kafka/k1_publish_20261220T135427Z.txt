@@ -1,0 +1,77 @@
+ANNOTATION (2026-12-20T13:54:53Z): the publish and offset counts above are valid. The byte check FAILED in the script, not in the data:
+(1) the window files end lines with CRLF and the producer publishes lines without their ending, so lines were compared with a trailing CR;
+(2) cksum was called with bytes in text mode (Python traceback). Fixed in tools/kafka_proofs.sh; re-run without re-publishing as step k1-check (evidence/kafka/k1_byte_check_*.txt).
+
+# k1_publish, started 2026-12-20T13:54:27Z
+# command: bash tools/kafka_proofs.sh k1_publish
+# evidence file: evidence/kafka/k1_publish_20261220T135427Z.txt
+## source folder landing_kafka_src: 60 files, 4776 lines
+## offsets before (partition log_start high_watermark)
+0 0 0
+1 0 0
+2 0 0
+$ .venv/bin/python event_generator.py --cohort cohort_1 --replay ./landing_kafka_src --sink kafka --topic shopper-events
+re-uploading 30 file(s) that already landed once
+  events_000032_20261220T135234.csv  ->  topic shopper-events (86 messages)
+  events_000033_20261220T135237.csv  ->  topic shopper-events (120 messages)
+  events_000034_20261220T135240.csv  ->  topic shopper-events (104 messages)
+  events_000035_20261220T135243.csv  ->  topic shopper-events (41 messages)
+  events_000036_20261220T135246.csv  ->  topic shopper-events (71 messages)
+  events_000037_20261220T135249.csv  ->  topic shopper-events (62 messages)
+  events_000038_20261220T135252.csv  ->  topic shopper-events (79 messages)
+  events_000039_20261220T135255.csv  ->  topic shopper-events (70 messages)
+  events_000040_20261220T135258.csv  ->  topic shopper-events (115 messages)
+  events_000041_20261220T135301.csv  ->  topic shopper-events (44 messages)
+  events_000042_20261220T135304.csv  ->  topic shopper-events (61 messages)
+  events_000043_20261220T135307.csv  ->  topic shopper-events (112 messages)
+  events_000044_20261220T135310.csv  ->  topic shopper-events (82 messages)
+  events_000045_20261220T135313.csv  ->  topic shopper-events (43 messages)
+  events_000046_20261220T135316.csv  ->  topic shopper-events (46 messages)
+  events_000047_20261220T135319.csv  ->  topic shopper-events (86 messages)
+  events_000048_20261220T135322.csv  ->  topic shopper-events (105 messages)
+  events_000049_20261220T135325.csv  ->  topic shopper-events (64 messages)
+  events_000050_20261220T135328.csv  ->  topic shopper-events (117 messages)
+  events_000051_20261220T135331.csv  ->  topic shopper-events (57 messages)
+  events_000052_20261220T135334.csv  ->  topic shopper-events (86 messages)
+  events_000053_20261220T135337.csv  ->  topic shopper-events (86 messages)
+  events_000054_20261220T135340.csv  ->  topic shopper-events (61 messages)
+  events_000055_20261220T135343.csv  ->  topic shopper-events (50 messages)
+  events_000056_20261220T135346.csv  ->  topic shopper-events (47 messages)
+  events_000057_20261220T135349.csv  ->  topic shopper-events (98 messages)
+  events_000058_20261220T135352.csv  ->  topic shopper-events (105 messages)
+  events_000059_20261220T135355.csv  ->  topic shopper-events (87 messages)
+  events_000060_20261220T135358.csv  ->  topic shopper-events (56 messages)
+  events_000061_20261220T135401.csv  ->  topic shopper-events (50 messages)
+## offsets after
+0 0 782
+1 0 756
+2 0 753
+## published per partition (high watermark after minus before)
+partition 0: 0 to 782, 782 messages
+partition 1: 0 to 756, 756 messages
+partition 2: 0 to 753, 753 messages
+sum of (end minus start): 2291
+## consumed into /tmp/kloudkart_kafka_scratch/k1_messages.txt (outside tracked folders): 2291 records
+## timestamp types seen (0 = producer CreateTime, 1 = broker LogAppendTime)
+   2291 0
+window files named by the batch_file header: 30, first events_000032_20261220T135234.csv, last events_000061_20261220T135401.csv
+first-line headers dropped: 28; lines ending in CR: 2291
+lines in the window files (minus first-line headers): 2291
+messages consumed: 2291
+lines with no identical message: 2291; messages with no identical line: 2291
+Traceback (most recent call last):
+  File "<stdin>", line 26, in <module>
+  File "<stdin>", line 25, in ck
+  File "/usr/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 2127, in _communicate
+    self._save_input(input)
+    ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 2213, in _save_input
+    self._input = self._input.encode(self.stdin.encoding,
+                  ^^^^^^^^^^^^^^^^^^
+AttributeError: 'bytes' object has no attribute 'encode'. Did you mean: 'decode'?

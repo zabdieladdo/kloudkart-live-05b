@@ -1,0 +1,54 @@
+# k6_retention, started 2026-12-20T14:07:15Z
+# command: bash tools/kafka_proofs.sh k6
+# evidence file: evidence/kafka/k6_retention_20261220T140715Z.txt
+$ rpk topic describe shopper-events -c
+KEY                                   VALUE          SOURCE
+cleanup.policy                        delete         DEFAULT_CONFIG
+compression.type                      producer       DEFAULT_CONFIG
+delete.retention.ms                   -1             DEFAULT_CONFIG
+flush.bytes                           262144         DEFAULT_CONFIG
+flush.ms                              100            DEFAULT_CONFIG
+initial.retention.local.target.bytes  -1             DEFAULT_CONFIG
+initial.retention.local.target.ms     -1             DEFAULT_CONFIG
+max.compaction.lag.ms                 9223372036854  DEFAULT_CONFIG
+max.message.bytes                     1048576        DEFAULT_CONFIG
+message.timestamp.after.max.ms        3600000        DEFAULT_CONFIG
+message.timestamp.before.max.ms       9223372036854  DEFAULT_CONFIG
+message.timestamp.type                CreateTime     DEFAULT_CONFIG
+min.cleanable.dirty.ratio             0.5            DEFAULT_CONFIG
+min.compaction.lag.ms                 0              DEFAULT_CONFIG
+redpanda.iceberg.mode                 disabled       DEFAULT_CONFIG
+redpanda.leaders.preference           none           DEFAULT_CONFIG
+redpanda.remote.allowgaps             false          DEFAULT_CONFIG
+redpanda.remote.delete                true           DEFAULT_CONFIG
+redpanda.remote.read                  false          DEFAULT_CONFIG
+redpanda.remote.write                 false          DEFAULT_CONFIG
+redpanda.schema.registry.context      .              DEFAULT_CONFIG
+redpanda.storage.mode                 unset          DEFAULT_CONFIG
+redpanda.storage.mode.impl            unset          DEFAULT_CONFIG
+retention.bytes                       -1             DEFAULT_CONFIG
+retention.local.target.bytes          -1             DEFAULT_CONFIG
+retention.local.target.ms             86400000       DEFAULT_CONFIG
+retention.ms                          604800000      DEFAULT_CONFIG
+segment.bytes                         134217728      DEFAULT_CONFIG
+segment.ms                            1209600000     DEFAULT_CONFIG
+write.caching                         true           DEFAULT_CONFIG
+$ rpk cluster config get log_retention_ms
+604800000
+$ rpk cluster config get retention_bytes
+null
+$ rpk cluster config get log_cleanup_policy
+delete
+$ rpk cluster config get retention_local_target_ms_default
+86400000
+$ rpk cluster config get cloud_storage_enabled
+false
+## log start offsets (0 means nothing has been removed by retention)
+0 0 3284
+1 0 3112
+2 0 3027
+## docker stats --no-stream at 2026-12-20T14:07:17Z
+NAME                            CPU %     MEM USAGE / LIMIT     MEM %
+kloudkart-live-05b-redpanda-1   0.44%     197.4MiB / 1.5GiB     12.85%
+kloudkart-live-05b-spark-1      0.00%     10.69MiB / 4GiB       0.26%
+kloudkart_analytics             5.40%     93.74MiB / 15.49GiB   0.59%

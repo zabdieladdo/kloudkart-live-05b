@@ -1,0 +1,51 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/20 13:58:55 INFO SparkContext: Running Spark version 4.1.3
+26/12/20 13:58:55 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/20 13:58:55 INFO SparkContext: Java version 17.0.19+10
+26/12/20 13:58:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/20 13:58:55 INFO ResourceUtils: ==============================================================
+26/12/20 13:58:55 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/20 13:58:55 INFO ResourceUtils: ==============================================================
+26/12/20 13:58:55 INFO SparkContext: Submitted application: kloudkart-stream-events-kafka
+26/12/20 13:58:55 INFO SecurityManager: Changing view acls to: spark
+26/12/20 13:58:55 INFO SecurityManager: Changing modify acls to: spark
+26/12/20 13:58:55 INFO SecurityManager: Changing view acls groups to: spark
+26/12/20 13:58:55 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/20 13:58:55 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/20 13:58:55 INFO Utils: Successfully started service 'sparkDriver' on port 37995.
+26/12/20 13:58:55 INFO SparkEnv: Registering MapOutputTracker
+26/12/20 13:58:55 INFO SparkEnv: Registering BlockManagerMaster
+26/12/20 13:58:55 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/20 13:58:55 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/20 13:58:55 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/20 13:58:55 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-68cacdfa-0626-4e6d-995c-9fcf3d926bc6
+26/12/20 13:58:55 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/20 13:58:55 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/20 13:58:56 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/20 13:58:56 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/20 13:58:56 INFO ResourceProfile: Limiting resource is cpu
+26/12/20 13:58:56 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/20 13:58:56 INFO SecurityManager: Changing view acls to: spark
+26/12/20 13:58:56 INFO SecurityManager: Changing modify acls to: spark
+26/12/20 13:58:56 INFO SecurityManager: Changing view acls groups to: spark
+26/12/20 13:58:56 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/20 13:58:56 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/20 13:58:56 INFO Executor: Starting executor ID driver on host 7003deee22d7
+26/12/20 13:58:56 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/20 13:58:56 INFO Executor: Java version 17.0.19+10
+26/12/20 13:58:56 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/20 13:58:56 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@48abf940 for default.
+26/12/20 13:58:56 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 44733.
+26/12/20 13:58:56 INFO NettyBlockTransferService: Server created on 7003deee22d7:44733
+26/12/20 13:58:56 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/20 13:58:56 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 7003deee22d7, 44733, None)
+26/12/20 13:58:56 INFO BlockManagerMasterEndpoint: Registering block manager 7003deee22d7:44733 with 1048.8 MiB RAM, BlockManagerId(driver, 7003deee22d7, 44733, None)
+26/12/20 13:58:56 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 7003deee22d7, 44733, None)
+26/12/20 13:58:56 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 7003deee22d7, 44733, None)
+26/12/20 13:58:59 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+started: database=kloudkart_kafka checkpoint=/opt/kloudkart/checkpoints/stream_events_kafka_kloudkart_kafka query_id=98fefb07-cf48-4b56-923f-9910828a8d86 topic=shopper-events starting_offsets=earliest max_offsets=none mode=every 5.0 s spark=4.1.3
+26/12/20 13:59:01 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+batch 14: lines=201 inserted=1 set_aside=200 seconds=6.72 began=13:59:00.608441 parse_and_stage=6.687 route_and_store=0.029 commit=0.004
+26/12/20 13:59:07 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7708 milliseconds
+trigger 14: at=2026-12-20T13:58:59.691Z addBatch=7273 commitOffsets=31 getBatch=13 queryPlanning=343 triggerExecution=7673 (ms)

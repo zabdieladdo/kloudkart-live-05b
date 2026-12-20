@@ -1,0 +1,54 @@
+# k2_live_truth, started 2026-12-20T14:35:10Z
+# command: bash tools/kafka_proofs.sh k2-truth 1
+# evidence file: evidence/kafka/k2_live_truth_20261220T143510Z.txt
+$ rpk topic create shopper-events-d7 -p 3
+TOPIC              STATUS
+shopper-events-d7  OK
+created kloudkart_kafka_d7 and applied: sql/001_schema.sql sql/002_product_category.sql sql/003_staging.sql sql/004_extra_column.sql sql/005_ingested_files.sql sql/006_missing_event_id.sql 
+started: database=kloudkart_kafka_d7 checkpoint=/opt/kloudkart/checkpoints/stream_events_kafka_kloudkart_kafka_d7 query_id=f5e09aa8-59e8-4c28-b79b-a27f750ac8b2 topic=shopper-events-d7 starting_offsets=earliest max_offsets=none mode=every 5.0 s spark=4.1.3
+## job log evidence/kafka/kafka_job_kloudkart_kafka_d7_20261220T143512Z.log, query f5e09aa8-59e8-4c28-b79b-a27f750ac8b2, checkpoint stream_events_kafka_kloudkart_kafka_d7
+
+20 file(s), 1622 row(s) written.
+Row counts are per file as written. What reaches your tables is your problem to account for.
+truth manifest -> /tmp/kloudkart_kafka_scratch/d7_truth_20261220T143510Z.json
+## offsets after (partition log_start high_watermark)
+0 0 592
+1 0 543
+2 0 487
+query f5e09aa8-59e8-4c28-b79b-a27f750ac8b2 in kloudkart_kafka_d7: 1622 lines accounted (waited for 1622)
+## manifest /tmp/kloudkart_kafka_scratch/d7_truth_20261220T143510Z.json (outside the repository): 1275564897 2723
+manifest: cohort=cohort_1 batches=20 rows=1622 files[]=20
+shape of files[0]: {'file': 'str', 'rows': 'int', 'header': 'bool', 'extra_column': 'bool'}
+messages published (sum of offset deltas): 1622
+messages consumed: 1622 under 20 batch_file headers
+lines accounted by the job (processed_batches.lines): 1622
+per file (file, rows) against batch_file header counts: 20 files, 0 differ
+D7 RECONCILE WITH TRUTH MANIFEST: PASS
+## the job's checks
+raw_events 1590 e26cc0224161
+scoreboard 88 ed971e7e01c0 sum_n=1590
+quarantine_events 26 0ea08f108631
+late_arrivals 63 4ba744790704
+processed_batches 14 lines=1622 inserted=1590 dup_id=6 dup_quarantined=0
+checks 0 batches with unaccounted lines scoreboard total = raw_events, staging rows 0
+outcome bad_event_time 1
+outcome dup_id 6
+outcome dup_quarantined 0
+outcome header_line 0
+outcome id_reused 4
+outcome inserted 1590
+outcome invalid_purchase_quantity 0
+outcome missing_event_id 0
+outcome suspected_content_duplicate 15
+outcome truncated_row 6
+outcome unexpected_columns 0
+outcome unmapped_value 0
+job stopped at 2026-12-20T14:36:32Z
+## docker stats --no-stream at 2026-12-20T14:36:32Z
+NAME                            CPU %     MEM USAGE / LIMIT     MEM %
+kloudkart-live-05b-redpanda-1   0.52%     197.6MiB / 1.5GiB     12.86%
+kloudkart-live-05b-spark-1      0.00%     11.98MiB / 4GiB       0.29%
+kloudkart_analytics             0.49%     100.5MiB / 15.49GiB   0.63%
+## manifest flags (counts only)
+files with header=true: 20 of 20; with extra_column=true: 0
+rows in files with extra_column=true: 0

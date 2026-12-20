@@ -1,0 +1,47 @@
+# k5b_lost_checkpoint_latest, started 2026-12-20T14:05:13Z
+# command: bash tools/kafka_proofs.sh k5b
+# evidence file: evidence/kafka/k5b_lost_checkpoint_latest_20261220T140513Z.txt
+$ rpk topic create shopper-events-k5 -p 3
+TOPIC              STATUS
+shopper-events-k5  OK
+created kloudkart_kafka_k5 and applied: sql/001_schema.sql sql/002_product_category.sql sql/003_staging.sql sql/004_extra_column.sql sql/005_ingested_files.sql sql/006_missing_event_id.sql 
+## set 1: the replay window
+  events_000061_20261220T135401.csv  ->  topic shopper-events-k5 (50 messages)
+0 0 785
+1 0 760
+2 0 746
+$ PGDATABASE=kloudkart_kafka_k5 spark-submit /opt/kloudkart/jobs/stream_events_kafka.py --once --topic shopper-events-k5 --starting-offsets earliest
+started: database=kloudkart_kafka_k5 checkpoint=/opt/kloudkart/checkpoints/stream_events_kafka_kloudkart_kafka_k5 query_id=afbcb69e-37b4-47ce-8766-0196f66b50ce topic=shopper-events-k5 starting_offsets=earliest max_offsets=none mode=once spark=4.1.3
+batch 0: lines=2291 inserted=2263 set_aside=24 seconds=7.24 began=14:05:36.311130 parse_and_stage=7.008 route_and_store=0.224 commit=0.006
+stopped
+## first query afbcb69e-37b4-47ce-8766-0196f66b50ce read set 1 and stopped
+raw_events 2263 fe97108819f0
+processed_batches 1 lines=2291 inserted=2263 dup_id=4 dup_quarantined=0
+## set 2: a live run published while the job is stopped
+20 file(s), 1622 row(s) written.
+## set 2 per partition (start end)
+partition 0: 785 to 1379, 594
+partition 1: 760 to 1304, 544
+partition 2: 746 to 1230, 484
+set 2 messages: 1622
+## checkpoint lost: restart under a new checkpoint name with startingOffsets=latest
+$ PGDATABASE=kloudkart_kafka_k5 spark-submit /opt/kloudkart/jobs/stream_events_kafka.py --once --topic shopper-events-k5 --checkpoint-name stream_events_kafka_kloudkart_kafka_k5_lost_20261220T140646Z --starting-offsets latest
+started: database=kloudkart_kafka_k5 checkpoint=/opt/kloudkart/checkpoints/stream_events_kafka_kloudkart_kafka_k5_lost_20261220T140646Z query_id=f1347435-0184-431a-9272-c560db938887 topic=shopper-events-k5 starting_offsets=latest max_offsets=none mode=once spark=4.1.3
+batch 0: lines=0 inserted=0 set_aside=0 seconds=1.82 began=14:06:54.710700 parse_and_stage=1.806 route_and_store=0.014 commit=0.003
+stopped
+## the restarted query f1347435-0184-431a-9272-c560db938887 read: 0 lines
+checkpoint /opt/kloudkart/checkpoints/stream_events_kafka_kloudkart_kafka_k5_lost_20261220T140646Z:
+  offsets: 0 
+  commits: 0 
+  offsets of batch 0: {"shopper-events-k5":{"0":1379,"1":1304,"2":1230}}
+raw_events 2263 fe97108819f0
+scoreboard 100 67be433a0475 sum_n=2263
+processed_batches 2 lines=2291 inserted=2263 dup_id=4 dup_quarantined=0
+## what set 2 held, never read (event_id and event_type from the CSV value; ids already stored excluded)
+messages in set 2: 1622; with an event_id not stored: 1622
+event types of those (as written): {'view': 931, 'product_view': 231, 'page_view': 216, 'add_to_cart': 124, 'purchase': 38, 'cart_add': 38, 'addtocart': 35, 'checkout': 7, '?': 2}
+## docker stats --no-stream at 2026-12-20T14:06:57Z
+NAME                            CPU %     MEM USAGE / LIMIT     MEM %
+kloudkart-live-05b-redpanda-1   0.44%     196.9MiB / 1.5GiB     12.82%
+kloudkart-live-05b-spark-1      0.00%     11.31MiB / 4GiB       0.28%
+kloudkart_analytics             5.46%     93.61MiB / 15.49GiB   0.59%

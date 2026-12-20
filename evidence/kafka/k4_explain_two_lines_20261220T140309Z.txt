@@ -1,0 +1,24 @@
+# K4: the 2 topic lines newly quarantined on re-upload, 2026-12-20T14:03:09Z
+# database kloudkart_kafka, query 98fefb07-cf48-4b56-923f-9910828a8d86; batches > 30 read the second publish
+$ psql: quarantine rows from batches > 30, with the reason the same line had in batches <= 30
+ batch_id |  reason   |          source_file          |    event_id     |              earlier               
+----------+-----------+-------------------------------+-----------------+------------------------------------
+       31 | id_reused | shopper-events:2:000000002360 | e-b643cba4342cc | suspected_content_duplicate@batch0
+       32 | id_reused | shopper-events:0:000000002897 | e-a86171160dac1 | suspected_content_duplicate@batch0
+(2 rows)
+
+$ psql: the stored events that now hold those event_ids
+    event_id     | batch_id |          source_file          |      event_time_raw       
+-----------------+----------+-------------------------------+---------------------------
+ e-a86171160dac1 |       23 | shopper-events:1:000000002008 | 2026-12-20 13:59:45
+ e-b643cba4342cc |       26 | shopper-events:2:000000002099 | 2026-12-20T14:00:00+00:00
+(2 rows)
+
+Reading (Observed): both lines were first set aside as suspected_content_duplicate in batch 0 (the first publish).
+A set-aside line does not reserve its event_id (ADR-002, F-04). The K3 live run, published between the first and
+the second publish, then stored different events under the same two event_ids (batches 23 and 26). On the second
+publish the same lines therefore meet "event_id already stored with different content" and are set aside as
+id_reused. The quarantine key is (reason, md5(raw_line)), so a new reason is a new row. raw_events and the
+scoreboard did not move (fingerprints in k4_reupload_topic_*.txt).
+Cause: the database state between the two publishes (the live runs), handled by the shared routing rules; not the
+transport. The folder pair (k4_reupload_folder_*.txt) had no live-run data and shows 24 dup_quarantined, 0 new.
