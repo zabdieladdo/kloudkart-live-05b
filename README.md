@@ -20,6 +20,8 @@ On 18 December, [12 scenarios and 96 assertions passed](evidence/pipeline/tests_
 
 Setup timings from one clean-clone run on this machine, with the Spark image already built, so not a cold-build time: step 4 about 3 minutes (the feed), step 7 about 6.5 minutes, `bash run_all.sh integration` about 5.5 minutes.
 
+Clean-clone runs on 20 December, each in a new folder cloned from `main`. Commit `e2640e1` ran steps 1 to 7 and both `run_all.sh` modes and passed, after two workarounds for the `landing/` and `checkpoints/` folders that the README now removes ([record](evidence/pipeline/clean_clone_e2640e1_20261220.md)). Commit `ec67017` ran steps 1 to 6 and `run_all.sh check` and passed with no workaround except the folder name in the `cd` line ([record](evidence/pipeline/clean_clone_ec67017_20261220.md)). Neither run covered step 8, the alert profile or a cold image build, and the second did not repeat step 7. Commits after `ec67017` change documentation and evidence only.
+
 To check the monitor, run `python3 evidence/alert/rule_check.py` offline. With db, spark and Mailpit running, use `bash tests/check_completed_alert.sh`. The [completed-file test](evidence/alert/completed_alert_20261218T105455Z.txt) used synthetic timestamps. A 35 s ledger delay triggered an email with zero files waiting. Two healthy checks cleared it. The [offline test](evidence/alert/rule_regression_20261218T105455Z.txt) covers retries and read failures. A ledger timestamp is recorded just before commit, so it can underestimate time to visibility.
 
 ## Versions and limits
@@ -57,7 +59,7 @@ Documentation is pinned to these versions:
 ### 1. Settings
 
 ```bash
-cd kloudkart-live-05b          # the repository folder, from git clone or the submitted archive
+cd kloudkart-live-05b          # or the folder you cloned into, if you gave it another name
 cp .env.example .env
 mkdir -p landing checkpoints
 chmod a+rwx checkpoints
@@ -170,7 +172,7 @@ Figures that depend on arrival times are compared job against oracle under those
 
 Earlier 17 December simulated clean checkout, before Tests 11 and 12: the tracked and new files only, `.env` made from `.env.example`, no `landing/`. Result: `evidence/pipeline/tests_clean_checkout_20261217T075521Z.txt`: RESULT PASS, 69 checks, 0 failures.
 
-[postmortem.md](postmortem.md) records the recovery rehearsals of 16 to 18 December. They were rehearsals, not instructor drills. Preserve each instructor drill separately and add it there after it occurs.
+[postmortem.md](postmortem.md) records the recovery rehearsals of 16 to 18 and 20 December. They were rehearsals, not instructor drills. Preserve each instructor drill separately and add it there after it occurs.
 
 ### 8. Measurements (optional, a few minutes each)
 
@@ -198,7 +200,9 @@ A load probe that times out waiting for visibility is evidence of a breached tar
 | Freshness alert | `tools/freshness_check.py`; start it with runbook block H1 |
 | Single-process engine (comparison only) | `tools/single_process_ingest.py` |
 | On-call guide: start, stop, check, alert, both drills, when a checkpoint may be deleted | `runbook.md` |
-| Recovery rehearsals, 16 to 18 December | `postmortem.md` |
+| Recovery rehearsals, 16 to 18 and 20 December | `postmortem.md` |
+| Cold-reader rehearsal of the runbook, 20 December | `evidence/runbook/cold_reader_20261220/` |
+| Clean-clone runs, 20 December | `evidence/pipeline/clean_clone_*_20261220.md` |
 | Drill 2 rehearsal only | `evidence/runbook/drill2_example/`. Use the runbook to prepare the assigned change separately. |
 | Data diagnosis | `data_findings.md` |
 | Latency report | `latency_report.md` |
