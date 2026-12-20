@@ -227,7 +227,7 @@ A load probe that times out waiting for visibility is evidence of a breached tar
 
 Optional, not needed for anything above. `jobs/stream_events_kafka.py` reads the `shopper-events` topic and passes each message to the same parsing, routing and transactional write as `jobs/stream_events.py`, which it imports unchanged. The decision and the results are in [ADR-005](decisions/ADR-005-queue-swap.md); every proof is listed in the [evidence index](evidence/kafka/README.md).
 
-The generator needs a Kafka client on the host for `--sink kafka`. It is kept out of `requirements-dev.txt`: `python3 -m pip install -r requirements-kafka.txt` inside `.venv`.
+The generator needs a Kafka client on the host for `--sink kafka`. It is listed in `requirements-dev.txt`, so the host install from the prerequisites provides it.
 
 Stop every Spark job first (runbook A5): the proofs never run two jobs at once.
 

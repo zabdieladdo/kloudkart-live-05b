@@ -1,2 +1,4 @@
-# Host quality checks only. Docker supplies Spark and psycopg.
+# Host tools only. Docker supplies Spark and psycopg.
+# ruff runs the quality checks. kafka-python is needed only by the queue-swap stretch (generator --sink kafka).
 ruff==0.17.8
+kafka-python==3.0.11

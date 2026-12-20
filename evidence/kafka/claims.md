@@ -43,3 +43,5 @@ Every figure and factual claim in `decisions/ADR-005-queue-swap.md`, with the fi
 Row 29: the option is `--emit-truth PATH`, with its help suppressed, so `--help` does not list it. An earlier version of this row said it did not exist; that was wrong.
 
 Added after review: K3 set-aside lines in the window of 3,219 messages were 2,387 id_reused, 2 suspected_content_duplicate and 11 malformed, with 8 already in quarantine (Observed, `k3_set_aside_reasons_20261220T201600Z.md`).
+
+`requirements-kafka.txt` was folded into `requirements-dev.txt` after these runs. The regression log still names the old file because it records what ran.
