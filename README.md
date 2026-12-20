@@ -4,7 +4,7 @@ A streaming job reads the shop's event files as they land, sets bad lines aside 
 
 ## Prerequisites and checks
 
-Use Bash on Ubuntu with Git, Python 3 and Docker Compose. Install the host checker in an activated virtual environment with `python3 -m pip install -r requirements-dev.txt`. The [Spark image](spark/Dockerfile) provides Spark 4.1.3 and psycopg 3.3.6 for the job. The CSV path needs no host Spark installation.
+Use Bash on Ubuntu with Git, Python 3 and Docker Compose. Install the host checker in an activated virtual environment with `python3 -m pip install -r requirements-dev.txt`. The [Spark image](spark/Dockerfile) provides Spark 4.1.3 and psycopg 3.3.6 for the job. The CSV path needs no host Spark installation. The versions the image provides are recorded in `requirements-image.txt`; that file is a record, not something to install on the host.
 
 Run `bash run_all.sh check` for project lint, shell syntax, fixture integrity, alert rules and benchmark guards. With the services ready and the writer stopped, `bash run_all.sh integration` runs those checks and then the pipeline tests. The supplied event generator is unchanged and can be checked separately with `ruff check event_generator.py` and `ruff format --check event_generator.py`.
 
@@ -32,6 +32,8 @@ To check the monitor, run `python3 evidence/alert/rule_check.py` offline. With d
 The supplied compose also defines a Redpanda service (`redpandadata/redpanda:v26.2.3`, 1 CPU / 1.5 GB) under the `kafka` profile, for the stretch task. It is not started and nothing here uses it.
 
 **Supplied compose file, unchanged.** The supplied `docker-compose.yml` uses the floating tag `postgres:16` and publishes the PostgreSQL, Spark UI and Mailpit ports on all network interfaces. I left both as supplied. It is meant for a single local machine, so do not run it on a shared or public network: the database password is the only protection. For any other deployment, pin the full image tag and publish the ports on `127.0.0.1` only.
+
+**Known gate differences.** The supplied `event_generator.py` and `docker-compose.yml` are unchanged on purpose, so the checker's findings on them (ruff on the generator, ports, bind mounts, the `$` in the healthcheck, limits) are not fixed. Evidence scripts and files are kept as they ran. Two 1.1 MB measurement files are raw evidence. The brief names `runbook.md`, `postmortem.md` and `latency_report.md`, so the checker's `runbooks/recovery.md`, `postmortems/` and measurement-file names do not apply. Hash digests in old test logs match its key pattern but are content fingerprints, not secrets.
 
 The limits are the supplied ones. Changing one needs an ADR and a note in `latency_report.md`.
 
@@ -97,7 +99,7 @@ This is the same as runbook blocks A1 to A4. The job reads `./landing` every 5 s
 
 ### 5. Prove the numbers
 
-Run this with the job idle (no file landing). It compares every stored row with an independent reading of the files and exits 1 on any difference:
+Wait about 15 seconds after the feed stops, so the job has read the last files. Run this with the job idle (no file landing). It compares every stored row with an independent reading of the files and exits 1 on any difference:
 
 ```bash
 python3 -I tools/oracle.py ./landing --lines | docker compose exec -T spark python3 /opt/kloudkart/jobs/reconcile.py
