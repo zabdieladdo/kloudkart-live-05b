@@ -94,7 +94,7 @@ I keep Spark as the delivered pipeline because the lab requires it, and its chec
 
 - **What this buys:** lower measured memory use with the same routing rules. Operating costs were not measured.
 - **What this costs:** a second program to keep the same as the Spark job. The routing code is shared; the parsing is not.
-- **Cost of a wrong sizing decision.** A promotion could outpace ingestion, leaving the analyst with stale counts. The short tests reconciled after draining. They cannot establish recovery under every failure.
+- **Cost of a wrong sizing decision.** A promotion could outpace ingestion, leaving the analyst with out-of-date counts. The short tests reconciled after draining. They cannot establish recovery under every failure.
 
 - **What would make me revisit this:** traffic above 64 times today's (1,664 rows/s) for more than a few minutes. Another trigger is a database that holds months of events and gets slower to route into. Not measured: every step started from an empty database.
 
