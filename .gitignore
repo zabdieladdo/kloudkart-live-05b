@@ -14,3 +14,8 @@ landing_alert*/
 landing_lat*/
 alert_state/
 /landing_*/
+.env.*
+!.env.example
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
